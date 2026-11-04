@@ -1,0 +1,130 @@
+instance_id,repo,gold_passes_plain_notebook,gold_passes_scorer_like,exit_code,error,environment,calibrated
+fastapi_15661,fastapi/fastapi,True,True,0,,cp313,False
+fastapi_15588,fastapi/fastapi,True,True,0,,cp313,False
+fastapi_15589,fastapi/fastapi,True,True,0,,cp313,False
+fastapi_15030,fastapi/fastapi,False,True,0,,cp313,False
+fastapi_14962,fastapi/fastapi,False,True,0,,cp313 starlette==0.52.1,False
+fastapi_15280,fastapi/fastapi,True,True,0,,cp313,False
+fastapi_14964,fastapi/fastapi,False,True,0,,cp313 starlette==0.52.1,False
+fastapi_15023,fastapi/fastapi,False,True,0,,cp313,False
+fastapi_14986,fastapi/fastapi,True,True,0,,cp313 starlette==0.52.1,False
+fastapi_14978,fastapi/fastapi,False,True,0,,cp313 starlette==0.52.1,False
+requests_7505,psf/requests,False,True,0,,cp313,False
+requests_7502,psf/requests,False,True,0,,cp313,False
+requests_7433,psf/requests,False,True,0,,cp313,False
+requests_7427,psf/requests,True,True,0,,cp313,False
+requests_7315,psf/requests,True,True,0,,cp313,False
+requests_7328,psf/requests,False,True,0,,cp313,False
+requests_7309,psf/requests,True,True,0,,cp313,False
+requests_7205,psf/requests,False,True,0,,cp313,False
+rich_4070,Textualize/rich,False,True,0,,cp313 pygments==2.19.2,True
+rich_4077,Textualize/rich,True,True,0,,cp313,False
+rich_4079,Textualize/rich,False,True,0,,cp313 pygments==2.20.0,True
+rich_4076,Textualize/rich,True,True,0,,cp313,False
+rich_4075,Textualize/rich,True,True,0,,cp313,False
+rich_4006,Textualize/rich,True,True,0,,cp313,False
+fastapi_14258,fastapi/fastapi,True,True,0,,cp313 starlette==0.52.1,False
+fastapi_14851,fastapi/fastapi,True,True,0,,cp313 starlette==0.50.0,False
+fastapi_14873,fastapi/fastapi,True,True,0,,cp313 starlette==0.52.1,False
+fastapi_13920,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14794,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14786,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14492,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14479,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14463,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_12942,fastapi/fastapi,False,True,0,,cp313 starlette==0.48.0,False
+fastapi_14099,fastapi/fastapi,False,True,0,,cp313 starlette==0.48.0,False
+fastapi_14609,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14372,fastapi/fastapi,True,True,0,,cp313 starlette==0.50.0,False
+fastapi_14349,fastapi/fastapi,False,True,0,,cp313 starlette==0.49.3,False
+fastapi_14512,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14487,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_11355,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14485,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14482,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14306,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14458,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14459,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14448,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14455,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_9753,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14430,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_5077,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_9555,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14361,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_13207,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14360,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14356,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_5624,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14419,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14301,fastapi/fastapi,False,True,0,,cp313 starlette==0.49.3,False
+fastapi_14262,fastapi/fastapi,False,True,0,,cp313 starlette==0.49.3,False
+fastapi_14266,fastapi/fastapi,False,True,0,,cp313 starlette==0.49.3,False
+fastapi_14246,fastapi/fastapi,False,True,0,,cp313 starlette==0.49.3,False
+fastapi_14186,fastapi/fastapi,False,False,0,Required test node did not pass: test_model_description_escaped_with_formfeed,cp313 starlette==0.48.0,False
+fastapi_9425,fastapi/fastapi,False,True,0,,cp313 starlette==0.48.0,False
+fastapi_13713,fastapi/fastapi,False,True,0,,cp313 starlette==0.48.0,False
+fastapi_14077,fastapi/fastapi,False,True,0,,cp313 starlette==0.47.3,False
+rich_3718,Textualize/rich,True,True,0,,cp313,False
+rich_3934,Textualize/rich,True,True,0,,cp313,False
+rich_3953,Textualize/rich,True,True,0,,cp313,False
+rich_3944,Textualize/rich,True,True,0,,cp313,False
+rich_3942,Textualize/rich,True,True,0,,cp313,False
+rich_3938,Textualize/rich,True,True,0,,cp313,False
+rich_3882,Textualize/rich,True,True,0,,cp313,False
+rich_3894,Textualize/rich,True,True,0,,cp313,False
+rich_3935,Textualize/rich,True,True,0,,cp313,False
+rich_3905,Textualize/rich,True,True,0,,cp313,False
+rich_3930,Textualize/rich,True,True,0,,cp313,False
+httpx_3672,encode/httpx,False,True,0,,cp313,False
+fastapi_14791,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_15800,fastapi/fastapi,True,True,0,,cp313,False
+fastapi_15785,fastapi/fastapi,False,True,0,,cp313,True
+fastapi_14371,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14605,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_15763,fastapi/fastapi,False,True,0,,cp313,True
+fastapi_14583,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_15745,fastapi/fastapi,False,True,0,,cp313,True
+fastapi_14297,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14303,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_13537,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14953,fastapi/fastapi,False,True,0,,cp313 starlette==0.52.1,False
+fastapi_13786,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_14616,fastapi/fastapi,False,True,0,,cp313 starlette==0.50.0,False
+fastapi_11194,fastapi/fastapi,False,True,0,,cp313 starlette==0.48.0,False
+requests_6757,psf/requests,False,True,0,,cp312,True
+requests_6629,psf/requests,False,True,0,,cp313 flask==2.3.3 werkzeug==2.3.8,True
+requests_6644,psf/requests,False,True,0,,cp313,False
+requests_6589,psf/requests,False,True,0,,cp313 flask==2.3.3 werkzeug==2.3.8,True
+requests_6592,psf/requests,False,True,0,,cp313 flask==2.3.3 werkzeug==2.3.8,True
+rich_3180,Textualize/rich,True,True,0,,cp313,False
+rich_3486,Textualize/rich,False,False,0,Required test node did not pass: test_traceback_finely_grained_missing,cp313,False
+rich_3777,Textualize/rich,True,True,0,,cp313,False
+rich_3468,Textualize/rich,True,True,0,,cp313,False
+rich_3782,Textualize/rich,False,True,0,,cp313 pygments==2.19.2,True
+rich_3772,Textualize/rich,True,True,0,,cp313,False
+rich_3296,Textualize/rich,False,True,0,,cp313 Pygments==2.16.1,True
+rich_3675,Textualize/rich,True,True,0,,cp313,False
+rich_3676,Textualize/rich,True,True,0,,cp313,False
+rich_3518,Textualize/rich,True,True,0,,cp313,False
+rich_3535,Textualize/rich,True,True,0,,cp313,False
+rich_3521,Textualize/rich,True,True,0,,cp313,False
+rich_3506,Textualize/rich,True,True,0,,cp313,False
+rich_3480,Textualize/rich,True,True,0,,cp313,False
+rich_3472,Textualize/rich,False,True,0,,cp312,True
+rich_3454,Textualize/rich,True,True,0,,cp313,False
+rich_3471,Textualize/rich,True,True,0,,cp313,False
+rich_3470,Textualize/rich,True,True,0,,cp313,False
+rich_3469,Textualize/rich,False,True,0,,cp313 pygments==2.18.0,True
+rich_3052,Textualize/rich,True,True,0,,cp313,False
+rich_3278,Textualize/rich,True,True,0,,cp313,False
+rich_2943,Textualize/rich,True,True,0,,cp313,False
+rich_2725,Textualize/rich,True,True,0,,cp313,False
+rich_3105,Textualize/rich,True,True,0,,cp313,False
+rich_3130,Textualize/rich,False,True,0,,cp313 Pygments==2.15.1,True
+rich_3043,Textualize/rich,True,True,0,,cp313,False
+rich_3067,Textualize/rich,True,True,0,,cp313,False
+rich_3006,Textualize/rich,True,True,0,,cp313,False
+rich_3064,Textualize/rich,False,True,0,,cp313 Pygments==2.15.1,True
+rich_3063,Textualize/rich,True,True,0,,cp313,False
+rich_3061,Textualize/rich,True,True,0,,cp313,False
