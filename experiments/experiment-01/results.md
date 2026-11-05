@@ -53,7 +53,11 @@ The hash printed by the Kaggle notebook run must match this one. If it doesn't, 
 
 | Field | Value |
 | :--- | :--- |
-| Submitted | |
-| Notebook version | |
+| Submitted | 2026-11-05 15:05 UTC, submission ref `58027012`, status pending |
+| Notebook version | [`bomera/experiment-01-make-the-submission`](https://www.kaggle.com/code/bomera/experiment-01-make-the-submission) version 1, pushed with `kaggle kernels push` using `kernel-metadata.json` from this folder |
+| Hash check | The zip from the Kaggle run has SHA-256 `1b0385d9c574…`, the same as the local build |
+| Description | `exp01 sha256:1b0385d9c574 \| Budget-Fit baseline: 8192 out, 240s/28 calls/7 min/80 turns, paced prose prompt` |
 | Queue time | |
 | Score (solved of 58) | |
+
+This used the last submission slot for 2026-11-05.

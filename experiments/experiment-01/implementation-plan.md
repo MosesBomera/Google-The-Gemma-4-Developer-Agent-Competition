@@ -1,7 +1,7 @@
 # Experiment 01: Budget-Fit Baseline, Implementation Plan
 
 **Written:** 2026-11-05
-**Status:** Phase 0 ready to submit (0.1 to 0.5 done 2026-11-05; see [results.md](results.md))
+**Status:** Phase 0 done. Submitted 2026-11-05 (ref 58027012), score pending; see [results.md](results.md)
 **Design:** [way-forward-report.md, section 6](../experiment-00/way-forward-report.md#6-experiment-01-budget-fit-baseline). This plan turns that design into tasks, files and checks. It follows the report except in one place: the report runs experiment 00 locally (its milestone 2) and compares the two bundles in pairs. This plan runs only experiment 01 locally, and checks its mechanisms against measured expectations instead (section 7). Experiment 00's only result stays its leaderboard score, 5 of 58.
 **Background:** [post-mortem.md](../experiment-00/post-mortem.md), [ideas-to-0.40.md](../experiment-00/ideas-to-0.40.md) (lever A), [promising-ideas-and-things-not-to-try.md](../../docs/promising-ideas-and-things-not-to-try.md).
 
@@ -351,7 +351,7 @@ From the report, section 6. Pick by the largest failure label in experiment 01's
 ## 11. Checklist
 
 - [x] 0.1 to 0.5: files written, prompt checked, README diffed, zip built and validated, SHA-256 recorded
-- [ ] 0.6: submitted
+- [x] 0.6: submitted
 - [x] 0.7: quick reference fixed
 - [ ] 1.0 to 1.8: dev set copied, `run-local.ipynb` written, compaction matched, grading timeout read from source, summaries logged, trace format mapped, 12-task shakedown run, failures labelled, post-mortem causes checked
 - [ ] 2.1 to 2.7: 30-task dev set, OOD-45 surveyed, metrics extractor, call-failure classifier, thoughts-in-summary check, heredoc reference, sandbox heredoc check
