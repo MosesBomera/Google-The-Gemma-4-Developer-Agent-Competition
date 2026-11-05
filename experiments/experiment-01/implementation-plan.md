@@ -35,7 +35,8 @@ Leaderboard expectation: 0.13 to 0.22 on one draw. A draw below 0.13 is a reason
 - The four submission files, changed as in section 3.
 - A submit notebook and a local-run notebook.
 - Trace tools: a metrics extractor and a call-failure classifier.
-- A 30-task dev set plus OOD-45 as an untouched check set.
+- A 30-task dev set.
+- A survey of OOD-45, so experiment 02 can use it as a check set (task 2.2).
 - Timing on Kaggle L4×4 and the runtime projection.
 - One leaderboard draw, and one resubmission later.
 
@@ -74,6 +75,10 @@ experiments/experiment-01/
 │   ├── classify_call_failures.py   sorts failed tool calls by cause
 │   ├── heredoc_reference.py        reference version of the editor the prompt describes
 │   └── tests/                      offline tests for the three scripts
+├── reference/                      outside material, pulled 2026-11-05 through the Kaggle CLI
+│   ├── budget-fit-system.md        Budget-Fit's prompt (verracodeguacas/gemma-4-agent-budget-fit-single-agent)
+│   └── task_soundness.csv          Gluzdov's soundness audit of the 129 public tasks
+│                                   (dataset dmitriigluzdov/gemma-4-task-soundness-and-local-results)
 ├── results.csv                     one row per run of this experiment (section 8)
 └── results.md                      filled in as milestones complete
 ```
@@ -119,7 +124,7 @@ The prompt is the report's draft. Before it goes into the zip, check it against 
 - [ ] No request for visible status text next to tool calls (744844).
 - [ ] No "never do X" phrasing (746502). The draft has none; keep it that way through edits.
 - [ ] The call numbers (8, 12, 20) and the budget (28 calls, 7 minutes) match `eval_config.yaml`.
-- [ ] Length within about 10% of the Budget-Fit prompt, measured in tokens. Every call pays for it, and section 6's projection assumes Budget-Fit speed.
+- [ ] No longer than Budget-Fit's prompt (`reference/budget-fit-system.md`). Every call pays for the prompt, and section 6's projection assumes Budget-Fit speed. Measured 2026-11-05 on the report's draft: about 630 tokens against about 1,170 (characters ÷ 4; no Gemma tokenizer was at hand). Remeasure after any edit. Budget-Fit also declares the three graph tools, so its tool declarations cost more than our six as well.
 
 ---
 
@@ -150,10 +155,12 @@ A small run of the experiment 01 bundle. It tests the run notebook and gives the
 | 1.0 | **Copy the dev set.** Copy experiment 00's `dev-set.txt` to `dev-set-12.txt` | File committed |
 | 1.1 | **Write `run-local.ipynb`.** Port the scorer-like sandbox and evaluator from experiment 00's run notebook. It takes the bundle in `submission/` and a task list | The notebook runs 1 task end to end |
 | 1.2 | **Match local compaction to the scorer.** Experiment 00's run notebook set `compaction_interval=15`; the community measured interval 5, overlap 2, retention 5, threshold 14,336 (753225). Read the defaults in the wheelhouse's `swegemma` 0.2.11 and `adk_submission` 0.2.13 source, and use the scorer's values in `run-local.ipynb` | Values set from source, with the file and line noted in `results.md` |
-| 1.3 | Turn on logging of every compaction summary in `run-local.ipynb`: its text, the event range it replaced, and its token count | Summaries appear in the results folder |
-| 1.4 | Run `run-local.ipynb` on `dev-set-12.txt`: one task end to end, the dev-set check, the full run and timing | `runs.jsonl` with 12 tasks; the dev-set check shows 0 resolved unfixed and 12 of 12 with reference patches |
-| 1.5 | Label every failure with experiment 00's eight labels, plus `context-overflow` and `compaction-loss` (section 5) | Every failed task has one label |
-| 1.6 | **Check the post-mortem's causes in experiment 01.** H1, overflow: no `context-error` stops. H2, budget: stop reasons, and the share of tasks hitting the cap. H3, pacing: first-edit call. H4, loops: longest repeat streak and malformed calls. H5, command timeout: count of `TimeoutExceeded` | One line each in `results.md`, with counts |
+| 1.3 | **Grader's pytest timeout.** Budget-Fit's notebook says `swegemma/harness/verification.py` reuses `timeout_seconds` as the grading timeout; staff say it is fixed at 300 s (743063, 748428). Read the source. Our 240 s is Budget-Fit's value, so this changes no setting, but it decides whether a slow test file can fail a correct patch | Answer, with file and line, in `results.md` |
+| 1.4 | **Log compaction summaries.** The trace may not record them. Find the summariser call in the wheelhouse's google-adk 1.36.1 (`llm_event_summarizer.py`) and wrap it in `run-local.ipynb` to log each summary's text, the event range it replaced, its token count, and the prompt it was given. The prompt is what task 2.5 needs | Summaries and their prompts appear in the results folder for a test task |
+| 1.5 | **Map the trace format.** Run one task end to end, then open its `traces/trace_<id>.json`, `logs/<id>.log` and result fields. For each metric in section 5 and each call-failure class, note where its data lives: stop reason, raw tool-call text before parsing, tool errors, text-only nudge turns, prompt token counts, compaction events. For anything missing, add logging to `run-local.ipynb` (as in task 1.4) or drop the metric | A field map in `results.md`, one row per metric. Tasks 2.3 and 2.4 are built against it |
+| 1.6 | Run `run-local.ipynb` on `dev-set-12.txt`: the dev-set check, the full run and timing | `runs.jsonl` with 12 tasks; the dev-set check shows 0 resolved unfixed and 12 of 12 with reference patches |
+| 1.7 | Label every failure with experiment 00's eight labels, plus `context-overflow` and `compaction-loss` (section 5) | Every failed task has one label |
+| 1.8 | **Check the post-mortem's causes in experiment 01.** H1, overflow: no `context-error` stops. H2, budget: stop reasons, and the share of tasks hitting the cap. H3, pacing: first-edit call. H4, loops: longest repeat streak and malformed calls. H5, command timeout: count of `TimeoutExceeded` | One line each in `results.md`, with counts |
 
 About 90 minutes of L4×4 time plus vLLM start-up.
 
@@ -163,11 +170,11 @@ Mostly CPU work. It can run on a laptop against the Phase 1 results.
 
 | # | Task | Done when |
 | :--- | :--- | :--- |
-| 2.1 | **30-task dev set.** Take Gluzdov's list of 114 sound public tasks (`dmitriigluzdov/gemma-4-task-soundness-serving-and-evaluation`). Draw 30 with a fixed seed, stratified by repo, and keep the tasks of `dev-set-12.txt` if they are on the sound list. Write `select_dev_set_30.py` in this folder | `dev-set-30.txt` committed; all 30 pass with reference patches and fail unfixed in the sandbox |
-| 2.2 | **OOD-45.** Attach `rodrigospalma/ood45-bugfix-split` and check that its tasks load and grade in the sandbox. Don't run any agent on it yet: it is the untouched check set | Reference patches pass; result in `results.md` |
-| 2.3 | **`trace_metrics.py`.** From a results folder, write one row per task with the metrics in section 5 | Matches a hand count on 3 Phase 1 tasks |
-| 2.4 | **`classify_call_failures.py`.** Sort every failed or unparsed tool call into the classes in section 5 | Offline tests pass on hand-written examples of each class, including the 51-call `old_string` signature from 756051 |
-| 2.5 | **Do thoughts reach the summary?** Open question 8 in the report. Take one Phase 1 session dump and check whether the summary prompt includes the `thought=True` text parts | Yes or no in `results.md`. This decides whether the state-line idea is worth testing in experiment 02 |
+| 2.1 | **30-task dev set.** Read `reference/task_soundness.csv` and keep rows with `sound` = 1: 114 tasks (FastAPI 62, Rich 44, Requests 7, HTTPX 1). All 12 tasks of `dev-set-12.txt` are sound (checked 2026-11-05), so keep them and draw 18 more with `random.Random(0)` from the sorted sound IDs. Target per repo: FastAPI 16, Rich 11, Requests 2, HTTPX 1. Write `select_dev_set_30.py` in this folder | `dev-set-30.txt` committed; all 30 pass with reference patches and fail unfixed in our sandbox. A task that doesn't is replaced by the next draw, and the reason recorded |
+| 2.2 | **OOD-45 survey, for experiment 02.** Experiment 01 no longer needs a check set: without a paired comparison there is nothing for it to settle. But experiment 02's paired runs will, and our sandbox can't grade it yet: its package table, per-repo wheel rules and Pygments calibration cover only the four public repos. Download `rodrigospalma/ood45-bugfix-split` and write down, without a GPU, its repos, task format, which wheels it ships, and what the sandbox would need per repo | A short list in `results.md` that experiment 02 can plan from. No grading in this experiment |
+| 2.3 | **`trace_metrics.py`.** From a results folder, write one row per task with the metrics in section 5, reading the fields named in task 1.5's map | Matches a hand count on 3 Phase 1 tasks |
+| 2.4 | **`classify_call_failures.py`.** Sort every failed or unparsed tool call into the classes in section 5. It needs the raw call text from before parsing; task 1.5 says whether the trace has it | Offline tests pass on hand-written examples of each class, including the 51-call `old_string` signature from 756051, and it runs on the Phase 1 results |
+| 2.5 | **Do thoughts reach the summary?** Open question 8 in the report. Take a summary prompt logged by task 1.4 and check whether it includes the `thought=True` text parts | Yes or no in `results.md`. This decides whether the state-line idea is worth testing in experiment 02 |
 | 2.6 | **`heredoc_reference.py`.** Write the editor the prompt describes, in about 10 lines: read the file, replace if the old text occurs exactly once and print `EDIT APPLIED`; print `ALREADY APPLIED` if the old text is gone and the new text is present; otherwise print `NOT FOUND` and change nothing. Test it with a trailing stray backtick | Tests pass. This proves the prose is implementable and gives the classifier its expected outputs. It is never shipped in the zip |
 | 2.7 | **Heredocs in the local sandbox.** The subprocess sandbox rewrites `/tmp` and `/workspace` inside command text, including heredocs (750753). Run one heredoc edit through it and check the file changes as expected | Noted in `results.md`. If the rewrite breaks edits, fix the local sandbox, not the prompt: the scorer uses Docker |
 
@@ -306,7 +313,7 @@ Without a local run of experiment 00 we can't credit gains to individual changes
 | `queue_hours` | Leaderboard only |
 | `notes` | Free text |
 
-**`experiments/experiment-01/results.md`**: the filled-in tables (metrics, failure labels, call-failure classes, timing band, expectation checks, failure notes) and the answers to the open checks (tasks 0.3, 1.2, 1.6, 2.2, 2.5, 2.7).
+**`experiments/experiment-01/results.md`**: the filled-in tables (metrics, failure labels, call-failure classes, timing band, expectation checks, failure notes) and the answers to the open checks (tasks 0.3, 1.2, 1.3, 1.5, 1.8, 2.2, 2.5, 2.7).
 
 Commit results folders' summaries, not the raw traces. Keep the raw traces as Kaggle notebook outputs, linked from `results.md`.
 
@@ -345,7 +352,7 @@ From the report, section 6. Pick by the largest failure label in experiment 01's
 
 - [ ] 0.1 to 0.6: files written, prompt checked, README diffed, zip built and validated, SHA-256 recorded, submitted
 - [x] 0.7: quick reference fixed
-- [ ] 1.0 to 1.6: dev set copied, `run-local.ipynb` written, compaction matched, summaries logged, 12-task shakedown run, failures labelled, post-mortem causes checked
-- [ ] 2.1 to 2.7: 30-task dev set, OOD-45 checked, metrics extractor, call-failure classifier, thoughts-in-summary check, heredoc reference, sandbox heredoc check
+- [ ] 1.0 to 1.8: dev set copied, `run-local.ipynb` written, compaction matched, grading timeout read from source, summaries logged, trace format mapped, 12-task shakedown run, failures labelled, post-mortem causes checked
+- [ ] 2.1 to 2.7: 30-task dev set, OOD-45 surveyed, metrics extractor, call-failure classifier, thoughts-in-summary check, heredoc reference, sandbox heredoc check
 - [ ] 3.1 to 3.5: 30-task run, metrics, labels, expectation checks, failure notes
 - [ ] 4.1 to 4.4: timing band, leaderboard count, resubmission, experiment 02 chosen
