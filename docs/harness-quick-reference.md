@@ -139,11 +139,12 @@ swegemma eval --tasks tasks.jsonl --snapshots-dir snapshots \
 
 ## 10. Best practices
 
-1. **Small edits, capped thinking.** Use `thinking_budget: 4096` with `max_output_tokens: 8192`. The README suggests 16,384, but that leaves only 16k of the 32k context for the prompt and history, and requests past it are rejected and the task is lost (see [the experiment 00 post-mortem](../experiments/experiment-00/post-mortem.md)). Make several small `edit_file` calls. Never rewrite big files with `write_file`.
-2. **Don't touch `pytest.ini` or `conftest.py`.** Edits to them are stripped, and a fix that depends on them passes in A and fails in B.
-3. **Scratch files go in `/tmp`.** Anything new in `/workspace` ends up in the patch.
-4. **Use a read-only scout sub-agent** (`agent_tool` with `skip_summarization: true`) for exploration. It saves **context**, not tool calls.
-5. **Submit last.** Explore → edit → test → clean up → `submit_patch()`. It's free and final.
+1. **Small edits, capped thinking.** Use `thinking_budget: 4096` with `max_output_tokens: 8192`. The README suggests 16,384, but that leaves only 16k of the 32k context for the prompt and history, and requests past it are rejected and the task is lost (see [the experiment 00 post-mortem](../experiments/experiment-00/post-mortem.md)). Never rewrite big files with `write_file`.
+2. **Edit multi-line or tricky text through `run_command`.** `edit_file` is fine for a one-line change. For anything longer, or text with quotes, backticks or docstrings, use a short `python3` heredoc that replaces the old text only if it occurs exactly once. In one study 43% of `edit_file` calls failed, against 11% for the heredoc route (747923). When Gemma closes a string with a backtick, vLLM's parser swallows the next argument, so `old_string` goes missing and identical retries fail the same way (756051). A one-argument tool can't lose an argument.
+3. **Don't touch `pytest.ini` or `conftest.py`.** Edits to them are stripped, and a fix that depends on them passes in A and fails in B.
+4. **Scratch files go in `/tmp`.** Anything new in `/workspace` ends up in the patch.
+5. **Use one flat agent.** A single agent solved 27 of 70 against 16 for a two-agent design (Gluzdov notebook), and scout or reviewer sub-agents share the same clock and call counter. Keep context small with narrow greps and line-ranged reads instead.
+6. **Submit last.** Explore → edit → test → clean up → `submit_patch()`. It's free and final.
 
 ### Common mistakes
 
