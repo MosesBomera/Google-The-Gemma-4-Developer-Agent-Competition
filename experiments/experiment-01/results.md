@@ -175,3 +175,20 @@ Tested on 2026-11-05 with the real `swegemma.sandbox.subprocess.SubprocessManage
 | New text contains a `/workspace` literal | `EDIT APPLIED` |
 
 Heredoc edits work. The sandbox rewrites `/tmp` and `/workspace` anywhere in the command text, heredoc bodies included (`sandbox/subprocess.py:441-448`). It rewrites the old text and the file content the same way, so matching still works. The side effect is that a literal `/tmp/...` in new text is written to the file as the host path. That can change a local patch's content in that rare case, but not on the scorer, which uses Docker. No fix is needed. Note also that `/workspace.` is not rewritten, because the pattern stops at a following `.`.
+
+### 2.1 30-task dev set (selected; sandbox check pending)
+
+`select_dev_set_30.py` keeps the 12 tasks of `dev-set-12.txt`, which are all sound in Gluzdov's audit. From the 114 sound tasks it adds 11 FastAPI and 7 Rich tasks, drawn with `random.Random(0)` as the script describes. That gives FastAPI 16, Rich 11, Requests 2 and HTTPX 1. A rerun writes the same file.
+
+Still to do: run `run-local.ipynb` in check mode on `dev-set-30.txt`. It can't be pushed while the GPU shakedown is running on the same notebook. Any task that fails the check goes into `REPLACED` in the script, with its reason.
+
+### 2.6 Heredoc reference editor
+
+`tools/heredoc_reference.py` implements the prompt's editor in 9 lines. `tools/tests/test_heredoc_reference.py` has 7 tests, all passing:
+
+- a unique replace
+- an idempotent rerun, which prints `ALREADY APPLIED` and leaves the file unchanged
+- an ambiguous match and a missing match, both `NOT FOUND` with nothing changed
+- a stray trailing backtick in the old text, which gives `NOT FOUND`
+- a stray trailing backtick in the new text, which is written as is with `EDIT APPLIED`, so a later test or syntax check has to catch it
+- the command-line entry point
