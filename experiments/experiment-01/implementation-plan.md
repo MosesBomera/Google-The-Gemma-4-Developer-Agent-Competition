@@ -2,7 +2,7 @@
 
 **Written:** 2026-11-05
 **Status:** Not started
-**Design:** [way-forward-report.md, section 6](../experiment-00/way-forward-report.md#6-experiment-01-budget-fit-baseline). This plan turns that design into tasks, files and checks. Where the two differ, this plan follows the report, except where noted.
+**Design:** [way-forward-report.md, section 6](../experiment-00/way-forward-report.md#6-experiment-01-budget-fit-baseline). This plan turns that design into tasks, files and checks. It follows the report except in one place: the report runs experiment 00 locally (its milestone 2) and compares the two bundles in pairs. This plan runs only experiment 01 locally, and checks its mechanisms against measured expectations instead (section 7). Experiment 00's only result stays its leaderboard score, 5 of 58.
 **Background:** [post-mortem.md](../experiment-00/post-mortem.md), [ideas-to-0.40.md](../experiment-00/ideas-to-0.40.md) (lever A), [promising-ideas-and-things-not-to-try.md](../../docs/promising-ideas-and-things-not-to-try.md).
 
 ---
@@ -18,8 +18,8 @@ Experiment 01 is done when all of these hold:
 | # | Criterion | Measured by |
 | :--- | :--- | :--- |
 | 1 | The package is submitted and scores without running out of time | Leaderboard |
-| 2 | Experiment 00 and 01 have both run on the same 30 local tasks, interleaved, and every failure is labelled | `runs.jsonl`, failure labels |
-| 3 | Experiment 01 beats experiment 00 by the paired gate (section 7), or we know which mechanism stopped it | Paired table |
+| 2 | Experiment 01 has run on the 30 local tasks, and every failure is labelled | `runs.jsonl`, failure labels |
+| 3 | The local run meets the expectation checks in section 7, or we know which mechanism fell short | `results.md` |
 | 4 | Projected 120-task runtime is in the green or amber band | Timing gate (section 6) |
 | 5 | The trace tools (metrics extractor, call-failure classifier) run on any results folder | Scripts in `tools/` |
 | 6 | Experiment 02 is chosen from the failure labels | Section 9 |
@@ -33,7 +33,7 @@ Leaderboard expectation: 0.13 to 0.22 on one draw. A draw below 0.13 is a reason
 **In scope**
 
 - The four submission files, changed as in section 3.
-- A submit notebook and a paired local-run notebook.
+- A submit notebook and a local-run notebook.
 - Trace tools: a metrics extractor and a call-failure classifier.
 - A 30-task dev set plus OOD-45 as an untouched check set.
 - Timing on Kaggle L4×4 and the runtime projection.
@@ -41,6 +41,7 @@ Leaderboard expectation: 0.13 to 0.22 on one draw. A draw below 0.13 is a reason
 
 **Out of scope** (each has its own place in the calendar)
 
+- Local runs of the experiment 00 bundle.
 - The E4B port and the rank-128 adapter. These are a separate experiment that starts on 7 Nov from this bundle.
 - LoRA. Go/no-go on 15 Nov.
 - Graph tools, sub-agents, skills and array-argument tools. All have been measured as worse, or carry the parser-hang risk.
@@ -53,7 +54,7 @@ Leaderboard expectation: 0.13 to 0.22 on one draw. A draw below 0.13 is a reason
 
 ### Folder layout
 
-Everything experiment 01 uses lives in `experiments/experiment-01/`. Nothing is run from another experiment's folder, not even a notebook or file that is byte-identical to one there. Where experiment 00 already has something we need (its bundle, its dev set, the sandbox code in its run notebook), experiment 01 gets its own copy, and that copy is what runs.
+Everything experiment 01 uses lives in `experiments/experiment-01/`. Nothing is run from another experiment's folder, not even a notebook or file that is byte-identical to one there. Where experiment 00 already has something we need (its dev set, the sandbox code in its run notebook), experiment 01 gets its own copy, and that copy is what runs.
 
 ```text
 experiments/experiment-01/
@@ -63,11 +64,9 @@ experiments/experiment-01/
 │   ├── eval_config.yaml
 │   ├── configs/sampling.yaml
 │   └── prompts/system.md
-├── baseline-00/
-│   └── submission/                 copy of the experiment 00 bundle, the paired-run comparison
 ├── submit.ipynb                    builds and validates submission.zip from submission/
-├── run-local.ipynb                 scorer-like sandbox; runs one bundle, or two interleaved per task
-├── dev-set-12.txt                  copy of experiment 00's 12 dev tasks
+├── run-local.ipynb                 scorer-like sandbox; runs the bundle on a task list
+├── dev-set-12.txt                  copy of experiment 00's 12 dev tasks, for the shakedown
 ├── dev-set-30.txt                  30 sound public tasks
 ├── select_dev_set_30.py
 ├── tools/
@@ -79,7 +78,7 @@ experiments/experiment-01/
 └── results.md                      filled in as milestones complete
 ```
 
-Each notebook's Kaggle dataset is uploaded from this folder alone, so the attached `submission/`, `baseline-00/` and dev-set files are the ones committed here.
+Each notebook's Kaggle dataset is uploaded from this folder alone, so the attached `submission/` and dev-set files are the ones committed here.
 
 ### File changes from experiment 00
 
@@ -138,25 +137,25 @@ The order follows the report's rule: submit first, then gather evidence while th
 | 0.4 | Write `submit.ipynb` in this folder. It writes the four files from `submission/` and validates them against the submission rules. The validator logic may be ported from experiment 00's submit notebook, but the notebook that runs is this one | The notebook builds `submission.zip` and every check passes |
 | 0.5 | Record the zip's SHA-256 | In `results.md` and in the submission description on Kaggle |
 | 0.6 | Submit | Kaggle shows the submission pending |
-| 0.7 | Correct line 142 of `docs/harness-quick-reference.md`: replace the 16,384 advice with 8,192 and a pointer to the post-mortem | Committed |
+| 0.7 | Correct the 16,384 advice in `docs/harness-quick-reference.md` | Done 2026-11-05 (`73782c9`, `dbf01b9`) |
 
 **Accepted risk.** The runtime gate in section 6 needs local L4 timing, which won't exist on day one. The day-one submission relies on outside evidence instead: Budget-Fit at 8 minutes has scored 10 times, and the `alexust` notebook projects 7 minutes at about 11.3 hours. Every later submission goes through the gate.
 
-### Phase 1: Experiment 00 evidence (5 to 7 Nov)
+### Phase 1: Shakedown on 12 tasks (5 to 7 Nov)
 
-This is the evidence the post-mortem said was missing. It also tests the run notebook and the trace tools on a small run before the big one.
+A small run of the experiment 01 bundle. It tests the run notebook and gives the trace tools real output to be built against, before the 30-task run. It also checks that the causes the post-mortem blamed for experiment 00's 0.08 are gone.
 
 | # | Task | Done when |
 | :--- | :--- | :--- |
-| 1.0 | **Copy the inputs.** Copy experiment 00's bundle to `baseline-00/submission/` and its dev set to `dev-set-12.txt`. Check that the copied bundle matches the submitted experiment 00 zip file by file | Files committed; checksums match |
-| 1.1 | **Write `run-local.ipynb`.** Port the scorer-like sandbox and evaluator from experiment 00's run notebook. It takes one bundle, or two bundles run back to back per task (task 3.1), plus a task list | The notebook runs 1 task with `baseline-00/` end to end |
+| 1.0 | **Copy the dev set.** Copy experiment 00's `dev-set.txt` to `dev-set-12.txt` | File committed |
+| 1.1 | **Write `run-local.ipynb`.** Port the scorer-like sandbox and evaluator from experiment 00's run notebook. It takes the bundle in `submission/` and a task list | The notebook runs 1 task end to end |
 | 1.2 | **Match local compaction to the scorer.** Experiment 00's run notebook set `compaction_interval=15`; the community measured interval 5, overlap 2, retention 5, threshold 14,336 (753225). Read the defaults in the wheelhouse's `swegemma` 0.2.11 and `adk_submission` 0.2.13 source, and use the scorer's values in `run-local.ipynb` | Values set from source, with the file and line noted in `results.md` |
 | 1.3 | Turn on logging of every compaction summary in `run-local.ipynb`: its text, the event range it replaced, and its token count | Summaries appear in the results folder |
-| 1.4 | Run `run-local.ipynb` on `dev-set-12.txt` with `baseline-00/`: one task end to end, the dev-set check, the full run and timing | `runs.jsonl` with 12 tasks; the dev-set check shows 0 resolved unfixed and 12 of 12 with reference patches |
-| 1.5 | Label every failure with the experiment 00 labels, plus `context-overflow` and `compaction-loss` (section 5) | Every failed task has one label |
-| 1.6 | Confirm or reject H1 to H5 from the post-mortem | One line each in `results.md`, with counts |
+| 1.4 | Run `run-local.ipynb` on `dev-set-12.txt`: one task end to end, the dev-set check, the full run and timing | `runs.jsonl` with 12 tasks; the dev-set check shows 0 resolved unfixed and 12 of 12 with reference patches |
+| 1.5 | Label every failure with experiment 00's eight labels, plus `context-overflow` and `compaction-loss` (section 5) | Every failed task has one label |
+| 1.6 | **Check the post-mortem's causes in experiment 01.** H1, overflow: no `context-error` stops. H2, budget: stop reasons, and the share of tasks hitting the cap. H3, pacing: first-edit call. H4, loops: longest repeat streak and malformed calls. H5, command timeout: count of `TimeoutExceeded` | One line each in `results.md`, with counts |
 
-About 75 minutes of L4×4 time plus vLLM start-up.
+About 90 minutes of L4×4 time plus vLLM start-up.
 
 ### Phase 2: Tools and dev set (7 to 8 Nov)
 
@@ -172,24 +171,23 @@ Mostly CPU work. It can run on a laptop against the Phase 1 results.
 | 2.6 | **`heredoc_reference.py`.** Write the editor the prompt describes, in about 10 lines: read the file, replace if the old text occurs exactly once and print `EDIT APPLIED`; print `ALREADY APPLIED` if the old text is gone and the new text is present; otherwise print `NOT FOUND` and change nothing. Test it with a trailing stray backtick | Tests pass. This proves the prose is implementable and gives the classifier its expected outputs. It is never shipped in the zip |
 | 2.7 | **Heredocs in the local sandbox.** The subprocess sandbox rewrites `/tmp` and `/workspace` inside command text, including heredocs (750753). Run one heredoc edit through it and check the file changes as expected | Noted in `results.md`. If the rewrite breaks edits, fix the local sandbox, not the prompt: the scorer uses Docker |
 
-### Phase 3: Paired local run (8 to 10 Nov)
+### Phase 3: Local run on 30 tasks (8 to 10 Nov)
 
 | # | Task | Done when |
 | :--- | :--- | :--- |
-| 3.1 | **Paired mode in `run-local.ipynb`.** Both bundles use the same model, so one vLLM server serves both. For each task, run bundle A then bundle B, alternating which goes first. This way server drift and warm-up affect both equally | The notebook runs 2 tasks × 2 bundles end to end |
-| 3.2 | Run `baseline-00/submission/` against `submission/` on `dev-set-30.txt` | 60 runs in the results folder. At about 6 minutes each plus start-up, this is about 6.5 hours, inside one 12-hour Kaggle session. If quota is short, run on TPU v5e-8 with vllm-tpu (750907), but take timing from L4 only |
-| 3.3 | Run `trace_metrics.py` and `classify_call_failures.py` on both | Tables in `results.md` |
-| 3.4 | Label every failure, both bundles | Every failed task has one label |
-| 3.5 | Paired comparison (section 7) | Verdict in `results.md` |
-| 3.6 | Read the traces for every discordant task, and write one line on the mechanism | Mechanisms in `results.md` |
+| 3.1 | Run `run-local.ipynb` on `dev-set-30.txt` | 30 runs in the results folder. At up to 7 minutes of agent time plus setup and grading per task, this is about 4 hours plus start-up. If quota is short, run on TPU v5e-8 with vllm-tpu (750907), but take timing from L4 only |
+| 3.2 | Run `trace_metrics.py` and `classify_call_failures.py` on the results | Tables in `results.md` |
+| 3.3 | Label every failure | Every failed task has one label |
+| 3.4 | Apply the expectation checks in section 7 | Pass or fall-short for each, in `results.md` |
+| 3.5 | Read the trace of every failed task, and write one line on what went wrong | Lines in `results.md` |
 
 ### Phase 4: Timing and leaderboard (from 6 Nov, and 10 to 11 Nov)
 
 | # | Task | Done when |
 | :--- | :--- | :--- |
-| 4.1 | From the Phase 3 experiment 01 runs, compute the projection in section 6 | Band recorded |
+| 4.1 | From the Phase 3 runs, compute the projection in section 6 | Band recorded |
 | 4.2 | Record the leaderboard score as a count of solved tasks, with the queue time | Row in `results.csv` |
-| 4.3 | If the band is green or amber, and the bundle hasn't changed, resubmit the same zip once to start measuring our own spread | Second draw recorded |
+| 4.3 | If the bundle hasn't changed, resubmit the same zip once to start measuring our own spread. Follow the band's action in section 6: green resubmits; amber resubmits only if no slower per task than Budget-Fit; red doesn't | Second draw recorded, or the reason it wasn't made |
 | 4.4 | Choose experiment 02 from section 9 | Decision in `results.md` |
 
 ---
@@ -269,26 +267,31 @@ Re-project after any change that makes calls slower: more thinking, an adapter, 
 
 ---
 
-## 7. Paired comparison
+## 7. Expectation checks
 
-Experiment 01 is already submitted, so this comparison doesn't decide whether to submit it. It decides whether experiment 01 becomes the base for experiment 02, and it tells us which changes did the work.
+Experiment 01 is already submitted, so these checks don't decide whether to submit it. They show whether each mechanism it adds is working, and each check that falls short points to an experiment 02 candidate in section 9.
 
-Experiment 01 replaces experiment 00 as the base if all of these hold:
+| # | Check | Expected | Source of the expectation |
+| :--- | :--- | :--- | :--- |
+| 1 | `context-overflow` failures | 0 | The 8,192 output cap (747791, 749198) |
+| 2 | Tasks with no source edit | 15% or fewer | The edit deadline cut no-edit tasks from 38% to 12% (749198) |
+| 3 | Tasks with a first edit by call 12, among tasks with an edit | Two thirds or more | 749198 |
+| 4 | Patch rate | 75% or more | Budget-Fit: about 78% (750974) |
+| 5 | Tasks that hit the 7-minute cap | 30% or fewer | Budget-Fit: about 25% (750974) |
+| 6 | `edit_file` failure rate | Well under 43% | 747923 |
+| 7 | Heredoc edits with no printed result | Under a quarter | Our risk threshold (section 10) |
+| 8 | `array-for-string` calls | 0 | The hang risk (753973) |
+| 9 | Resolved | About 9 of 30 | Budget-Fit solved 9 of 31 sound tasks in Gluzdov's paired run. A different task set, so a loose reference only |
 
-- At least 75% of discordant tasks (solved by exactly one bundle) favour experiment 01, with at least 8 discordant tasks.
-- p95 `agent_seconds` doesn't rise past the timing gate's green band.
-- Patch rate doesn't fall.
-- The traces show the mechanism: fewer overflows, earlier first edits, fewer edit failures, or fewer budget stops.
+Experiment 01 becomes the base for experiment 02 whatever these show: it is the configuration with 10 scored draws behind it. A shortfall changes what experiment 02 tries, not the base.
 
-With fewer than 8 discordant tasks, also run both bundles on OOD-45 before deciding. With fewer than 8 after that, keep experiment 01 as the base anyway, because it is the configuration with 10 scored draws behind it, and record the result as inconclusive.
-
-Per-change attribution comes from the metrics, not from extra runs. For example, a fall in `context-overflow` points to the 8,192 output cap, and a fall in `edit_file_failures` with `EDIT APPLIED` in use points to the heredoc route. Don't spend GPU time on single-change ablations in this experiment.
+Without a local run of experiment 00 we can't credit gains to individual changes. The checks don't need that: they ask whether each mechanism works, which is what choosing experiment 02 needs. Paired comparisons start in experiment 02, which runs its own copy of the experiment 01 bundle against its variant.
 
 ---
 
 ## 8. Records
 
-**`experiments/experiment-01/results.csv`**: one row per run of this experiment, local or leaderboard. The experiment 00 rows from Phase 1 go here too, because they were run from this folder with `baseline-00/`.
+**`experiments/experiment-01/results.csv`**: one row per run of this experiment, local or leaderboard.
 
 | Column | Example |
 | :--- | :--- |
@@ -303,7 +306,7 @@ Per-change attribution comes from the metrics, not from extra runs. For example,
 | `queue_hours` | Leaderboard only |
 | `notes` | Free text |
 
-**`experiments/experiment-01/results.md`**: the filled-in tables (metrics, failure labels, call-failure classes, timing band, paired verdict, mechanisms) and the answers to the open checks (tasks 0.3, 1.2, 2.2, 2.5, 2.7).
+**`experiments/experiment-01/results.md`**: the filled-in tables (metrics, failure labels, call-failure classes, timing band, expectation checks, failure notes) and the answers to the open checks (tasks 0.3, 1.2, 1.6, 2.2, 2.5, 2.7).
 
 Commit results folders' summaries, not the raw traces. Keep the raw traces as Kaggle notebook outputs, linked from `results.md`.
 
@@ -311,7 +314,7 @@ Commit results folders' summaries, not the raw traces. Keep the raw traces as Ka
 
 ## 9. Choosing experiment 02
 
-From the report, section 6. Pick by the largest failure label in experiment 01's local run:
+From the report, section 6. Pick by the largest failure label in experiment 01's local run, and by the checks in section 7 that fell short:
 
 | Largest failure | Experiment 02 |
 | :--- | :--- |
@@ -330,6 +333,7 @@ From the report, section 6. Pick by the largest failure label in experiment 01's
 | The day-one submission runs past 12 hours | Score 0, a lost day | Accepted on outside evidence (section 4, Phase 0). If it happens, the next submission goes to 6 minutes until local timing exists |
 | Local compaction differs from the scorer's | Local results don't transfer, especially compaction counts | Task 1.2, before any agent run |
 | The model writes the heredoc wrongly, so the prose description fails | More failed edits than with `edit_file` alone | `heredoc_edits` with no printed result counts this. If it is over a quarter of heredoc edits, experiment 02 tests one literal template |
+| No local baseline | We can't tell which change did the work | Accepted; the checks in section 7 test each mechanism directly. Pairing starts in experiment 02 |
 | A newer harness build changes behaviour | Wrong assumptions | Task 0.3; record build checksums with every run |
 | GPU quota runs short | Phase 3 slips | TPU v5e-8 for resolution numbers; L4 only for timing |
 | One bad leaderboard draw | Wrong conclusions | Count tasks, not decimals; resubmit unchanged before changing anything |
@@ -339,8 +343,9 @@ From the report, section 6. Pick by the largest failure label in experiment 01's
 
 ## 11. Checklist
 
-- [ ] 0.1 to 0.7: files written, prompt checked, README diffed, zip built and validated, SHA-256 recorded, submitted, quick reference fixed
-- [ ] 1.0 to 1.6: inputs copied, `run-local.ipynb` written, compaction matched, summaries logged, experiment 00 bundle run on 12 tasks, failures labelled, H1 to H5 answered
+- [ ] 0.1 to 0.6: files written, prompt checked, README diffed, zip built and validated, SHA-256 recorded, submitted
+- [x] 0.7: quick reference fixed
+- [ ] 1.0 to 1.6: dev set copied, `run-local.ipynb` written, compaction matched, summaries logged, 12-task shakedown run, failures labelled, post-mortem causes checked
 - [ ] 2.1 to 2.7: 30-task dev set, OOD-45 checked, metrics extractor, call-failure classifier, thoughts-in-summary check, heredoc reference, sandbox heredoc check
-- [ ] 3.1 to 3.6: paired mode, 60 runs, metrics, labels, paired verdict, mechanisms
+- [ ] 3.1 to 3.5: 30-task run, metrics, labels, expectation checks, failure notes
 - [ ] 4.1 to 4.4: timing band, leaderboard count, resubmission, experiment 02 chosen
