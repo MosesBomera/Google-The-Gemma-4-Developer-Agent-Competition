@@ -81,6 +81,18 @@ Total Prizes Available: $100,000
 2. 2nd Place: $18,000
 3. 3rd Place: $10,000
 
+### Bonus Prize: Small Model Development: $10,000
+
+*Added on 2026-10-20, after this page was copied. Source: [discussion 751104](https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/751104), posted by the host Elan Markowitz.*
+
+- **Award:** $10,000 to the highest-ranking submission that uses Gemma E2B or Gemma E4B. Final scores are based on the private test set. The same submission rules and tie-breaking apply.
+- **Eligibility:** the submission must use E2B or E4B as its base model, and it must be one of the team's two selected final submissions. LoRA fine-tuning is allowed, as in the main track.
+- **Leaderboard:** a separate Kaggle notebook shows daily public standings for small-model entries (`ryanholbrook/gemma-4-developer-agent-small-model-leaderboard`).
+- **Cross-track:** small-model submissions stay eligible for the main leaderboard prizes and the paper track.
+- **Deadlines:** the same as the main track.
+
+Tie-breaking is probably Kaggle's standard rule, under which the earlier submission wins a tie. This has not yet been checked against the rules page.
+
 ### Paper Submission Award (optional): $35,000
 
 Participants are encouraged to submit original, unpublished research submissions on topics including, but not limited to:
