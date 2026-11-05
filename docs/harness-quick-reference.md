@@ -139,7 +139,7 @@ swegemma eval --tasks tasks.jsonl --snapshots-dir snapshots \
 
 ## 10. Best practices
 
-1. **Small edits, capped thinking.** Use `thinking_budget: 4096` with `max_output_tokens: 16384`. Make several small `edit_file` calls. Never rewrite big files with `write_file`.
+1. **Small edits, capped thinking.** Use `thinking_budget: 4096` with `max_output_tokens: 8192`. The README suggests 16,384, but that leaves only 16k of the 32k context for the prompt and history, and requests past it are rejected and the task is lost (see [the experiment 00 post-mortem](../experiments/experiment-00/post-mortem.md)). Make several small `edit_file` calls. Never rewrite big files with `write_file`.
 2. **Don't touch `pytest.ini` or `conftest.py`.** Edits to them are stripped, and a fix that depends on them passes in A and fails in B.
 3. **Scratch files go in `/tmp`.** Anything new in `/workspace` ends up in the patch.
 4. **Use a read-only scout sub-agent** (`agent_tool` with `skip_summarization: true`) for exploration. It saves **context**, not tool calls.
@@ -148,7 +148,7 @@ swegemma eval --tasks tasks.jsonl --snapshots-dir snapshots \
 ### Common mistakes
 
 - Keeping the sample's 1-minute and 10-call budgets
-- Setting `max_output_tokens` to 32,768, which leaves no room for the prompt
+- Setting `max_output_tokens` to 16,384 or more, which leaves too little room for the prompt and history
 - Setting a huge `thinking_budget`, which causes cut-off tool calls
 - Reading a file from the top instead of grepping first
 - Fixing the bug in `pyproject.toml` or `setup.cfg`, where the change gets stripped
