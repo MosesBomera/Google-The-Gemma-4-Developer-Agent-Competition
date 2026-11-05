@@ -1,7 +1,7 @@
 # Experiment 01: Budget-Fit Baseline, Implementation Plan
 
 **Written:** 2026-11-05
-**Status:** Not started
+**Status:** Phase 0 ready to submit (0.1 to 0.5 done 2026-11-05; see [results.md](results.md))
 **Design:** [way-forward-report.md, section 6](../experiment-00/way-forward-report.md#6-experiment-01-budget-fit-baseline). This plan turns that design into tasks, files and checks. It follows the report except in one place: the report runs experiment 00 locally (its milestone 2) and compares the two bundles in pairs. This plan runs only experiment 01 locally, and checks its mechanisms against measured expectations instead (section 7). Experiment 00's only result stays its leaderboard score, 5 of 58.
 **Background:** [post-mortem.md](../experiment-00/post-mortem.md), [ideas-to-0.40.md](../experiment-00/ideas-to-0.40.md) (lever A), [promising-ideas-and-things-not-to-try.md](../../docs/promising-ideas-and-things-not-to-try.md).
 
@@ -119,12 +119,12 @@ thinking_config:
 
 The prompt is the report's draft. Before it goes into the zip, check it against the rules we have measured:
 
-- [ ] No literal shell commands, no code fences, no JSON-quoted argument values (745143, 746336).
-- [ ] No bracketed lists that the model could copy as an array argument (753973).
-- [ ] No request for visible status text next to tool calls (744844).
-- [ ] No "never do X" phrasing (746502). The draft has none; keep it that way through edits.
-- [ ] The call numbers (8, 12, 20) and the budget (28 calls, 7 minutes) match `eval_config.yaml`.
-- [ ] No longer than Budget-Fit's prompt (`reference/budget-fit-system.md`). Every call pays for the prompt, and section 6's projection assumes Budget-Fit speed. Measured 2026-11-05 on the report's draft: about 630 tokens against about 1,170 (characters ÷ 4; no Gemma tokenizer was at hand). Remeasure after any edit. Budget-Fit also declares the three graph tools, so its tool declarations cost more than our six as well.
+- [x] No literal shell commands, no code fences, no JSON-quoted argument values (745143, 746336).
+- [x] No bracketed lists that the model could copy as an array argument (753973).
+- [x] No request for visible status text next to tool calls (744844).
+- [x] No "never do X" phrasing (746502). The draft has none; keep it that way through edits.
+- [x] The call numbers (8, 12, 20) and the budget (28 calls, 7 minutes) match `eval_config.yaml`.
+- [x] No longer than Budget-Fit's prompt (`reference/budget-fit-system.md`). Every call pays for the prompt, and section 6's projection assumes Budget-Fit speed. Measured 2026-11-05 on the report's draft: about 630 tokens against about 1,170 (characters ÷ 4; no Gemma tokenizer was at hand). Remeasure after any edit. Budget-Fit also declares the three graph tools, so its tool declarations cost more than our six as well.
 
 ---
 
@@ -350,7 +350,8 @@ From the report, section 6. Pick by the largest failure label in experiment 01's
 
 ## 11. Checklist
 
-- [ ] 0.1 to 0.6: files written, prompt checked, README diffed, zip built and validated, SHA-256 recorded, submitted
+- [x] 0.1 to 0.5: files written, prompt checked, README diffed, zip built and validated, SHA-256 recorded
+- [ ] 0.6: submitted
 - [x] 0.7: quick reference fixed
 - [ ] 1.0 to 1.8: dev set copied, `run-local.ipynb` written, compaction matched, grading timeout read from source, summaries logged, trace format mapped, 12-task shakedown run, failures labelled, post-mortem causes checked
 - [ ] 2.1 to 2.7: 30-task dev set, OOD-45 surveyed, metrics extractor, call-failure classifier, thoughts-in-summary check, heredoc reference, sandbox heredoc check
