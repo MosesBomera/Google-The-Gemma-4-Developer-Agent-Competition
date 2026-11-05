@@ -54,7 +54,7 @@ The hash printed by the Kaggle notebook run must match this one. If it doesn't, 
 | Field | Value |
 | :--- | :--- |
 | Submitted | 2026-11-05 15:05 UTC, submission ref `58027012`, status pending |
-| Notebook version | [`bomera/experiment-01-make-the-submission`](https://www.kaggle.com/code/bomera/experiment-01-make-the-submission) version 1, pushed with `kaggle kernels push` using `kernel-metadata.json` from this folder |
+| Notebook version | [`bomera/experiment-01-make-the-submission`](https://www.kaggle.com/code/bomera/experiment-01-make-the-submission) version 1, pushed with `kaggle kernels push` using `kaggle/submit/kernel-metadata.json` (now `sh kaggle/push.sh submit`) |
 | Hash check | The zip from the Kaggle run has SHA-256 `1b0385d9c574…`, the same as the local build |
 | Description | `exp01 sha256:1b0385d9c574 \| Budget-Fit baseline: 8192 out, 240s/28 calls/7 min/80 turns, paced prose prompt` |
 | Queue time | |
@@ -78,6 +78,34 @@ This used the last submission slot for 2026-11-05.
 - **4 GPUs: `run` mode.** Starts vLLM and runs the agent.
 
 The notebook refuses to run unless the bundle hashes to `1b0385d9c574`, the zip that was submitted. It is pushed with `sh kaggle/push.sh check|run`. The metadata pins the starter's Python 3.12 image (`docker_image` from `ryanholbrook/getting-started-gemma-4-developer-agent`), so Copy & Edit is no longer needed. Inputs come from the private dataset `bomera/g4dac-experiment-01-inputs`, uploaded from this folder with `sh kaggle/push.sh inputs`.
+
+### 1.6 Dev-set check (check mode, 2026-11-05)
+
+Notebook `bomera/experiment-01-local-run` version 1 ran with no GPU in the pinned image (Python 3.12.13). It took about 6 minutes in total, and grading averaged 5.1 s per task.
+
+- **0 of 12** resolve with a no-op patch.
+- **12 of 12** resolve with the reference patch.
+
+Every task is gradable in this sandbox.
+
+| Task | No-op patch | Reference patch | Wheel picks |
+| :--- | :--- | :--- | :--- |
+| fastapi_14964 | 2 failed, 7 passed | 9 passed | pydantic_core 2.46.4, starlette 0.52.1 |
+| fastapi_15030 | 1 error (exit 2) | 33 passed | pydantic_core 2.46.4 |
+| fastapi_13713 | 1 failed, 7 passed | 8 passed | pydantic_core 2.46.4, starlette 0.48.0 |
+| fastapi_14482 | 1 failed, 2 passed | 3 passed | pydantic_core 2.46.4, starlette 0.50.0 |
+| fastapi_9555 | 3 failed, 1 passed | 4 passed | pydantic_core 2.46.4, starlette 0.50.0 |
+| rich_3782 | 1 failed, 24 passed | 25 passed | pygments 2.19.2 |
+| rich_3535 | 1 failed, 7 passed | 8 passed | |
+| rich_3472 | 1 failed, 50 passed | 51 passed | |
+| rich_3777 | 1 failed, 98 passed | 99 passed | |
+| requests_7205 | 1 failed, 205 passed | 206 passed | charset_normalizer 3.5.2 |
+| requests_7427 | 1 failed, 215 passed | 216 passed | charset_normalizer 3.5.2 |
+| httpx_3672 | 5 failed, 19 passed | 24 passed | |
+
+Build recorded in `meta.json`: swegemma 0.2.11, adk-submission 0.2.13, adk-eval-core 0.1.0, google-adk 1.36.1 and litellm 1.82.4. The swegemma wheel's SHA-256 starts `9ad876581f3a`.
+
+The agent run (version 2, L4×4) was pushed on 2026-11-05.
 
 ### 1.2 Compaction settings
 
