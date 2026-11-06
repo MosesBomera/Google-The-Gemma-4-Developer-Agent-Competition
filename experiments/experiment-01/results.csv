@@ -1,1 +1,2 @@
 date,experiment,where,bundle_sha256,task_set,n_tasks,resolved,patch_rate,mean_s,p95_s,projected_h,median_first_edit,malformed_rate,edit_file_fail_rate,compactions_per_task,queue_hours,notes
+2026-11-05,01,local-l4,1b0385d9c574,dev-12,12,3,0.83,293.2,420.0,10.87,8,0.036,0.12,1.25,,shakedown; 4 L4; vLLM start-up 361 s; first edit median among tasks that edited; edit_file failure rate excludes calls refused after the call cap

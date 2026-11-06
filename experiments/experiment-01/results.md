@@ -149,13 +149,108 @@ What the source says about the summariser:
 - The summary call is a bare `LlmRequest` with no generation config, so it ignores our sampling settings, as 753225 reports.
 - It keeps every part that has text and drops function calls and function responses (`_format_events_for_prompt`). So **summaries never see tool output**: file contents, test results and diffs that the agent read before a compaction are gone afterwards, unless its own text or thoughts restated them.
 
+### 1.5 Trace format and field map
+
+Shakedown run: notebook `bomera/experiment-01-local-run` version 2, on 4 × NVIDIA L4, 2026-11-05. The raw results are in that version's output (`experiment-01-shakedown-12-run-results.zip`).
+
+What each results folder holds:
+
+- `runs.jsonl`: one row per task.
+- `traces/trace_<id>.json`: ATIF v1.7 format, with `steps[]`. Each step has:
+  - `source` (`system`, `user` or `agent`)
+  - `message`: the thinking or text
+  - `tool_calls[]`: each with `function_name`, parsed `arguments` and `extra.elapsed_s`
+  - `observation.content`: the tool result as a JSON string
+  - `metrics`: prompt, completion and cached tokens
+  - `extra.event_type`: `thinking`, `final`, `task_prompt`, `system_instruction` or `continuation_nudge`
+- `logs/<id>.log`: **empty**. No data.
+- `llm_calls/` and `compactions/`: our own logs (task 1.4).
+
+| Metric | Where its data lives |
+| :--- | :--- |
+| `resolved`, `patch_nonempty` | `runs.jsonl`: `resolved`, `patch` |
+| `agent_seconds` | `runs.jsonl`: `agent_seconds` (the harness context's `agent_elapsed_seconds`; setup excluded) |
+| `stop_reason` | Time: `runs.jsonl` `agent_error` ("Agent exceeded session timeout"). Calls: a `BudgetExceeded` observation in the trace, or `tool_calls_used` = 28. Nudges: trace steps with `event_type` `continuation_nudge`. Context errors: `llm_calls` rows with `ok` false. Otherwise submitted |
+| `tool_calls` | `runs.jsonl`: `tool_calls_used` (counted calls only). Trace `tool_calls[]` also includes the free `get_status` and `submit_patch` |
+| `first_edit_call`, `edit_file_failures`, `heredoc_edits`, `repeat_streak`, `test_runs` | Trace `tool_calls[]` arguments plus the next `observation.content` |
+| `malformed_calls` | Trace arguments: argument names containing a stray quote or backtick, and observations saying "mandatory input parameters are not present". Unparsed calls: `llm_calls` rows whose `content` holds `<\|tool_call>` and whose `tool_calls` is empty |
+| `compactions` | `compactions/*.jsonl` only. **The trace has no compaction steps** |
+| `max_prompt_tokens` | `llm_calls`: `prompt_tokens` (rows with `has_tools`). The trace step `metrics` give the same numbers |
+| Raw call text before parsing | Only for unparsed calls (`llm_calls` `content`). When vLLM parses a call, the client sees only the parsed arguments. The argument-name artefacts survive parsing and are visible in the trace |
+
+Tasks 2.3 and 2.4 are built against this map.
+
+### 1.6 Shakedown run: results
+
+**3 of 12 resolved** (fastapi_9555, requests_7205, requests_7427). This is in line with check 9's loose reference of about 9 of 30.
+
+| Task | Resolved | Agent s | Counted calls | First edit (call #) | Compactions | Max prompt | Stop |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| fastapi_14964 | no | 116 | 18 | 5 | 0 | 12,857 | submitted |
+| fastapi_15030 | no | 421 | 18 | 6 | 2 | 15,156 | time |
+| fastapi_13713 | no | 227 | 28 | 14 | 2 | 15,061 | calls |
+| fastapi_14482 | no | 346 | 28 | 21 | 2 | 14,728 | calls |
+| fastapi_9555 | **yes** | 312 | 24 | 8 | 2 | 14,790 | submitted |
+| rich_3782 | no | 420 | 28 | 10 | 2 | 15,591 | time |
+| rich_3535 | no | 326 | 22 | 6 | 2 | 14,992 | submitted |
+| rich_3472 | no | 196 | 28 | none | 1 | 14,408 | calls |
+| rich_3777 | no | 201 | 28 | none | 1 | 16,074 | calls |
+| requests_7205 | **yes** | 282 | 25 | 13 | 0 | 10,908 | submitted |
+| requests_7427 | **yes** | 252 | 10 | 4 | 0 | 13,730 | submitted |
+| httpx_3672 | no | 420 | 14 | 11 | 1 | 17,579 | time |
+
+"First edit (call #)" is the position in the trace, free calls included.
+
+**Timing.** These figures are preliminary: the timing gate uses the 30-task run.
+
+- vLLM start-up: 361 s
+- Agent seconds: mean 293, median 297, p95 420
+- 3 of 12 tasks (25%) hit the 7-minute cap; 10 of 12 (83%) ended with a patch
+- Projection for 120 tasks: **10.87 h, green band**
+
+### 1.7 Failure labels
+
+| Task | Label | Why |
+| :--- | :--- | :--- |
+| fastapi_14964 | `incomplete-fix` | Right file. Submitted after 116 s without running the module's tests, which then failed 4 OpenAPI-schema tests |
+| fastapi_15030 | `incomplete-fix` | The reference adds `fastapi/sse.py` and touches 9 files. The agent edited only `responses.py`, so the hidden tests fail at import. Then it hit the time cap |
+| fastapi_13713 | `regression` | The first edit (call 14) used an undefined `ExternalDocumentation` in `openapi/models.py`, which breaks `import fastapi`. Before that, 9 consecutive reads of `applications.py` in 100-line pieces, and 2 calls lost to `bad-string-close` |
+| fastapi_14482 | `incomplete-fix` | Edited `create_body_model` in `_compat/v1.py` and `v2.py`. The hidden test still errors in route setup. It never ran the module's tests |
+| rich_3782 | `regression` | Its `syntax.py` edit turned 1 failing test into 8. A `repro.py` scratch file is also in the patch. It hit the time cap |
+| rich_3535 | `incomplete-fix` | Fixed `cells.py` but not the `segment.py` twin. `test_is_single_cell_widths` still fails |
+| rich_3472 | `budget-exhausted` | Never edited. It spent 28 calls touring every `@dataclass` in the repo, and read `pretty.py` at call 23 without recognising it |
+| rich_3777 | `budget-exhausted` | Never edited. It spent 28 calls on reads and greps across `console.py`, `live.py` and `progress.py` |
+| httpx_3672 | `incomplete-fix` | Edited 3 of the 7 reference files and missed the `ahttpx` async twin. Long turns (one 111 s, 3,754 tokens) used up the 7 minutes in 14 calls |
+
+Totals: **`incomplete-fix` 5, `regression` 2, `budget-exhausted` 2**. No `context-overflow`, `compaction-loss`, `empty-patch` from a mechanical fault, `truncated-tool-call` or `patch-apply-failed`.
+
+### 1.8 The post-mortem's causes, checked in experiment 01
+
+| | Cause | Experiment 01 shakedown |
+| :--- | :--- | :--- |
+| H1 | Context overflow | **Gone.** 0 failed model calls in 312 agent turns. The largest prompt was 17,579 tokens. Compaction ran 15 times in 9 tasks |
+| H2 | Budget | 3 tasks hit the time cap, 4 hit the call cap, 5 submitted. Budget is the first cause in only 2 failures |
+| H3 | Pacing | 7 of the 10 tasks that edited did so by call 12 (70%). 2 tasks never edited (17%) |
+| H4 | Loops and malformed calls | Longest repeat streak: 2. Malformed calls: 11 of 302 (3.6%): 7 argument names with a stray quote (silently ignored, so the read gets the wrong range), 3 calls rejected for missing parameters (2 of them `bad-string-close`) and 1 unparsed. 0 array arguments |
+| H5 | Command timeouts | 0 `TimeoutExceeded` |
+
+### Findings for experiment 02
+
+1. **`write_file` can't write to `/tmp`.** The tool accepts only paths inside `/workspace` (`swegemma/tools/workspace.py:41-49`), and the scorer uses the same code. The prompt's "Keep scratch files in /tmp" caused 7 rejected calls in 7 tasks. Afterwards the model wrote scratch files into the repo, and one (`repro.py`) ended up in a patch. Fix: say scratch files are made through run_command, or give a workspace path that is then deleted.
+2. **The model never used the heredoc editor.** All 21 edits went through `edit_file`: 15 applied, 2 failed on `bad-string-close`, and 4 were refused after the call cap. That is a real failure rate of 2 in 17 (12%), against 43% in 747923. The heredoc rule neither helped nor hurt here.
+3. **Verification is skipped.** Of the 9 failures, 4 never ran the module's tests, although the prompt asks for this from call 13.
+4. **Twins are missed.** 3 `incomplete-fix` tasks left the parallel code untouched: `segment.py`, `ahttpx`, and `sse.py` with its callers. The prompt's "Fix every place with the same logic" isn't enough on its own.
+5. **Summaries drop all tool output** but keep the thinking (2.5, now confirmed on real summaries).
+
+Section 9 chooses experiment 02 by the largest label, `incomplete-fix`: contract-copy and twin-fix instructions, and reading neighbouring tests. Findings 1 and 3 are cheap prompt fixes to add. This is provisional until the 30-task run.
+
 ---
 
 ## Phase 2: early answers
 
 ### 2.5 Do thoughts reach the summary?
 
-**Yes, from the source and an offline test.** Waiting on confirmation from a real run.
+**Yes, confirmed on the shakedown run.** The 15 summaries were sent 154 thought parts, 15 text parts, and 148 function calls and 148 responses, which were dropped. The summaries restate the agent's reasoning and its plan. The source-level explanation follows.
 
 1. vLLM's `gemma4` reasoning parser returns the thinking as `reasoning_content`.
 2. ADK's LiteLLM adapter turns it into `Part(text=..., thought=True)` (`lite_llm.py:412-461`). The offline test showed a response with `reasoning_content` becoming a thought part plus a function-call part.
