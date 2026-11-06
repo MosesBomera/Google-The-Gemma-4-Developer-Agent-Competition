@@ -13,7 +13,10 @@ Definitions (plan section 5):
   source file        any file outside tests/, docs/ and docs_src/ that isn't a test module
                      and isn't a new file at the repository root (scratch scripts)
   malformed_calls    every class from classify_call_failures.py except outside-workspace
-  stop_reason        time | calls | turns | context-error | nudge-limit | submitted | other
+  stop_reason        time | calls | turns | context-error | nudge-limit | submitted | other;
+                     the first budget that ran out (calls, when a call was refused)
+  heredoc_*          heredocs fed to python (python3 - <<EOF), by printed result; a
+                     cat <<EOF > file isn't one
 
 Usage: python3 trace_metrics.py RESULTS_DIR [--csv OUT] [--cap-seconds 420]
 """
@@ -40,6 +43,7 @@ COLUMNS = [
 ]
 _TEST_PATH = re.compile(r"(^|/)(tests?|docs|docs_src)/|(^|/)(test_[^/]*|[^/]*_test|conftest)\.py$")
 _WRITES = re.compile(r"\.write\(|write_text\(|\bsed\s+-i|\btee\b|[^2&]>\s*[\w./]")
+_PY_HEREDOC = re.compile(r"\bpython[\d.]*\s+(?:-\s+)?<<")
 _PY_PATH = re.compile(r"(?<![\w/.])((?:/workspace/)?[\w.-]+(?:/[\w.-]+)*\.py)\b")
 
 
@@ -67,8 +71,9 @@ def _targets_source(tool: str, args: dict) -> bool:
 
 
 def _heredoc_result(command: str, stdout: str) -> str | None:
-    if "<<" not in command or "python" not in command:
-        return None
+    """The printed result of a heredoc fed to python; None when the command isn't one."""
+    if not _PY_HEREDOC.search(command):
+        return None  # e.g. cat <<EOF > scratch.py, which writes a file rather than editing
     for label in ("EDIT APPLIED", "ALREADY APPLIED", "NOT FOUND"):
         if label in stdout:
             return label
@@ -140,10 +145,10 @@ def task_metrics(results_dir: Path, run: dict, failures: list[dict]) -> dict:
     nudges = sum((s.get("extra") or {}).get("event_type") == "continuation_nudge" for s in steps)
     agent_error = str(run.get("agent_error") or "")
     context_errors = [c for c in llm_calls if not c.get("ok") and re.search(r"context|max_model_len|too long", str(c.get("error")), re.I)]
-    if "timeout" in agent_error.lower():
+    if budget_refused or "tool call budget" in agent_error.lower():
+        stop = "calls"  # the call budget ran out first, even if a submit loop then hit time or turns
+    elif "timeout" in agent_error.lower():
         stop = "time"
-    elif budget_refused or "tool call budget" in agent_error.lower():
-        stop = "calls"
     elif "turn" in agent_error.lower():
         stop = "turns"
     elif context_errors:

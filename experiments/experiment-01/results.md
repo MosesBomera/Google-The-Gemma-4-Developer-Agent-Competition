@@ -339,3 +339,209 @@ Either way, the first step is a CPU check-mode run: gold resolves and the empty 
 - **Pick one statement set and report it.** Use `g1` (rewritten) as the main measure. Use `g2` (original) as the closer match to how the public tasks are written, since those are mined from pull requests and leak in the same way.
 - **Report with and without** the 14 `env_overlay` tasks and the 9 `interface_hint` or `spec_added` tasks, as the README asks.
 - **Cost.** At about 6 minutes per task including setup, one bundle on 44 tasks takes about 4.5 h of L4×4 time, plus vLLM start-up. A paired A/B takes about 9 to 10 h, a large share of a weekly GPU quota. Consider running OOD-45 only for the final comparison, and doing paired screening on the 30-task dev set.
+
+---
+
+## Phase 3: Local run on 30 tasks
+
+### 3.1 The run
+
+Run on 2026-11-06 with notebook version 6 of [`bomera/experiment-01-local-run`](https://www.kaggle.com/code/bomera/experiment-01-local-run), on 4 L4 GPUs, using `dev-set-30.txt` and bundle `1b0385d9c574` (the hash is checked in the notebook). The notebook ran for 2.45 h. The raw traces are in that version's output, `experiment-01-dev-30-run-results.zip`. The summaries committed here are in [`runs/dev-30/`](runs/dev-30/): `metrics.csv` from `trace_metrics.py`, `call-failures.jsonl` from `classify_call_failures.py`, and `meta.json`.
+
+### 3.2 Metrics and call failures
+
+**9 of 30 resolved:** fastapi_9555, fastapi_14297, fastapi_9753, requests_7205, httpx_3672, rich_3067, rich_2725, rich_2943 and rich_3882.
+
+| Task | Resolved | Agent s | Calls | Stop | First edit | Test runs | Compactions | Max prompt |
+| :--- | :--- | ---: | ---: | :--- | ---: | ---: | ---: | ---: |
+| fastapi_14964 | no | 163 | 24 | submitted | 9 | 0 | 0 | 13,890 |
+| fastapi_15030 | no | 226 | 21 | submitted | 6 | 1 | 1 | 14,549 |
+| fastapi_13713 | no | 197 | 28 | calls | 16 | 0 | 1 | 14,469 |
+| fastapi_14482 | no | 412 | 28 | calls | none | 1 | 2 | 16,046 |
+| fastapi_9555 | **yes** | 150 | 14 | submitted | 9 | 0 | 1 | 14,428 |
+| rich_3782 | no | 301 | 28 | calls | none | 0 | 2 | 15,186 |
+| rich_3535 | no | 392 | 27 | submitted | 17 | 2 | 2 | 15,863 |
+| rich_3472 | no | 207 | 28 | calls | none | 0 | 1 | 15,598 |
+| rich_3777 | no | 136 | 28 | calls | none | 0 | 1 | 14,605 |
+| requests_7205 | **yes** | 112 | 13 | submitted | 6 | 1 | 0 | 8,934 |
+| requests_7427 | no | 202 | 13 | submitted | 6 | 1 | 0 | 13,457 |
+| httpx_3672 | **yes** | 370 | 28 | submitted | 13 | 1 | 2 | 15,475 |
+| fastapi_14297 | **yes** | 229 | 28 | calls | 11 | 1 | 2 | 14,983 |
+| fastapi_14962 | no | 324 | 26 | submitted | 13 | 3 | 1 | 16,526 |
+| fastapi_14479 | no | 76 | 13 | submitted | 7 | 0 | 0 | 12,053 |
+| fastapi_14609 | no | 395 | 28 | calls | 12 | 0 | 2 | 15,815 |
+| fastapi_15800 | no | 176 | 28 | calls | none | 0 | 1 | 14,439 |
+| fastapi_15661 | no | 420 | 14 | time | none | 0 | 1 | 17,211 |
+| fastapi_9425 | no | 420 | 28 | calls | none | 0 | 1 | 14,766 |
+| fastapi_13786 | no | 420 | 16 | time | 16 | 0 | 1 | 15,397 |
+| fastapi_14099 | no | 420 | 24 | time | 18 | 0 | 1 | 14,342 |
+| fastapi_14448 | no | 389 | 27 | submitted | 12 | 0 | 1 | 14,928 |
+| fastapi_9753 | **yes** | 318 | 24 | submitted | 8 | 0 | 1 | 14,461 |
+| rich_3676 | no | 214 | 28 | submitted | 13 | 2 | 1 | 14,914 |
+| rich_3067 | **yes** | 185 | 25 | submitted | 20 | 1 | 1 | 14,515 |
+| rich_3180 | no | 420 | 24 | time | none | 0 | 1 | 14,364 |
+| rich_2725 | **yes** | 114 | 19 | submitted | 11 | 2 | 0 | 11,282 |
+| rich_2943 | **yes** | 103 | 23 | submitted | 20 | 1 | 0 | 10,199 |
+| rich_3052 | no | 420 | 10 | time | 3 | 0 | 0 | 12,516 |
+| rich_3882 | **yes** | 103 | 21 | submitted | 21 | 1 | 0 | 8,645 |
+
+"Stop" is the first budget that ran out. Two fixes to `trace_metrics.py` came out of reading this run, each with a test (26 tests now pass):
+
+- **Stop reason.** A refused call now wins over a later time or turn stop. fastapi_9425 hit the call cap and then looped on `submit_patch` until the 7 minutes ran out, so its stop is `calls`, not `time`.
+- **Heredocs.** Only a heredoc fed to python counts as a heredoc edit. The two "heredocs with no result" in the first pass were `cat <<EOF > scratch.py` writes.
+
+**Headline.**
+
+| Measure | 30-task run | Shakedown (12) |
+| :--- | ---: | ---: |
+| Resolved | 9 of 30 (30%) | 3 of 12 |
+| Patch rate (a source file changed) | 0.73 | 0.83 |
+| No source edit | 0.27 (8 tasks) | 0.17 |
+| Median first edit (call #) | 12 | 10.5 |
+| First edit by call 12, among tasks that edited | 0.55 (12 of 22) | 0.60 |
+| Malformed calls per counted call | 0.026 (18 of 686) | 0.037 |
+| `edit_file` failure rate | 0.19 (11 of 59) | 0.12 |
+| Heredoc edits / with no printed result | 4 / 0 | 0 / 0 |
+| Compactions per task | 0.93 | 1.25 |
+| Context errors | 0 | 0 |
+| Hit the 7-minute cap | 0.20 (6 tasks) | 0.25 |
+| Stops | 16 submitted, 9 calls, 5 time | 5, 4, 3 |
+
+**Call failures** (`classify_call_failures.py`):
+
+| Class | Calls | Where |
+| :--- | ---: | :--- |
+| `outside-workspace` | 16 | `write_file` to `/tmp`, in 16 of 30 tasks. Each one is a lost call |
+| `bad-string-close` | 8 | 7 are one streak of identical `edit_file` calls in rich_3882 (calls 14 to 20), which still resolved with a later edit; 1 in fastapi_9555 |
+| `other` | 6 | 5 `edit_file` calls whose old text didn't match, 1 `read_file` error |
+| `quote-in-key` | 4 | `start_line"` and `end_line"` in fastapi_13713 and httpx_3672 (3 in a row) |
+| `array-for-string`, `plain-quoted`, `unknown-arg`, `applied-then-bash-error`, `unparsed` | 0 | |
+
+**Other things the traces show.**
+
+- **Edits mostly go through `edit_file` and `python3 -c` scripts.** There were 59 `edit_file` calls and 12 `python3 -c` scripts that printed `EDIT APPLIED`, against 4 heredoc edits, all applied. The model borrowed the heredoc's `EDIT APPLIED` convention but used `python3 -c '...'` instead.
+- **`submit_patch` loops.** After the call cap, 3 tasks called `submit_patch` again and again instead of replying with text: rich_3782 49 times and fastapi_14609 51 times, until the 80-turn limit, and fastapi_9425 32 times, until the time cap. These calls are free, so they don't change the result, but they use agent time.
+- **One command timeout (H5).** rich_3052's call 5 was a `python3 -c` edit script whose `while` loop never advanced, and it ran for the full 240 s.
+- **Long thinking turns.** 20 of the 899 model calls (2%) produced more than 2,048 tokens. They took 1,886 s, which is 28% of all model time, at about 94 s each (34 tokens/s). The median call produces 80 tokens. These turns are what cost the time-capped tasks: fastapi_15661 used 14 calls in 420 s, fastapi_13786 16 and rich_3180 24.
+- **Re-reading after compaction.** In 8 tasks, 21 calls after a compaction exactly repeated a call made before it: fastapi_14482 4, rich_3472 4, httpx_3672 4, rich_3777 3, fastapi_15030 2, rich_3782 2, fastapi_14297 1 and rich_3180 1. That is 3% of all calls. The summaries keep the thinking but drop tool output (2.5), so file contents read before a compaction are gone.
+- **Run-to-run noise.** The 12 shakedown tasks resolved 3 of 12 again, but not the same 3: requests_7427 flipped to a fail and httpx_3672 flipped to a pass. That is 2 of 12 tasks changing outcome between two runs of the same bundle, at temperature 0.2.
+
+### 3.3 Failure labels
+
+Labels are experiment 00's eight plus `context-overflow` and `compaction-loss`. The task records carry no FAIL_TO_PASS or PASS_TO_PASS lists, so I used `test_patch` as the guide:
+
+- A failing test in a file that `test_patch` touches is a FAIL_TO_PASS failure, labelled `incomplete-fix`.
+- An import or syntax error that breaks every test is a `regression`.
+
+Where two labels apply, the earlier cause in the trace wins. A cause that also played a part is listed after it.
+
+| Task | Label | Also |
+| :--- | :--- | :--- |
+| fastapi_14964 | `incomplete-fix` | Never ran the tests |
+| fastapi_15030 | `incomplete-fix` | Compaction re-reads (2) |
+| fastapi_13713 | `regression` | `quote-in-key`, never ran the module's tests |
+| fastapi_14482 | `compaction-loss` | Call cap |
+| rich_3782 | `budget-exhausted` | Compaction re-reads (2), `submit_patch` loop |
+| rich_3535 | `incomplete-fix` | |
+| rich_3472 | `budget-exhausted` | Compaction re-reads (4) |
+| rich_3777 | `budget-exhausted` | Compaction re-reads (3) |
+| requests_7427 | `incomplete-fix` | |
+| fastapi_14962 | `incomplete-fix` | |
+| fastapi_14479 | `incomplete-fix` | Submitted at 76 s with 15 calls unused |
+| fastapi_14609 | `regression` | `submit_patch` loop |
+| fastapi_15800 | `budget-exhausted` | |
+| fastapi_15661 | `budget-exhausted` | Long thinking turns |
+| fastapi_9425 | `budget-exhausted` | `submit_patch` loop |
+| fastapi_13786 | `regression` | Long thinking turns |
+| fastapi_14099 | `budget-exhausted` | Long thinking turns |
+| fastapi_14448 | `incomplete-fix` | Never ran the tests |
+| rich_3676 | `incomplete-fix` | Missed the `default_styles.py` twin |
+| rich_3180 | `budget-exhausted` | Long thinking turns |
+| rich_3052 | `incomplete-fix` | 240 s command timeout |
+
+Totals: **`incomplete-fix` 9, `budget-exhausted` 8, `regression` 3, `compaction-loss` 1.** No `context-overflow`, `empty-patch` from a mechanical fault, `truncated-tool-call`, `patch-apply-failed`, `wrong-location` or `junk-in-patch`. Scratch files did end up in 3 patches (rich_3782, fastapi_9425 and rich_3180), but each of those tasks had no source change anyway.
+
+Of the 8 `budget-exhausted` tasks, 4 ran out of calls while still reading (rich_3472, rich_3777, fastapi_15800 and fastapi_9425). 4 ran out of time with between 14 and 24 calls used, because of long thinking turns (fastapi_15661, fastapi_14099 and rich_3180) or the command timeout. rich_3782 is in the first group: it had the right one-line fix ready when its edit was refused after the cap.
+
+### 3.4 Expectation checks (section 7)
+
+| # | Check | Expected | Measured | Result |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `context-overflow` failures | 0 | 0. Largest prompt 17,211 tokens | **Pass** |
+| 2 | Tasks with no source edit | 15% or fewer | 27% (8 of 30) | **Falls short** |
+| 3 | First edit by call 12, among tasks with an edit | Two thirds or more | 55% (12 of 22) | **Falls short** |
+| 4 | Patch rate | 75% or more | 73% (22 of 30) | **Falls short**, by 1 task |
+| 5 | Hit the 7-minute cap | 30% or fewer | 20% (6 of 30) | **Pass** |
+| 6 | `edit_file` failure rate | Well under 43% | 19% (11 of 59), 7 of them one streak | **Pass** |
+| 7 | Heredoc edits with no printed result | Under a quarter | 0 of 4 | **Pass**, but heredocs were hardly used |
+| 8 | `array-for-string` calls | 0 | 0 | **Pass** |
+| 9 | Resolved | About 9 of 30 | 9 of 30 | **Met** |
+
+Checks 2, 3 and 4 fall short, and all three measure the same thing: **pacing**. The prompt's edit deadline isn't holding. 8 tasks never edited a source file, and 10 of the 22 that did edited after call 12.
+
+### 3.5 What went wrong, one line per failed task
+
+- **fastapi_14964.** It added `__init__(*args, **kwargs)` overrides to deprecate `ORJSONResponse` and `UJSONResponse`. That hides the `status_code` parameter that FastAPI reads from the signature, so 2 OpenAPI tests fail with `UnboundLocalError`. It submitted after checking only its own scratch script, without running the repository's tests.
+- **fastapi_15030.** It added `EventSourceResponse` to `responses.py`. The tests import a new `fastapi.sse` module (the reference changes 9 files), so they fail at import. Same failure as in the shakedown.
+- **fastapi_13713.** Its `python3 -c` edit inserted an `Annotated[` parameter without the closing `] = None,`. The resulting `SyntaxError` breaks `import fastapi`. It saw the error at call 25 but spent its last 3 calls reading, then hit the cap.
+- **fastapi_14482.** By call 11 it had found `create_model_field` in `fastapi/utils.py` and its callers. A compaction after call 14 dropped what it had read, and calls 16 to 22 repeat calls 5 to 11. Its edit attempt came after the cap.
+- **rich_3782.** It reasoned out the right fix, `Measurement(self._numbers_column_width + padding, width)`, but the edit was refused because the call cap had already been reached. Calls 13 and 14 repeat calls 4 and 5 after a compaction. Then 49 `submit_patch` calls ran into the turn limit. Only `repro.py` and `repro_ln.py` are in the patch.
+- **rich_3535.** It widened the regex range ` -o` to `~`. It didn't see the missing `-` in ` ˿` or the box-drawing range, so `_is_single_cell_widths('┌')` still fails. It ran `tests/test_cells.py`, which passed, because the new test comes from the hidden `test_patch`.
+- **rich_3472.** It toured every `@dataclass` in the repo: `table.py`, `console.py`, `traceback.py`, `_ratio.py` and `pretty.py`. It read `pretty.py` at call 10 without recognising it as the place to fix, then settled on `table.py`, and that edit was refused after the cap. Same failure as in the shakedown.
+- **rich_3777.** 28 calls of reads and greps across `console.py`, `progress.py`, `live.py` and `status.py`, and never edited. In the end it named `Console.is_interactive` as the fix. Same failure as in the shakedown.
+- **requests_7427.** Its domain-boundary rewrite matches a `host:port` entry only exactly, so `www.newdomain.com:1234` no longer matches `newdomain.com:1234`. Existing tests passed. This task passed in the shakedown.
+- **fastapi_14962.** It added a `dump_json` fast path keyed on `actual_response_class is JSONResponse`. That also catches routes that set `response_class=JSONResponse` explicitly, which the new test says must keep using `json.dumps`. The reference keys on the default placeholder instead. The tutorial010 test also needs a `docs_src` change.
+- **fastapi_14479.** It added the message "Query param 'q' must be of one of the supported types". The tests expect "Query parameter 'q' must be one of the supported types". The issue doesn't give the wording. It submitted at 76 s, with 15 calls unused and no test run.
+- **fastapi_14609.** Its first edit removed `from fastapi._compat import may_v1` and its next 15 edits removed v1 branches one at a time. It ran out of calls before removing them all, so `may_v1` is undefined and every test errors at import. Then 51 `submit_patch` calls ran into the turn limit.
+- **fastapi_15800.** 28 calls reading a 5,000-line `routing.py` in pieces, looking for where to add `frontend()`. It never edited.
+- **fastapi_15661.** The fix is a new `scripts/prepare_release.py`. It searched for "release" for 14 calls, each turn taking up to 127 s of thinking, and hit the time cap without editing.
+- **fastapi_9425.** It found `get_typed_return_annotation` and `serialize_response` but never edited. It lost a call on the `/tmp` write, wrote `repro.py`, and after the call cap looped on `submit_patch` until the time cap.
+- **fastapi_13786.** It rewrote `APIKeyBase` to raise 401 using `HTTP_401_UNAUTHORIZED` but never imported it, so the security test modules fail at import. It made only 16 calls in 7 minutes, with turns of up to 110 s of thinking. Its heredoc was unquoted (`<<EOF`), so bash ran the backticks in the docstring, which shows as `/docs: No such file`.
+- **fastapi_14099.** It read `routing.py` and the dependency code for 21 calls. It then added one import, and its two attempts at the real edit failed: a `python3 -c` error and a `/tmp` write. Then it hit the time cap.
+- **fastapi_14448.** It replaced the callable checks with new helpers in `utils.py`. Its repro passed, but 4 class-instance and wrapped-generator cases in the new test still fail. It never ran the test suite.
+- **rich_3676.** It stored the notes as `str(list)` instead of a list and missed the `traceback.notes` style in `default_styles.py`. Its last call tried that edit, but the old text didn't match.
+- **rich_3180.** It wrote 4 versions of `/workspace/repro.py` and read `_wrap.py`, `cells.py` and `text.py`, but never edited a source file. It used 24 calls in 7 minutes, with turns of up to 123 s.
+- **rich_3052.** Its `case_sensitive` option compares in lower case but returns what the user typed, `'FoO'`, where the test wants the matching choice, `'foo'`. Its call 5 edit script looped for the full 240 s, and the time cap came before any test run.
+
+**Patterns.**
+
+1. **Pacing is the biggest gap.** 8 failures never got an edit in. In 4 of them the calls ran out during reading and in 4 the time ran out, mostly in long thinking turns. Check 3's 55% shows the edit deadline isn't holding even in tasks that do edit.
+2. **Unverified edits.** 8 of the 13 failures that changed a source file never ran pytest, and rich_3676 ran it only on its own scratch test. 3 of those broke the import (`regression`), which a single test run would have shown.
+3. **`/tmp` is still in the prompt.** 16 of 30 tasks lost a call to it (finding 1 of the shakedown).
+4. **Twin misses are rarer than in the shakedown.** 1 of 9 `incomplete-fix` (rich_3676) is a clear twin miss. Most of the rest are partial fixes that a closer reading of the issue or the neighbouring tests might have caught (requests_7427, rich_3535, rich_3052, fastapi_14448). 2 depend on details outside the issue (fastapi_14479's exact wording, fastapi_14962's `docs_src`).
+
+---
+
+## Phase 4: Timing and leaderboard
+
+### 4.1 Timing band (30-task run, L4×4)
+
+| Measure | Value |
+| :--- | ---: |
+| vLLM start-up | 363 s |
+| Agent seconds: mean, median, p95 | 267, 228, 420 |
+| Hit the 7-minute cap | 20% (6 of 30) |
+| Ended with a source patch | 73% |
+| **Projection for 120 tasks** | **10.01 h, green band** (±0.5 h: 9.5 to 10.5 h) |
+
+Projection: (363 + 8,013 × 120 / 30 + 30 × 120) / 3,600 = 10.01 h.
+
+The leaderboard run of the same bundle finished inside the 12 hours (0.6), which agrees with this. The `submit_patch` loops (3.2) waste agent time. Ending them would make the projection a little shorter.
+
+### 4.4 Experiment 02: recommendation
+
+Section 9 picks by the largest label, `incomplete-fix` (9). `budget-exhausted` is a close second (8), and the three checks that fell short (2, 3 and 4) all point to pacing.
+
+**Recommended:** experiment 02 tests the **pacing** row of section 9 as its main change:
+
+- thinking budget 2,048 instead of 4,096, aimed at the long thinking turns
+- batched candidate listing
+- an edit deadline at call 10
+
+Three cheap prompt fixes come with it, each from a pattern above:
+
+1. Make scratch files through `run_command`, never `/tmp`.
+2. Run the module's tests once after the first edit.
+3. After `submit_patch`, reply with text only.
+
+The `incomplete-fix` changes (contract-copy, twin fixes, reading neighbouring tests) become experiment 03. They could also join experiment 02 if the paired screen can afford two arms. Either way, the runs should be paired against this bundle on the same 30 tasks: 2 of the 12 repeated tasks changed outcome between two runs of the same bundle.

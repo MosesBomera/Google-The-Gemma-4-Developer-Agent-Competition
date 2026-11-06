@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from trace_metrics import all_metrics, headline, is_source  # noqa: E402
+from trace_metrics import _heredoc_result, all_metrics, headline, is_source  # noqa: E402
 
 PATCH = """diff --git a/pkg/mod.py b/pkg/mod.py
 --- a/pkg/mod.py
@@ -93,3 +93,20 @@ def test_is_source():
     assert not is_source("docs_src/app/tutorial001.py")
     assert not is_source("repro.py", {"repro.py"})
     assert is_source("setup.py")
+
+
+def test_heredoc_result_needs_python_reading_the_heredoc():
+    assert _heredoc_result("python3 - <<'EOF'\nx\nEOF", "EDIT APPLIED") == "EDIT APPLIED"
+    assert _heredoc_result("python3 <<EOF\nx\nEOF", "") == "none"
+    # fastapi_14964 (30-task run): a scratch file written by cat, then run
+    assert _heredoc_result("cat <<EOF > t.py\nx\nEOF\npython3 t.py", "ok") is None
+
+
+def test_call_refusal_wins_over_a_later_timeout(tmp_path):
+    # fastapi_9425 (30-task run): call cap, then a submit_patch loop until the time cap
+    build(tmp_path)
+    run = json.loads((tmp_path / "runs.jsonl").read_text())
+    run["agent_error"] = "Agent exceeded session timeout (7.0 min)"
+    (tmp_path / "runs.jsonl").write_text(json.dumps(run) + "\n")
+    [row] = all_metrics(tmp_path)
+    assert row["stop_reason"] == "calls"
