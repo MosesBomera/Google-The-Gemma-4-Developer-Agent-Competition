@@ -31,6 +31,7 @@ TARGET_PER_REPO = {
 REPLACED: dict[str, str] = {
     "rich_3064": "reference patch fails in our sandbox: exact ANSI colours differ (Pygments version); check 2026-11-06",
     "rich_3296": "reference patch fails in our sandbox: exact ANSI colours differ (Pygments version); check 2026-11-06",
+    "rich_4079": "reference patch fails in our sandbox: exact ANSI colours differ (Pygments version); check 2026-11-06, pass 2",
 }
 
 
