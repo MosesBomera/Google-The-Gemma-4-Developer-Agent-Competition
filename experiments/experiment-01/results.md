@@ -63,6 +63,8 @@ The hash printed by the Kaggle notebook run must match this one. If it doesn't, 
 
 This used the last submission slot for 2026-11-05.
 
+**Draw 2 (task 4.3).** The unchanged zip (same notebook version 1, `1b0385d9c574`) was resubmitted on 2026-11-06 at 10:08 UTC, ref `58054210`. It is pending.
+
 **Reading the score.** Up from 5 of 58 to 8 of 58, and the run finished inside the 12 hours. That meets success criterion 1. The score is at the bottom edge of the expected 0.13 to 0.22 and below the expected average of about 10 of 58. It isn't below 0.13, so the plan's "look for an infrastructure failure first" rule doesn't apply. One draw carries about 1 task of noise either way (post-mortem). The local shakedown solved 3 of 12 (25%) against 14% here. That gap is expected: the dev tasks are all sound public tasks, while the hidden tasks come from private repos. Task 4.3's unchanged resubmission will measure our own spread.
 
 ---
@@ -306,3 +308,34 @@ Still to do: run `run-local.ipynb` in check mode on `dev-set-30.txt`. It can't b
 
 **Shakedown headline from the tools.** Resolved 3 of 12. Patch rate 0.83. No source edit in 0.17 of tasks. Median first edit at call 10.5, and 0.60 of tasks that edited did so by call 12. Malformed calls 0.037 per call. `edit_file` failure rate 0.12. No heredoc edits. 1.25 compactions per task. 0 context errors. 0.25 of tasks hit the time cap. Stops: 5 submitted, 3 time, 4 calls.
 
+
+### 2.2 OOD-45 survey, for experiment 02
+
+`rodrigospalma/ood45-bugfix-split` (CC BY 4.0, frozen 2026-10-18) was surveyed on 2026-11-06 from its README and `tasks.jsonl`, without a GPU.
+
+**What it is.** 45 bug fixes from 17 Python repositories that are not among the four public repos, merged upstream between 2026-09-18 and 2026-10-03, after the Gemma 4 release.
+
+- **Per repo:** great-tables 12, filesystem_spec 7, kedro 4, feast 3, tox 3, then 2 each for iceberg-python, pint, py-shiny and pyjanitor, and 1 each for apprise, plotnine, kedro-viz, pdm, polars, cachetools, urllib3 and nox.
+- **Size:** small fixes, with a median of 6 changed source lines. Only 3 touch more than one source file.
+- **Authorship:** one contributor wrote all 45. The README says to report a per-repo macro average because great-tables dominates.
+
+**Format.** It uses the `swegemma` task format: `tasks.jsonl` (`instance_id`, `repo`, `base_commit`, `problem_statement`, `patch`, `test_patch`, `FAIL_TO_PASS`, `PASS_TO_PASS`), plus `snapshots/<id>.tgz`. So the harness `Evaluator` can read it as it is. Extra fields:
+
+- `problem_statement_rewritten` (`g1`) and `problem_statement_original` (`g2`). The rewrite removes fix material such as the file to edit and the buggy line. 43 of the 45 originals leak some of it.
+- `env_overlay` (14 tasks), `interface_hint` (5), `spec_added` (7), `private_api_f2p` (7) and `test_coupled` (1).
+
+**Wheels.** `wheels/house/` stores each wheel once. `wheels/<set>/manifest.json` maps each repo to its wheels, and the `x86_64-cp312` set matches our notebook's Python. `urllib3_5279` can't run on 3.12 (it needs Python 3.13's `asyncio.QueueShutDown`), which leaves **44 usable tasks**.
+
+**What our sandbox would need.** Our `setup_env` is built for the four public repos: `OWN_PACKAGE`, `ONLY_FOR`, `CALIBRATION` and a pyproject-only resolver. It can't grade OOD-45 as it is. Two options:
+
+1. **Recommended: use the dataset's own `tools/ood45_harness.py`.** Its `setup()` accepts swegemma 0.2.11 and handles the per-repo wheel sets. It installs each task's dependencies in the subprocess sandbox and adds what the Docker image has preinstalled (pytest-timeout 2.1.0, hatchling, editables, pdm-backend). It applies the `env_overlay` items: extra `.pth` paths for feast and polars, `pytest-asyncio` for 11 tasks, pyarrow for pyjanitor, and drops `lz4` and `pytest-lazy-fixture`. It also hides tox's plugin. A copy of `run-local.ipynb` would switch to it with a task-set flag. This is third-party code that runs in our notebook, so read it in full before using it.
+2. Generalise our `setup_env` to read `manifest.json` and apply `env_overlay` ourselves. That is more work, and we would have to recheck each repo.
+
+Either way, the first step is a CPU check-mode run: gold resolves and the empty patch fails on all 44.
+
+**Cautions for experiment 02.**
+
+- **The sandbox doesn't confine shell commands.** The agent could read `/kaggle/input/.../tasks.jsonl`, gold patch included. Audit the tool calls for paths under `/kaggle/input` before trusting a score; the dataset's `tools/analyze_g1g2.py` does this.
+- **Pick one statement set and report it.** Use `g1` (rewritten) as the main measure. Use `g2` (original) as the closer match to how the public tasks are written, since those are mined from pull requests and leak in the same way.
+- **Report with and without** the 14 `env_overlay` tasks and the 9 `interface_hint` or `spec_added` tasks, as the README asks.
+- **Cost.** At about 6 minutes per task including setup, one bundle on 44 tasks takes about 4.5 h of L4×4 time, plus vLLM start-up. A paired A/B takes about 9 to 10 h, a large share of a weekly GPU quota. Consider running OOD-45 only for the final comparison, and doing paired screening on the 30-task dev set.
