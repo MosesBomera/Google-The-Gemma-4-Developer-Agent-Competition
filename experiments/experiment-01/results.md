@@ -344,6 +344,35 @@ Either way, the first step is a CPU check-mode run: gold resolves and the empty 
 
 ## Phase 3: Local run on 30 tasks
 
+### In plain terms
+
+The agent solved **9 of the 30 tasks**, about what we expected. It is fast enough: a full 120-task run is projected at about 10 hours, inside the 12-hour limit.
+
+The 21 failures come down to four problems:
+
+1. **It starts editing too late.** In 8 tasks it never changed any code. It kept reading files and searching until it ran out of tool calls or time. This is the biggest problem.
+2. **It thinks too long on a few turns.** Now and then it writes a very long chain of reasoning before acting, about 1.5 minutes for one step. Those few turns are 2% of steps but use 28% of the model's time, and they are why tasks hit the 7-minute limit.
+3. **It doesn't check its own work.** Most failed tasks that changed code never ran the project's tests. In 3 tasks the change broke the code so badly that nothing could even load, and one test run would have shown it.
+4. **It wastes calls on our own prompt mistakes:**
+   - The prompt tells it to put scratch files in `/tmp`, which isn't allowed. That cost a call in 16 of 30 tasks.
+   - After submitting, it sometimes calls "submit" dozens of times instead of just finishing.
+
+There was a smaller issue too. When the conversation gets long, the system summarises it, and the summary drops the file contents. Sometimes the agent then re-reads the same files.
+
+**Results are noisy.** The same agent on the same 12 tasks got 3 of 12 both times, but 2 tasks flipped. Any future comparison has to run old and new versions on the same tasks, side by side.
+
+**What to do next** (details in 4.4):
+
+1. **Build experiment 02 around editing sooner.** Cap the thinking at 2,048 tokens instead of 4,096 to cut the long turns. Push for the first edit by call 10, and have it list likely files in one go instead of reading them one by one.
+2. **Make three cheap fixes to the prompt:**
+   - Make scratch files with a shell command inside the workspace, not in `/tmp`.
+   - Run the module's tests once after the first edit.
+   - Reply with plain text after submitting.
+3. **Test it fairly.** Run experiment 01 and experiment 02 on the same 30 tasks and compare them. Only keep a change if it wins there, then submit it to the leaderboard.
+4. **Later (experiment 03):** improve fix quality, for example by reading nearby tests and fixing every copy of the same code. That targets the "partial fix" failures.
+
+The sections below hold the evidence for each point.
+
 ### 3.1 The run
 
 Run on 2026-11-06 with notebook version 6 of [`bomera/experiment-01-local-run`](https://www.kaggle.com/code/bomera/experiment-01-local-run), on 4 L4 GPUs, using `dev-set-30.txt` and bundle `1b0385d9c574` (the hash is checked in the notebook). The notebook ran for 2.45 h. The raw traces are in that version's output, `experiment-01-dev-30-run-results.zip`. The summaries committed here are in [`runs/dev-30/`](runs/dev-30/): `metrics.csv` from `trace_metrics.py`, `call-failures.jsonl` from `classify_call_failures.py`, and `meta.json`.
