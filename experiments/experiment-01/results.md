@@ -280,7 +280,7 @@ Heredoc edits work. The sandbox rewrites `/tmp` and `/workspace` anywhere in the
 
 `select_dev_set_30.py` keeps the 12 tasks of `dev-set-12.txt`, which are all sound in Gluzdov's audit. From the 114 sound tasks it adds 11 FastAPI and 7 Rich tasks, drawn with `random.Random(0)` as the script describes. That gives FastAPI 16, Rich 11, Requests 2 and HTTPX 1. A rerun writes the same file.
 
-Still to do: run `run-local.ipynb` in check mode on `dev-set-30.txt`. It can't be pushed while the GPU shakedown is running on the same notebook. Any task that fails the check goes into `REPLACED` in the script, with its reason.
+**Sandbox check, first pass (2026-11-06, notebook version 3, CPU).** With no-op patches 0 of 30 resolve. With reference patches 28 of 30 do. The two failures were rich_3064 and rich_3296. Both fail even with the reference patch, because the tests compare exact ANSI colours and our sandbox has a newer Pygments than those tests were written for. rich_3782 has the same issue, which our calibration fixes. Gluzdov's audit marks both `dependency_repaired=1`. Following the plan, they were added to `REPLACED` in the script rather than calibrated by guesswork. The next draws, rich_4079 and rich_3052, took their place. The second pass (notebook version 4) checks all 30 again.
 
 ### 2.6 Heredoc reference editor
 

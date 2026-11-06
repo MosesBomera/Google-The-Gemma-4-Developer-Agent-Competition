@@ -27,8 +27,11 @@ TARGET_PER_REPO = {
     "encode/httpx": 1,
 }
 
-# Task ID -> why it was replaced. Empty until a sandbox check fails a task.
-REPLACED: dict[str, str] = {}
+# Task ID -> why it was replaced, added when our sandbox check fails a task.
+REPLACED: dict[str, str] = {
+    "rich_3064": "reference patch fails in our sandbox: exact ANSI colours differ (Pygments version); check 2026-11-06",
+    "rich_3296": "reference patch fails in our sandbox: exact ANSI colours differ (Pygments version); check 2026-11-06",
+}
 
 
 def select_dev_set() -> list[str]:

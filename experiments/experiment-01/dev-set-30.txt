@@ -24,7 +24,7 @@ fastapi_9753
 rich_3676
 rich_3067
 rich_3180
-rich_3064
 rich_2725
-rich_3296
 rich_2943
+rich_4079
+rich_3052
