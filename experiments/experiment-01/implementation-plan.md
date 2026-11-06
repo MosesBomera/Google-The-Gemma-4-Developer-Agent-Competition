@@ -1,7 +1,7 @@
 # Experiment 01: Budget-Fit Baseline, Implementation Plan
 
 **Written:** 2026-11-05
-**Status:** Phase 0 done. Submitted 2026-11-05 (ref 58027012), score pending; see [results.md](results.md)
+**Status:** Phases 0 to 2 done. Draw 1 (ref 58027012) scored 0.13 = 8 of 58; draw 2 (ref 58054210) pending. Phase 3 30-task run in progress. See [results.md](results.md)
 **Design:** [way-forward-report.md, section 6](../experiment-00/way-forward-report.md#6-experiment-01-budget-fit-baseline). This plan turns that design into tasks, files and checks. It follows the report except in one place: the report runs experiment 00 locally (its milestone 2) and compares the two bundles in pairs. This plan runs only experiment 01 locally, and checks its mechanisms against measured expectations instead (section 7). Experiment 00's only result stays its leaderboard score, 5 of 58.
 **Background:** [post-mortem.md](../experiment-00/post-mortem.md), [ideas-to-0.40.md](../experiment-00/ideas-to-0.40.md) (lever A), [promising-ideas-and-things-not-to-try.md](../../docs/promising-ideas-and-things-not-to-try.md).
 
