@@ -193,16 +193,16 @@ Tasks 2.3 and 2.4 are built against this map.
 | fastapi_15030 | no | 421 | 18 | 6 | 2 | 15,156 | time |
 | fastapi_13713 | no | 227 | 28 | 14 | 2 | 15,061 | calls |
 | fastapi_14482 | no | 346 | 28 | 21 | 2 | 14,728 | calls |
-| fastapi_9555 | **yes** | 312 | 24 | 8 | 2 | 14,790 | submitted |
-| rich_3782 | no | 420 | 28 | 10 | 2 | 15,591 | time |
-| rich_3535 | no | 326 | 22 | 6 | 2 | 14,992 | submitted |
+| fastapi_9555 | **yes** | 312 | 24 | 10 | 2 | 14,790 | submitted |
+| rich_3782 | no | 420 | 28 | 15 | 2 | 15,591 | time |
+| rich_3535 | no | 326 | 22 | 10 | 2 | 14,992 | submitted |
 | rich_3472 | no | 196 | 28 | none | 1 | 14,408 | calls |
 | rich_3777 | no | 201 | 28 | none | 1 | 16,074 | calls |
-| requests_7205 | **yes** | 282 | 25 | 13 | 0 | 10,908 | submitted |
+| requests_7205 | **yes** | 282 | 25 | 16 | 0 | 10,908 | submitted |
 | requests_7427 | **yes** | 252 | 10 | 4 | 0 | 13,730 | submitted |
 | httpx_3672 | no | 420 | 14 | 11 | 1 | 17,579 | time |
 
-"First edit (call #)" is the position in the trace, free calls included.
+"First edit (call #)" is the counted-call index of the first change to a source file, from `tools/trace_metrics.py`. Scratch files at the repository root don't count, and neither do the free `get_status` and `submit_patch` calls. Earlier hand counts used the trace position and took scratch-file writes for edits. 4 values changed when the tool replaced them.
 
 **Timing.** These figures are preliminary: the timing gate uses the 30-task run.
 
@@ -233,8 +233,8 @@ Totals: **`incomplete-fix` 5, `regression` 2, `budget-exhausted` 2**. No `contex
 | :--- | :--- | :--- |
 | H1 | Context overflow | **Gone.** 0 failed model calls in 312 agent turns. The largest prompt was 17,579 tokens. Compaction ran 15 times in 9 tasks |
 | H2 | Budget | 3 tasks hit the time cap, 4 hit the call cap, 5 submitted. Budget is the first cause in only 2 failures |
-| H3 | Pacing | 7 of the 10 tasks that edited did so by call 12 (70%). 2 tasks never edited (17%) |
-| H4 | Loops and malformed calls | Longest repeat streak: 2. Malformed calls: 11 of 302 (3.6%): 7 argument names with a stray quote (silently ignored, so the read gets the wrong range), 3 calls rejected for missing parameters (2 of them `bad-string-close`) and 1 unparsed. 0 array arguments |
+| H3 | Pacing | **Weaker than intended.** 6 of the 10 tasks that edited did so by counted call 12 (60%, below check 3's two-thirds). The median first edit was call 10.5. 2 tasks never edited (17%) |
+| H4 | Loops and malformed calls | Longest repeat streak: 2. Malformed calls (`tools/classify_call_failures.py`): 10, or 3.7% of 271 counted calls. They were 5 `quote-in-key` (a stray quote in an argument name; the tool ignores it, so the read gets the wrong range), 3 `bad-string-close` (each one lost the call), 1 `unknown-arg` and 1 `unparsed`. 0 array arguments |
 | H5 | Command timeouts | 0 `TimeoutExceeded` |
 
 ### Findings for experiment 02
@@ -290,3 +290,19 @@ Still to do: run `run-local.ipynb` in check mode on `dev-set-30.txt`. It can't b
 - a stray trailing backtick in the old text, which gives `NOT FOUND`
 - a stray trailing backtick in the new text, which is written as is with `EDIT APPLIED`, so a later test or syntax check has to catch it
 - the command-line entry point
+
+### 2.3 and 2.4 Trace tools
+
+- **`tools/classify_call_failures.py RESULTS_DIR`** sorts every failed, malformed or unparsed call into the plan's classes. It adds two classes this run showed, `quote-in-key` and `outside-workspace`, plus `unknown-arg`.
+- **`tools/trace_metrics.py RESULTS_DIR [--csv OUT]`** writes the section 5 metrics per task and prints the headline numbers.
+- **`tools/tests/`** has 24 offline tests, all passing. They cover each call class on hand-written examples, including the 756051 value-turned-key signature and the three signatures seen in the shakedown, and a hand-built results folder for the metrics.
+
+**Checked on the shakedown.**
+
+- The classifier's 3 `bad-string-close`, 5 `quote-in-key`, 1 `unknown-arg`, 7 `outside-workspace` and 1 `unparsed` match a reading of the traces. My first rough count of 7 `quote-in-key` had counted the two `bad-string-close` calls twice.
+- The metrics match a hand count on fastapi_13713, fastapi_9555 and requests_7205. Two of my hand counts were wrong and the tool was right:
+  - fastapi_9555's first edit was a `python3 -c` rewrite of `models.py` at call 10, not the `repro.py` write.
+  - requests_7205's call 13 wrote a scratch test file. Its first source edit is call 16.
+
+**Shakedown headline from the tools.** Resolved 3 of 12. Patch rate 0.83. No source edit in 0.17 of tasks. Median first edit at call 10.5, and 0.60 of tasks that edited did so by call 12. Malformed calls 0.037 per call. `edit_file` failure rate 0.12. No heredoc edits. 1.25 compactions per task. 0 context errors. 0.25 of tasks hit the time cap. Stops: 5 submitted, 3 time, 4 calls.
+
