@@ -57,10 +57,13 @@ The hash printed by the Kaggle notebook run must match this one. If it doesn't, 
 | Notebook version | [`bomera/experiment-01-make-the-submission`](https://www.kaggle.com/code/bomera/experiment-01-make-the-submission) version 1, pushed with `kaggle kernels push` using `kaggle/submit/kernel-metadata.json` (now `sh kaggle/push.sh submit`) |
 | Hash check | The zip from the Kaggle run has SHA-256 `1b0385d9c574…`, the same as the local build |
 | Description | `exp01 sha256:1b0385d9c574 \| Budget-Fit baseline: 8192 out, 240s/28 calls/7 min/80 turns, paced prose prompt` |
-| Queue time | |
-| Score (solved of 58) | |
+| Status | Complete, public score **0.13**, seen 2026-11-06 |
+| Queue time | Not measured. The CLI shows only the submission time, 2026-11-05 15:05 UTC |
+| Score (solved of 58) | **8 of 58**. 0.13 fits only 8/58 = 0.138 if the leaderboard cuts off at two decimals rather than rounding; 7/58 would show 0.12. Experiment 00's 0.08 is 5/58 = 0.086 under the same rule |
 
 This used the last submission slot for 2026-11-05.
+
+**Reading the score.** Up from 5 of 58 to 8 of 58, and the run finished inside the 12 hours. That meets success criterion 1. The score is at the bottom edge of the expected 0.13 to 0.22 and below the expected average of about 10 of 58. It isn't below 0.13, so the plan's "look for an infrastructure failure first" rule doesn't apply. One draw carries about 1 task of noise either way (post-mortem). The local shakedown solved 3 of 12 (25%) against 14% here. That gap is expected: the dev tasks are all sound public tasks, while the hidden tasks come from private repos. Task 4.3's unchanged resubmission will measure our own spread.
 
 ---
 
