@@ -1,0 +1,939 @@
+{
+ "tasks": 30,
+ "wins": [
+  "fastapi_9425",
+  "rich_3676",
+  "rich_3782"
+ ],
+ "losses": [],
+ "base": {
+  "resolved": 10,
+  "no_source_edit": 5,
+  "first_edit_by_10": "10 of 25",
+  "first_edit_by_12": "14 of 25",
+  "long_turns": 18,
+  "long_turn_seconds": 1109.4,
+  "time_cap_tasks": 2,
+  "outside_workspace": 6,
+  "submit_loop_tasks": 1,
+  "submit_loop_calls": 1,
+  "edited_failures_unchecked": "13 of 15",
+  "agent_seconds_total": 6986.6
+ },
+ "arm": {
+  "resolved": 13,
+  "no_source_edit": 1,
+  "first_edit_by_10": "11 of 29",
+  "first_edit_by_12": "12 of 29",
+  "long_turns": 14,
+  "long_turn_seconds": 861.3,
+  "time_cap_tasks": 1,
+  "outside_workspace": 4,
+  "submit_loop_tasks": 0,
+  "submit_loop_calls": 0,
+  "edited_failures_unchecked": "8 of 16",
+  "agent_seconds_total": 7719.4
+ },
+ "per_task": {
+  "fastapi_13713": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    23,
+    16
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    170.5,
+    177.9
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "fastapi_13786": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    16,
+    16
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    325.8,
+    263.6
+   ],
+   "long_turns": [
+    1,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "fastapi_14099": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    null,
+    25
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    205.1,
+    417.8
+   ],
+   "long_turns": [
+    0,
+    2
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "fastapi_14297": {
+   "resolved": [
+    true,
+    true
+   ],
+   "first_edit_call": [
+    11,
+    8
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    230.7,
+    147.8
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    1,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    true
+   ]
+  },
+  "fastapi_14448": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    13,
+    30
+   ],
+   "stop_reason": [
+    "submitted",
+    "time"
+   ],
+   "agent_seconds": [
+    314.4,
+    420.0
+   ],
+   "long_turns": [
+    0,
+    1
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    true
+   ]
+  },
+  "fastapi_14479": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    7,
+    7
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    114.7,
+    97.0
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    true
+   ]
+  },
+  "fastapi_14482": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    24,
+    20
+   ],
+   "stop_reason": [
+    "calls",
+    "calls"
+   ],
+   "agent_seconds": [
+    237.3,
+    420.0
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "fastapi_14609": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    12,
+    32
+   ],
+   "stop_reason": [
+    "calls",
+    "calls"
+   ],
+   "agent_seconds": [
+    240.6,
+    361.6
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "fastapi_14962": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    13,
+    27
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    309.5,
+    296.2
+   ],
+   "long_turns": [
+    1,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    true
+   ]
+  },
+  "fastapi_14964": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    11,
+    9
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    131.3,
+    108.3
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    true
+   ]
+  },
+  "fastapi_15030": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    9,
+    5
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    168.2,
+    199.3
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    true,
+    true
+   ]
+  },
+  "fastapi_15661": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    13,
+    29
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    371.8,
+    312.0
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    true
+   ]
+  },
+  "fastapi_15800": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    8,
+    29
+   ],
+   "stop_reason": [
+    "submitted",
+    "calls"
+   ],
+   "agent_seconds": [
+    253.1,
+    331.4
+   ],
+   "long_turns": [
+    1,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "fastapi_9425": {
+   "resolved": [
+    false,
+    true
+   ],
+   "first_edit_call": [
+    null,
+    29
+   ],
+   "stop_reason": [
+    "calls",
+    "submitted"
+   ],
+   "agent_seconds": [
+    197.0,
+    235.8
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    true
+   ]
+  },
+  "fastapi_9555": {
+   "resolved": [
+    true,
+    true
+   ],
+   "first_edit_call": [
+    9,
+    9
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    214.6,
+    313.3
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "fastapi_9753": {
+   "resolved": [
+    true,
+    true
+   ],
+   "first_edit_call": [
+    15,
+    10
+   ],
+   "stop_reason": [
+    "calls",
+    "submitted"
+   ],
+   "agent_seconds": [
+    230.6,
+    229.7
+   ],
+   "long_turns": [
+    1,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "httpx_3672": {
+   "resolved": [
+    true,
+    true
+   ],
+   "first_edit_call": [
+    16,
+    20
+   ],
+   "stop_reason": [
+    "submitted",
+    "calls"
+   ],
+   "agent_seconds": [
+    286.5,
+    277.4
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "requests_7205": {
+   "resolved": [
+    true,
+    true
+   ],
+   "first_edit_call": [
+    8,
+    5
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    84.0,
+    284.3
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    true,
+    true
+   ]
+  },
+  "requests_7427": {
+   "resolved": [
+    true,
+    true
+   ],
+   "first_edit_call": [
+    5,
+    12
+   ],
+   "stop_reason": [
+    "time",
+    "submitted"
+   ],
+   "agent_seconds": [
+    420.0,
+    337.1
+   ],
+   "long_turns": [
+    4,
+    3
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    true
+   ]
+  },
+  "rich_2725": {
+   "resolved": [
+    true,
+    true
+   ],
+   "first_edit_call": [
+    7,
+    6
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    175.3,
+    185.3
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    true
+   ]
+  },
+  "rich_2943": {
+   "resolved": [
+    true,
+    true
+   ],
+   "first_edit_call": [
+    9,
+    14
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    83.3,
+    91.3
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    true
+   ]
+  },
+  "rich_3052": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    4,
+    7
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    165.3,
+    155.2
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "rich_3067": {
+   "resolved": [
+    true,
+    true
+   ],
+   "first_edit_call": [
+    24,
+    6
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    139.2,
+    102.6
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "rich_3180": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    null,
+    13
+   ],
+   "stop_reason": [
+    "time",
+    "submitted"
+   ],
+   "agent_seconds": [
+    420.0,
+    415.0
+   ],
+   "long_turns": [
+    4,
+    5
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    true
+   ]
+  },
+  "rich_3472": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    null,
+    null
+   ],
+   "stop_reason": [
+    "submitted",
+    "calls"
+   ],
+   "agent_seconds": [
+    290.6,
+    238.4
+   ],
+   "long_turns": [
+    1,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "rich_3535": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    12,
+    23
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    162.8,
+    259.2
+   ],
+   "long_turns": [
+    1,
+    2
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    true,
+    true
+   ]
+  },
+  "rich_3676": {
+   "resolved": [
+    false,
+    true
+   ],
+   "first_edit_call": [
+    14,
+    10
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    166.3,
+    158.0
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "rich_3777": {
+   "resolved": [
+    false,
+    false
+   ],
+   "first_edit_call": [
+    26,
+    36
+   ],
+   "stop_reason": [
+    "submitted",
+    "calls"
+   ],
+   "agent_seconds": [
+    398.1,
+    180.8
+   ],
+   "long_turns": [
+    2,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "rich_3782": {
+   "resolved": [
+    false,
+    true
+   ],
+   "first_edit_call": [
+    null,
+    14
+   ],
+   "stop_reason": [
+    "calls",
+    "calls"
+   ],
+   "agent_seconds": [
+    392.9,
+    371.1
+   ],
+   "long_turns": [
+    2,
+    1
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    false
+   ]
+  },
+  "rich_3882": {
+   "resolved": [
+    true,
+    true
+   ],
+   "first_edit_call": [
+    8,
+    13
+   ],
+   "stop_reason": [
+    "submitted",
+    "submitted"
+   ],
+   "agent_seconds": [
+    87.1,
+    332.0
+   ],
+   "long_turns": [
+    0,
+    0
+   ],
+   "submit_loops": [
+    0,
+    0
+   ],
+   "checked_after_edit": [
+    false,
+    true
+   ]
+  }
+ }
+}

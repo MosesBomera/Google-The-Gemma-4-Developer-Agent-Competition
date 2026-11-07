@@ -13,7 +13,7 @@ Filled in as the tasks in [implementation-plan.md](implementation-plan.md) compl
 | C, memory | n/a | | Not built. It waits for B's verdict |
 | D, toolkit | `cc52663a69d9` | `bundles/d-toolkit/submission/`, made by `build_bundles.py` from `toolkit/` | Built on B's settings. 30 tasks: **12 of 30**, 2 wins and 0 losses against B, 9.96 h. Rejected under section 7 (2 of 4 mechanism checks fail, both from the command-format defect). Shakedown ran on `8a22ad3c54e0` |
 | D2, toolkit fix | `b99fa8abdac9` | `bundles/d2-toolkit/submission/` | D with the command format fixed. 30 tasks: 10 of 30, 1 win and 3 losses against D, 8.56 h. Restarts 40 to 2 |
-| D3, 36 calls | `8ab357e5b9ee` | `bundles/d3-toolkit/submission/` | D2 with `max_tool_calls` 36 (35 for the coder). Running on 30 tasks: `bomera/experiment-02-arm-d3-toolkit` version 1, from `run-d3-toolkit.ipynb` |
+| D3, 36 calls | `8ab357e5b9ee` | `bundles/d3-toolkit/submission/` | D2 with `max_tool_calls` 36 (35 for the coder). 30 tasks: **13 of 30**, 3 wins and 0 losses against D2, 9.69 h |
 
 `build_bundles.py` prints all hashes. Each arm has its own run notebook, `run-<arm>.ipynb`, pushed to its own Kaggle notebook `bomera/experiment-02-arm-<arm>` with `sh kaggle/push.sh run <arm>`. Each refuses a bundle whose hash isn't its arm's. Arm B's 30-task run was made before this split, as `bomera/experiment-02-local-run` version 1.
 
@@ -372,7 +372,72 @@ What to watch:
 - broken patches (D2: 3);
 - whether more tasks now hit the 7-minute cap. D2 projected 8.56 h, so there is room.
 
-Pushed as [`bomera/experiment-02-arm-d3-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-arm-d3-toolkit) version 1. **Running.**
+Pushed as [`bomera/experiment-02-arm-d3-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-arm-d3-toolkit) version 1.
+
+### D3: 36 calls, 30 tasks
+
+Run on 2026-11-07 as [`bomera/experiment-02-arm-d3-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-arm-d3-toolkit) version 1, from `run-d3-toolkit.ipynb`, on L4×4, bundle `8ab357e5b9ee`, `dev-set-30.txt`. The summaries are in [`runs/d3-toolkit/`](runs/d3-toolkit/).
+
+**In plain terms.**
+
+- **D3 solved 13 of 30, the best run so far.** Against D2, its base, it won 3 tasks and lost none. It is still green: 9.69 h projected, about 1.1 h more than D2.
+- **Only 1 of the 3 wins came from the extra calls.**
+  - **rich_3782** was the real one.
+    - A script edit at call 29 cut `rich/syntax.py` from 966 lines to 784.
+    - `check.py` caught that at call 30 (`5 test(s) fail that passed before your edit`).
+    - The coder restored the file and made the solving edits at calls 35 and 36.
+    - Under D2's 29 calls it would have ended with the truncated file.
+  - **fastapi_9753** was solved in 23 calls. This time the coder edited `models.py`, D's route. Its second edit escaped quotes badly in `utils.py`. `check.py` caught the syntax error at call 14, and it was repaired by call 19. That is the toolkit working as designed, inside the old budget.
+  - **rich_3676** was solved in 22 calls by storing the notes as a list, D's route. It was route luck, as predicted.
+- **rich_3777 still failed, even with 36 calls.**
+  - The coder spent calls 2 to 35 reading `progress.py`, `live.py`, `status.py` and `console.py`. That ignored the prompt's "no new exploration after call 25".
+  - It found the right spot, `Console.__init__`, and edited it at call 36, the last allowed call.
+  - The edit needed a second call to finish, and that call was refused. The submitted patch has an unmatched `)`.
+  - D solved it at call 19.
+- **More calls did not mean fewer call-cap stops.** 7 tasks still stopped at the cap, the same as D2. Tasks that explore keep exploring. The extra calls mostly helped tasks that were already editing.
+- **Checks and repairs did improve.**
+  - `check.py` ran within 3 calls of the first edit in 15 of 29 tasks that edited (D2: 13 of 25).
+  - Only 1 task made no source edit (D2: 5).
+  - After a failing `check.py`, the coder got back to `CHECK PASS` in 3 tasks (D2: 1).
+  - `finish.py` ran in 22 tasks (D2: 19).
+- **More calls also means more forgetting.** Repeat calls after a compaction rose from 16 to 32, in 13 tasks. fastapi_14609 alone has 10. Longer tasks compact more (32 compactions, against 25 for D2).
+
+| Measure | Arm D | Arm D2 | Arm D3 |
+| :--- | ---: | ---: | ---: |
+| Resolved | 12 | 10 | **13** |
+| Restarts after an unreadable tool call | 40 | 2 | 2 |
+| Stops | 15 submitted, 11 calls, 4 time | 21, 7, 2 | 22, 7, 1 |
+| No source edit | 4 | 5 | **1** |
+| `check.py` within 3 calls of the first edit | 14 of 26 | 13 of 25 | 15 of 29 |
+| Back to `CHECK PASS` after a `CHECK FAIL` | 0 | 1 | **3** |
+| Patches that broke the package | 2 | 3 | 2 (fastapi_14609, rich_3777) |
+| Repeat calls after a compaction | 14 | 16 | 32 |
+| Agent seconds, mean | 266 | 224 | 257 |
+| Projected hours for 120 tasks | 9.96 | 8.56 | 9.69 |
+
+| Pairing | Wins | Losses |
+| :--- | :--- | :--- |
+| D3 against D2 | 3: fastapi_9753, rich_3676, rich_3782 | 0 |
+| D3 against D | 2: fastapi_9425, rich_3782 | 1: rich_3777 |
+| D3 against B | 3: fastapi_9425, rich_3676, rich_3782 | 0 |
+| D3 against experiment 01 | 4: fastapi_9425, requests_7427, rich_3676, rich_3782 | 0 |
+
+**The three tasks from D2's loss list, checked.**
+
+| Task | Predicted after D2 | What D3 did |
+| :--- | :--- | :--- |
+| fastapi_9753 | Very likely helped by more calls | Solved, but in 23 calls: a better route, plus a check-and-repair at calls 14 to 19 |
+| rich_3676 | Not helped by more calls | Solved in 22 calls, by D's route. Luck of route, as predicted |
+| rich_3777 | Possibly helped | Not solved. It explored for 34 calls and was cut off mid-edit at call 36 |
+
+**Verdict against the section 7 gate.**
+- Against D2: wins − losses is 3, and wins are at least twice losses. Timing is green. **Passes.**
+- Against B: also passes, 3 to 0.
+- Against D: only +1, so it doesn't pass.
+- The toolkit has now run three times: 12, 10 and 13. That's an average of 11.7, against 10 for B and 9 for experiment 01, and noise is about ±2 per run. So D3's 13 is consistent with "the toolkit plus more calls helps a little". It doesn't prove that the 36 calls are better than D's 29.
+- **Proposed: adopt D3 as the new base**, and submit it at the next slot. D3 has no losses against D2 or B, it is still green, and 1 of its wins is clearly due to the extra calls.
+
+**What D3 points to next.** The biggest remaining loss is exploration that never stops: 7 call-cap stops, and rich_3777. In those tasks the prompt's milestones were ignored, so a further rule in the prompt is unlikely to work. Something enforced from outside the prompt is the better bet, for example a hard stop on reading once a set call count is reached. Whether the harness lets a submission do that is still to be checked.
 
 ---
 
@@ -385,6 +450,7 @@ Arm C wasn't built. It was waiting for B's verdict, and D went first after that.
 | Experiment 01 | 23 | 8 | 3.3% | 28 |
 | Arm B | 21 | 11 | 3.0% | 29 |
 | Arm D | 14 | 8 | 2.0% | 27 |
+| Arm D3 (36 calls, measured after) | 32 | 13 | 4.1% | 32 |
 
 **In plain terms.** In arm D, the agent loses about 2% of its calls to re-reading after a compaction: 14 calls across 8 tasks, at most 4 in any one task. 12 of them are in the 7 failed tasks. For comparison, D lost 40 calls to the restarts that D2 fixes. Even a perfect memory fix would win back only 1 or 2 calls in a handful of tasks, so it would likely change 0 or 1 solved tasks. 30 tasks can't detect a change that small.
 
