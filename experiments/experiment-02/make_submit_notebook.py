@@ -172,9 +172,9 @@ def check_directory(root):
 def check_toolkit_arm(agents, budgets):
     """The toolkit arm's own rules (plan task 2.6)."""
     installer, coder = agents['toolkit_installer'], agents[CODER_NAME]
-    assert budgets['max_tool_calls'] == 29, 'max_tool_calls must be 29: 28 for the coder plus the install call'
-    assert '28 tool calls' in coder['instruction'] and f"{budgets['max_time_minutes']} minutes" in coder['instruction'], \\
-        'The coder prompt must state 28 tool calls and the time budget'
+    coder_calls = budgets['max_tool_calls'] - 1  # one call goes to the installer
+    assert f'{coder_calls} tool calls' in coder['instruction'] and f"{budgets['max_time_minutes']} minutes" in coder['instruction'], \\
+        f'The coder prompt must state {coder_calls} tool calls (max_tool_calls minus the install call) and the time budget'
     assert not coder.get('skills'), 'The coder must not have skills'
     assert not installer.get('tools') and installer.get('skills') == ['skills/toolkit'], 'The installer has only the toolkit skill'
     assert installer.get('include_contents') == 'none', 'The installer must not see the conversation'
@@ -223,7 +223,7 @@ print(f'\\nBudgets: {budgets}')
 print(f'Output folder now holds: {sorted(p.name for p in WORKING_DIR.iterdir())}')
 '''
 
-CODER_NAMES = {'d-toolkit': 'swe_toolkit_coder', 'd2-toolkit': 'swe_toolkit_coder'}
+CODER_NAMES = {'d-toolkit': 'swe_toolkit_coder', 'd2-toolkit': 'swe_toolkit_coder', 'd3-toolkit': 'swe_toolkit_coder'}
 
 
 def main() -> int:
@@ -250,8 +250,7 @@ Every submission file is written out in the cells below, copied byte for byte fr
 ## Validate and package
 
 The checks follow the submission rules in the competition's `HARNESS_README.md`. The root is a `SequentialAgent`, so the checks follow each `config_path` and check every LLM agent in the tree. Then come the toolkit arm's own rules (plan task 2.6):
-- `max_tool_calls` is 29;
-- the coder's prompt states 28 calls;
+- the coder's prompt states `max_tool_calls` minus 1 calls, since the installer uses one;
 - the coder has no skills;
 - the installer has only the toolkit skill and no tools.
 '''),

@@ -12,7 +12,8 @@ Filled in as the tasks in [implementation-plan.md](implementation-plan.md) compl
 | B, pacing | `8cd4cd278390` | `bundles/b-pace/submission/` | Run: 10 of 30, 1 win, 0 losses, 8.86 h. Rejected under section 7 (4 of 7 mechanism checks miss) |
 | C, memory | n/a | | Not built. It waits for B's verdict |
 | D, toolkit | `cc52663a69d9` | `bundles/d-toolkit/submission/`, made by `build_bundles.py` from `toolkit/` | Built on B's settings. 30 tasks: **12 of 30**, 2 wins and 0 losses against B, 9.96 h. Rejected under section 7 (2 of 4 mechanism checks fail, both from the command-format defect). Shakedown ran on `8a22ad3c54e0` |
-| D2, toolkit fix | `b99fa8abdac9` | `bundles/d2-toolkit/submission/` | D with the command format fixed. Running on 30 tasks: `bomera/experiment-02-arm-d2-toolkit` version 1, from `run-d2-toolkit.ipynb` |
+| D2, toolkit fix | `b99fa8abdac9` | `bundles/d2-toolkit/submission/` | D with the command format fixed. 30 tasks: 10 of 30, 1 win and 3 losses against D, 8.56 h. Restarts 40 to 2 |
+| D3, 36 calls | `8ab357e5b9ee` | `bundles/d3-toolkit/submission/` | D2 with `max_tool_calls` 36 (35 for the coder). Running on 30 tasks: `bomera/experiment-02-arm-d3-toolkit` version 1, from `run-d3-toolkit.ipynb` |
 
 `build_bundles.py` prints all hashes. Each arm has its own run notebook, `run-<arm>.ipynb`, pushed to its own Kaggle notebook `bomera/experiment-02-arm-<arm>` with `sh kaggle/push.sh run <arm>`. Each refuses a bundle whose hash isn't its arm's. Arm B's 30-task run was made before this split, as `bomera/experiment-02-local-run` version 1.
 
@@ -306,6 +307,78 @@ Both failed checks trace back to one prompt defect, the command format, which al
 - no line starts with `python3`.
 
 `gonogo/compile_d.py d2-toolkit` passes. D's own bundle is kept unchanged, `cc52663a69d9`, byte-identical to what ran. A 30-task run of D2 against D settles the verdict.
+
+### D2: the command-format fix, 30 tasks
+
+Run on 2026-11-07 as [`bomera/experiment-02-arm-d2-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-arm-d2-toolkit) version 1, from `run-d2-toolkit.ipynb`, on L4×4, bundle `b99fa8abdac9`, `dev-set-30.txt`. The summaries are in [`runs/d2-toolkit/`](runs/d2-toolkit/).
+
+**In plain terms.**
+
+- **The fix worked.** Restarts after an unreadable tool call fell from 40 to 2. Only one call went to a tool named `outline.py`, and none to `python3`. The run is also faster: 8.56 h projected, against 9.96 h for D.
+- **It solved 10 of 30, not 12.** It won 1 task against D and lost 3. D and D2 are the same toolkit apart from the command wording, so most of that difference is luck. Nearly identical bundles moved 4 of 30 tasks between runs, the noise measure task 1.6 asked for. That is about ±2 tasks per run.
+- **The toolkit catches broken patches, but too late to fix them.**
+  - In fastapi_9753, `check.py` reported the break (`CHECK FAIL: undefined name 'SomeType'; import … fails`) on the coder's last allowed call. With no call left to repair it, the broken patch was submitted. D had solved this task.
+  - fastapi_14609 ran out of calls before `finish.py`.
+  - fastapi_13786 hit the 7-minute cap.
+- **The coder still checks late.** `check.py` ran within 3 calls of the first edit in 13 of 25 tasks that edited (D: 14 of 26).
+
+| Measure | Arm B | Arm D | Arm D2 |
+| :--- | ---: | ---: | ---: |
+| Resolved | 10 | 12 | 10 |
+| Restarts after an unreadable tool call | 2 | 40 | **2** |
+| Stops | 23 submitted, 5 calls, 2 time | 15, 11, 4 | 21, 7, 2 |
+| `check.py` within 3 calls of the first edit | n/a | 14 of 26 | 13 of 25 |
+| Patches that broke the package | 1 | 2 | 3 (fastapi_9753, 14609, 13786) |
+| Repeat calls after a compaction | 21 | 14 | 16 |
+| Agent seconds, mean | 233 | 266 | 224 |
+| Projected hours for 120 tasks | 8.86 | 9.96 | **8.56** |
+
+| Pairing | Wins | Losses |
+| :--- | :--- | :--- |
+| D2 against D | 1: fastapi_9425 | 3: fastapi_9753, rich_3676, rich_3777 |
+| D2 against B | 1: fastapi_9425 | 1: fastapi_9753 |
+| D2 against experiment 01 | 2: fastapi_9425, requests_7427 | 1: fastapi_9753 |
+
+**Verdict: reject against D** (wins − losses is −2). But D2 is no worse than B, and its restart fix is real. Taken together, the toolkit's two runs average 11 of 30, against 10 for B and 9 for experiment 01. That's a modest gain, and smaller than D's single run suggested.
+
+**What the two toolkit runs point to.** The scripts work. What limits them is the call budget:
+- 7 to 11 tasks per run stop at the call cap.
+- The checks that catch a broken patch come at the end, with no call left to fix it.
+
+D2 leaves 3.4 h of the 12 h unused. That headroom could pay for more calls: `max_tool_calls` is our own setting in `eval_config.yaml`, not the scorer's.
+
+### D3: D2 with 36 tool calls
+
+Chosen on 2026-11-07, after D2. D3 is D2 with `max_tool_calls` raised from 29 to 36: 1 call for the installer, 35 for the coder. The time budgets stay the same (240 s per command, 7 minutes per task, 80 turns). The coder's prompt matches the new budget:
+- it states 35 calls;
+- the early milestones stay: locate in calls 1 to 6, edit by call 10;
+- the late ones move: `get_status` around calls 10 and 25, no new exploration after call 25, and `finish.py` by call 34.
+
+So the extra calls go to checking and repairing. `gonogo/compile_d.py d3-toolkit` passes. The scorer has no cap on `max_tool_calls` below this: the README's own example uses 50.
+
+What to watch:
+- fewer tasks stopping at the call cap (D2: 7);
+- repairs after a `CHECK FAIL`;
+- broken patches (D2: 3);
+- whether more tasks now hit the 7-minute cap. D2 projected 8.56 h, so there is room.
+
+Pushed as [`bomera/experiment-02-arm-d3-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-arm-d3-toolkit) version 1. **Running.**
+
+---
+
+## Arm C: is the memory problem still worth a run?
+
+Arm C wasn't built. It was waiting for B's verdict, and D went first after that. Before spending a run on it, `tools/compaction_rereads.py` counted its target in the three 30-task runs: calls made after a compaction that exactly repeat a call made before it. The rule is close to experiment 01's hand count: 23 calls here, against 21 counted by hand, in the same 8 tasks.
+
+| Run | Repeat calls after a compaction | Tasks | Share of counted calls | Compactions |
+| :--- | ---: | ---: | ---: | ---: |
+| Experiment 01 | 23 | 8 | 3.3% | 28 |
+| Arm B | 21 | 11 | 3.0% | 29 |
+| Arm D | 14 | 8 | 2.0% | 27 |
+
+**In plain terms.** In arm D, the agent loses about 2% of its calls to re-reading after a compaction: 14 calls across 8 tasks, at most 4 in any one task. 12 of them are in the 7 failed tasks. For comparison, D lost 40 calls to the restarts that D2 fixes. Even a perfect memory fix would win back only 1 or 2 calls in a handful of tasks, so it would likely change 0 or 1 solved tasks. 30 tasks can't detect a change that small.
+
+**Decision proposed:** don't spend a 30-task run on arm C now. Keep it for when the bigger losses are fixed, or fold the pinned issue into a later bundle if a failure label points to lost context.
 
 ---
 

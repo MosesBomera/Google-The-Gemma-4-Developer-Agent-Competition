@@ -5,7 +5,7 @@
 #                                         (bundles/, toolkit/, replay/, dev-set-*.txt)
 #   sh kaggle/push.sh check ARM          push run-ARM.ipynb with no GPU: sandbox check, no model
 #   sh kaggle/push.sh run ARM            push run-ARM.ipynb on L4x4: the agent run of that arm
-#                                         ARM is b-pace, d-toolkit or d2-toolkit. Each arm has its own notebook
+#                                         ARM is b-pace, d-toolkit, d2-toolkit or d3-toolkit. Each arm has its own notebook
 #                                         and its own Kaggle notebook, bomera/experiment-02-arm-ARM
 #   sh kaggle/push.sh replay             push toolkit-replay.ipynb with no GPU: the toolkit on saved patches
 #   sh kaggle/push.sh submit ARM         push submit-ARM.ipynb (made by make_submit_notebook.py), no GPU:

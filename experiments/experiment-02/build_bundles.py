@@ -21,7 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOOLKIT = HERE / 'toolkit'
 # Every toolkit arm ships the same scripts from toolkit/.
-TOOLKIT_ARMS = ['d-toolkit', 'd2-toolkit']
+TOOLKIT_ARMS = ['d-toolkit', 'd2-toolkit', 'd3-toolkit']
 # twins.py stays in toolkit/ but is not shipped: it missed the replay's recall bar (3 of 62).
 SHIPPED = ['install.py', 'check.py', 'outline.py', 'finish.py', 'g4t_common.py']
 VENDOR = ['vendor/pyflakes/' + n for n in ('__init__.py', 'api.py', 'checker.py', 'messages.py', 'reporter.py', 'LICENSE.txt')]
@@ -31,6 +31,7 @@ PROMPTS = {
     'b-pace': ['prompts/system.md'],
     'd-toolkit': ['sub_agents/coder.md', 'sub_agents/installer.md'],
     'd2-toolkit': ['sub_agents/coder.md', 'sub_agents/installer.md'],
+    'd3-toolkit': ['sub_agents/coder.md', 'sub_agents/installer.md'],
 }
 BUDGET_FIT_CHARS = 4677
 

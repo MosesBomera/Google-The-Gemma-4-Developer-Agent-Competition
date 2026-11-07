@@ -1,0 +1,42 @@
+{
+ "validate": "ok, single model gemma-4-31b-it-qat-w4a16-ct",
+ "compile": {
+  "tree": [
+   "SequentialAgent",
+   "LlmAgent:toolkit_installer",
+   "LlmAgent:swe_toolkit_coder"
+  ],
+  "coder_tools": [
+   "edit_file",
+   "get_status",
+   "read_file",
+   "run_command",
+   "submit_patch",
+   "write_file"
+  ],
+  "installer_tools": 1,
+  "skills": [
+   "toolkit"
+  ]
+ },
+ "wrapper_bytes": 129527,
+ "install": {
+  "runs": [
+   "TOOLKIT READY in /private/var/folders/nz/9x3kh7891c53vpnc2b13bvd00000gn/T/tmpnjib2hlu/workspace/.git/g4t: check.py, outline.py, finish.py",
+   "TOOLKIT READY in /private/var/folders/nz/9x3kh7891c53vpnc2b13bvd00000gn/T/tmpnjib2hlu/workspace/.git/g4t: check.py, outline.py, finish.py"
+  ],
+  "git_status_clean": true,
+  "installed": [
+   "check.py",
+   "finish.py",
+   "g4t_common.py",
+   "outline.py",
+   "vendor/pyflakes/__init__.py",
+   "vendor/pyflakes/api.py",
+   "vendor/pyflakes/checker.py",
+   "vendor/pyflakes/messages.py",
+   "vendor/pyflakes/reporter.py"
+  ],
+  "outline_after_install": "OUTLINE: pkg/__init__.py, 3 lines, 1 definitions"
+ }
+}
