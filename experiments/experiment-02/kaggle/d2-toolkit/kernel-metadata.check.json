@@ -1,0 +1,23 @@
+{
+  "id": "bomera/experiment-02-arm-d2-toolkit",
+  "title": "Experiment 02 - Arm d2-toolkit",
+  "code_file": "run-d2-toolkit.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "competition_sources": [
+    "gemma-4-developer-agent"
+  ],
+  "kernel_sources": [],
+  "docker_image": "gcr.io/kaggle-private-byod/python@sha256:37c64f7dd9c54116ecd1bcc88817c5469b88387388fade02bfa8bf3fc647d461",
+  "dataset_sources": [
+    "metric/gemma-4-developer-agent-wheelhouse",
+    "zbigniewkirchner/gemma-4-agent-local-eval-wheels",
+    "zbigniewkirchner/gemma-4-agent-local-eval-pythons",
+    "bomera/g4dac-experiment-02-inputs"
+  ],
+  "enable_gpu": false,
+  "model_sources": []
+}

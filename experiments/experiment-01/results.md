@@ -63,7 +63,7 @@ The hash printed by the Kaggle notebook run must match this one. If it doesn't, 
 
 This used the last submission slot for 2026-11-05.
 
-**Draw 2 (task 4.3).** The unchanged zip (same notebook version 1, `1b0385d9c574`) was resubmitted on 2026-11-06 at 10:08 UTC, ref `58054210`. It is pending.
+**Draw 2 (task 4.3).** The unchanged zip (same notebook version 1, `1b0385d9c574`) was resubmitted on 2026-11-06 at 10:08 UTC, ref `58054210`. It completed with public score **0.15**, seen 2026-11-07: **9 of 58** (9/58 = 0.155, cut off to 0.15; 8/58 would show 0.13). The same bundle has now scored 8 and 9 of 58, so one draw moves by about 1 task, as the post-mortem expected. The bundle's average so far is 8.5 of 58 (0.147).
 
 **Reading the score.** Up from 5 of 58 to 8 of 58, and the run finished inside the 12 hours. That meets success criterion 1. The score is at the bottom edge of the expected 0.13 to 0.22 and below the expected average of about 10 of 58. It isn't below 0.13, so the plan's "look for an infrastructure failure first" rule doesn't apply. One draw carries about 1 task of noise either way (post-mortem). The local shakedown solved 3 of 12 (25%) against 14% here. That gap is expected: the dev tasks are all sound public tasks, while the hidden tasks come from private repos. Task 4.3's unchanged resubmission will measure our own spread.
 

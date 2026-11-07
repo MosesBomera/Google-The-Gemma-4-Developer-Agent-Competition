@@ -1,0 +1,323 @@
+# Experiment 02: Results
+
+Filled in as the tasks in [implementation-plan.md](implementation-plan.md) complete.
+
+---
+
+## Bundles
+
+| Arm | SHA-256 (first 12) | Built from | Status |
+| :--- | :--- | :--- | :--- |
+| A, control | `1b0385d9c574` | Experiment 01's bundle | **Skipped** (decision of 2026-11-06). Experiment 01's 30-task run, notebook `bomera/experiment-01-local-run` version 6, stands in as the control |
+| B, pacing | `8cd4cd278390` | `bundles/b-pace/submission/` | Run: 10 of 30, 1 win, 0 losses, 8.86 h. Rejected under section 7 (4 of 7 mechanism checks miss) |
+| C, memory | n/a | | Not built. It waits for B's verdict |
+| D, toolkit | `cc52663a69d9` | `bundles/d-toolkit/submission/`, made by `build_bundles.py` from `toolkit/` | Built on B's settings. 30 tasks: **12 of 30**, 2 wins and 0 losses against B, 9.96 h. Rejected under section 7 (2 of 4 mechanism checks fail, both from the command-format defect). Shakedown ran on `8a22ad3c54e0` |
+| D2, toolkit fix | `b99fa8abdac9` | `bundles/d2-toolkit/submission/` | D with the command format fixed. Running on 30 tasks: `bomera/experiment-02-arm-d2-toolkit` version 1, from `run-d2-toolkit.ipynb` |
+
+`build_bundles.py` prints all hashes. Each arm has its own run notebook, `run-<arm>.ipynb`, pushed to its own Kaggle notebook `bomera/experiment-02-arm-<arm>` with `sh kaggle/push.sh run <arm>`. Each refuses a bundle whose hash isn't its arm's. Arm B's 30-task run was made before this split, as `bomera/experiment-02-local-run` version 1.
+
+---
+
+## Arm B
+
+### In plain terms
+
+Arm B was experiment 01's agent with two kinds of change:
+
+- **A setting change:** a shorter limit on how long the model may think before each step.
+- **New instructions in the prompt:** start editing sooner, search for several words at once, run the tests right after the first edit, and stop once the fix is submitted.
+
+We ran it on the same 30 tasks as experiment 01 and compared the two task by task.
+
+**It solved 10 tasks, against 9 before.** The one extra task is one that already passed and failed in different runs of the old agent. So this is most likely luck, not a real improvement. B didn't lose any task the old agent solved.
+
+**It is clearly faster.** A full 120-task run is now projected at about 8.9 hours instead of 10. Only 2 tasks ran out of time, against 6 before. That's because of the changes that don't depend on the model's choices:
+
+- **The thinking limit works.** The slowest single step used to take over 2 minutes. Now no step takes more than about 1 minute.
+- **It stops after submitting.** Before, it sometimes pressed "submit" dozens of times. Now that happened once in all 30 tasks.
+
+**The model mostly ignored the new instructions:**
+
+- It still made its first edit around call 12, not by call 10.
+- Only 1 task searched for several words at once.
+- Most failed tasks still never ran the tests after editing.
+- It still tried to save scratch files in a forbidden place 6 times. That's down from 16, but the instructions should have stopped it entirely.
+
+**Verdict: B is not kept as an improvement.** Our rule for keeping a change has two parts: it must solve more tasks, and it must change the behaviour we aimed at. B passed neither part. It solved one more task, which is likely luck, and most of the targeted behaviours didn't change.
+
+**What we keep and do next:**
+
+1. **Keep B's faster settings as the base for arm D.** They cost nothing in solved tasks and save about an hour. Arm D needs that time, because its checks can take up to 90 seconds each.
+2. **Stop relying on prompt instructions to change habits.** The model doesn't follow them well. Arm D takes a different approach: after each edit, a helper script prints a clear CHECK PASS or CHECK FAIL that the model can't miss.
+3. **Next run:** arm D on 3 tasks with the GPUs, to see that the helper scripts work and how much time they add.
+
+The sections below hold the evidence.
+
+### Bundle (task 0.2)
+
+The changes from experiment 01 are `thinking_budget` 2,048 (was 4,096), agent name `swe_pace_agent`, and the prompt in the plan's Appendix A: a batched first search, the edit deadline at call 10, a check right after the first edit, the scratch-file fix, and a plain-text reply after `submit_patch`.
+
+**Prompt checks (task 0.4).** I ran experiment 01's `submit.ipynb` validator on the bundle: valid. The prompt is 2,828 characters, under Budget-Fit's 4,677. There are no braces, brackets, quote marks or backticks. The only match for "never" is inside "Whenever". The stated budgets (28 calls, 7 minutes) match `eval_config.yaml`.
+
+### Run (task 1.3)
+
+Run on 2026-11-06 as [`bomera/experiment-02-local-run`](https://www.kaggle.com/code/bomera/experiment-02-local-run) version 1, on L4×4, with `ARM = 'b-pace'` and `dev-set-30.txt`. The inputs are the private dataset `bomera/g4dac-experiment-02-inputs`. The notebook checked the bundle hash (`8cd4cd278390`) and ran for 2.16 h. The raw traces are in that version's output, `experiment-02-b-pace-dev-30-run-results.zip`. The summaries committed here are in [`runs/b-pace/`](runs/b-pace/):
+
+- `metrics.csv`, from `tools/trace_metrics.py`;
+- `call-failures.jsonl`, from `tools/classify_call_failures.py`;
+- `pair-vs-exp01.json`, from the new `tools/pair_runs.py`;
+- `meta.json`.
+
+`pair_runs.py` adds three of task 1.1's metrics: `long_turns`, `submit_loops` and `checked_after_edit`. It has a test, and all 27 tool tests pass.
+
+### Paired result against experiment 01's run
+
+**10 of 30 resolved, against 9 of 30.**
+
+- **Wins (1):** requests_7427. It is a known noisy task: it passed in experiment 01's shakedown and failed in its 30-task run.
+- **Losses (0).**
+
+The other 9 resolved tasks are the same in both runs.
+
+| Measure | Experiment 01 | Arm B |
+| :--- | ---: | ---: |
+| Resolved | 9 | 10 |
+| No source edit | 8 | 5 |
+| Median first edit (call #) | 12 | 12 |
+| Malformed calls per counted call | 0.026 | 0.019 |
+| `edit_file` failure rate | 0.19 | 0.14 |
+| Compactions per task | 0.93 | 0.97 |
+| Context errors | 0 | 0 |
+| Stops | 16 submitted, 9 calls, 5 time | 23 submitted, 5 calls, 2 time |
+| Agent seconds, mean / p95 | 267 / 420 | 233 / 398 |
+| Projected hours for 120 tasks | 10.01 (green) | **8.86 (green)** |
+
+### Mechanism checks (section 7)
+
+| Check | Experiment 01 | Arm B | Expected | Result |
+| :--- | ---: | ---: | :--- | :--- |
+| Tasks with no source edit | 8 of 30 | 5 of 30 | 4 or fewer | **Miss** by 1 |
+| First edit by call 10, among tasks with an edit | 8 of 22 (36%) | 10 of 25 (40%) | Two thirds or more | **Fail** |
+| Thinking cap (`long_turns`) | 20 turns, longest 4,665 tokens, 1,886 s | 18 turns, longest 2,486 tokens, 1,109 s | 0 | **Pass in effect**, see below |
+| Tasks that hit the 7-minute cap | 6 | 2 | 3 or fewer | **Pass** |
+| `outside-workspace` calls | 16 | 6 | 2 or fewer | **Fail** |
+| `submit_loops` | 3 tasks, 129 calls | 1 task, 1 call | 0 | **Pass in effect** |
+| Edited failures that never ran a test | 8 of 13 | 9 of 15 | 4 or fewer | **Fail** |
+
+Notes on the checks:
+
+- **The `long_turns` bar was wrongly defined.** The cap applies to thinking, but `completion_tokens` also counts the tool call's arguments.
+  - All 18 of B's turns over 2,048 tokens are the 2,048-token cap plus the tool call: 2,059 to 2,486 tokens, 56 to 71 s each.
+  - Experiment 01's ran up to 4,665 tokens and 133 s. The cap works as S1 says.
+- **Only 1 of 30 tasks used the batched first search.**
+  - 2 of 30 first searches named four or more terms (experiment 01: 1), and none listed hit counts.
+  - With a check within 3 calls of the first edit, 13 of 15 edited failures had none (experiment 01: 11 of 13).
+- **The prompt's pacing instructions were mostly not followed.** The changes that worked are the ones that don't depend on the model obeying:
+  - the sampling cap;
+  - the plain-text reply after `submit_patch`, which ends the task (S4);
+  - the scratch-file wording, which cut `outside-workspace` calls from 16 to 6 but didn't clear it.
+- rich_3180 hit the thinking cap 4 times and still timed out without an edit.
+
+### Verdict (task 1.7)
+
+**Reject, by section 7's rule as written.**
+
+- Wins − losses is 1, which on its own would be a hold.
+- 4 of the 7 mechanism checks miss, and a failed check means reject.
+
+The failed checks are all prompt instructions. The checks the config changes drive all pass, and the run is no worse on any task.
+
+What this means for the next steps:
+
+- **The solved count didn't move beyond noise.** B is not a leaderboard candidate on its solves.
+- **The time saving is real.** Projected time falls by 1.15 h (10.01 to 8.86) with no losses. Arm D's `check.py` runs of up to 90 s each need that headroom (section 6).
+- **Prompt-only pacing has reached its limit.** The model doesn't follow "edit by call 10", "check right after the first edit" or "batched search". Arm D enforces the check through a tool's output instead of a prompt instruction, which is the direction this result supports.
+
+---
+
+## Arm D: go/no-go
+
+### Source findings that changed the design
+
+- **The toolkit lives in `/workspace/.git/g4t`, not `/tmp/t`.** The local subprocess sandbox rewrites `/tmp` inside command text (experiment 01, 2.7). The installer writes through Python, so its `/tmp/t` would differ from the `/tmp/t` the coder's commands point to. Inside `.git` the path is the same in both sandboxes, it is always writable, and it is never part of the patch.
+- **`run_skill_script` runs a 137 KB wrapper.** ADK puts every skill file into one generated script (`skill_toolset.py:571-700`). That script is written into `/workspace` and deleted after it runs.
+- **Skill scripts load recursively,** so the vendored pyflakes ships as a sub-folder of `scripts/`. **Skill paths resolve from the submission root**, even when the skill is declared in `sub_agents/installer.yaml`.
+
+### 2.1 Parser go/no-go: **GO**
+
+`gonogo/parser_gonogo.py` copies vLLM 0.19.1's gemma4 argument parser verbatim (Apache-2.0) and runs 20 cases, each in a child process with a 5-second limit. Results are in `gonogo/parser-gonogo.json`.
+
+- **19 plausible calls, 0 hangs.** These are the installer's call with every argument variant a model might add: empty and non-empty `args` lists and objects, `positional_args`, `short_options`, a nested empty list, a backtick-closed string, unterminated strings, and `load_skill` and `list_skills` calls. They also include the coder's new `run_command` calls, a command written as a list among them.
+- **The control case hangs**, as it should: a list element that starts with `]`. The cause is in `_parse_gemma4_array`: a bare element that starts with `]` stops the scan without moving forward, so the loop appends empty values forever.
+- One non-hang finding: a backtick-closed `skill_name` swallows `file_path`. The tool returns a "file_path is required" error, so the model can retry. That error costs a call, not the run.
+
+### 2.3 Toolkit tests: **18 of 18 pass**
+
+`toolkit/tests/test_toolkit.py` runs on Python 3.12 and 3.13, and with colour forced on. Two bugs were found and fixed on the way:
+
+1. **Stale bytecode.** When `check.py` swaps a file back to the original within the same second, and the file is the same size, Python reused the edited file's `.pyc`. The original code then seemed to fail too, and a new failure was reported as already failing. Every pytest and import run now gets its own `PYTHONPYCACHEPREFIX`.
+2. **Coloured output hid failures.** With colour forced, as under Jupyter, no `FAILED` line could be read, and a failing run was reported as `CHECK PASS`. Now `check.py` passes `--color=no`, strips ANSI codes, and treats a non-zero pytest exit with no readable failure as a failure.
+
+### 2.6 Compile and install: **OK**
+
+`gonogo/compile_d.py` uses the scorer's own code (`adk_submission` 0.2.13, `google-adk` 1.36.1, `swegemma` 0.2.11, from the cached wheels). Results are in `gonogo/compile-d.json`.
+
+- `validate_directory` passes with the scorer's limits, and the bundle declares exactly one model.
+- `compile_submission` builds `SequentialAgent(toolkit_installer, swe_toolkit_coder)`. The installer has `include_contents: none` and one tool, the skill toolset. The coder has the 6 harness tools and no skill tools.
+- ADK's real wrapper for `scripts/install.py`, written into a git repository and run as `AdkSandboxCodeExecutor` runs it, installs the toolkit twice. It leaves `git status` clean, and the installed `outline.py` works.
+
+The notebook [`d-gonogo.ipynb`](d-gonogo.ipynb) runs all three checks in order. It was executed locally on 2026-11-06 with its outputs saved; the verdict is in `gonogo/local-verdict.json`.
+
+### 2.4 and 2.5 Replay on saved patches
+
+Run on Kaggle CPU as [`bomera/experiment-02-toolkit-replay`](https://www.kaggle.com/code/bomera/experiment-02-toolkit-replay) version 1: `toolkit-replay.ipynb` runs `toolkit/replay.py` over the 30 dev tasks. Results are in `runs/toolkit-replay/`. Only the static steps ran: compile and new undefined names. The import and test steps need each task's packages, and the L4 shakedown (2.7) covers them.
+
+| Check | Bar | Result |
+| :--- | :--- | :--- |
+| `check.py` (static) on the 3 patches that broke the import | `CHECK FAIL` on all 3 | **Pass, 3 of 3.** fastapi_13713: syntax error at `applications.py:851`. fastapi_14609: undefined `may_v1` in `_compat/main.py`. fastapi_13786: undefined `HTTP_401_UNAUTHORIZED` in `security/api_key.py` |
+| `check.py` (static) on the 9 resolved patches | `CHECK PASS` on at least 8 | **Pass, 9 of 9** |
+| `twins.py`, with only the reference patch's first source file applied | Names at least half of the reference's other source files | **Fails: 3 of 62.** All 3 are in httpx_3672: the `httpx` twin of the `ahttpx` file, and both `_pool.py` callers of the renamed `complete` |
+| Snapshot history (2.4) | Most snapshots have history | 29 of 30 have 3,800 to 7,400 commits; httpx_3672 has 4 |
+
+**Verdict.** `check.py` ships. `twins.py` is dropped from arm D, as the plan's rule says. The coder's prompt no longer mentions it, and `build_bundles.py` doesn't ship it. It stays in `toolkit/` for a redesign. Three things count against the measure itself:
+
+- The "first file" was often a `docs_src` tutorial.
+- Most multi-file references are feature changes across modules, not copies.
+- The history-based part looks only at the top 3 co-changed files.
+
+It still missed `rich_3535`'s `segment.py` twin, which is the kind of miss it exists to catch.
+
+Two fixes to `replay.py` came out of the first local trial:
+
+- The task patches have no `diff --git` lines.
+- The saved agent patches lack a final newline.
+
+`replay.py` now splits bare `---`/`+++` diffs, and applies patches with the grader's fallbacks.
+
+### 2.7 Shakedown on L4 (3 tasks)
+
+Run on 2026-11-07 as [`bomera/experiment-02-arm-d-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-arm-d-toolkit) version 1, from `run-d-toolkit.ipynb`, on L4×4, bundle `8a22ad3c54e0`. It used the 3 tasks in `dev-set-d-shakedown-3.txt`: fastapi_13713, rich_3676 and fastapi_15800. All three failed in both experiment 01 and arm B. The summaries are in [`runs/d-toolkit-shakedown-3/`](runs/d-toolkit-shakedown-3/).
+
+**In plain terms.**
+
+- **The toolkit works.** The installer worked in all 3 tasks, nothing hung, and the scripts ran and gave sensible answers in the real sandbox.
+- **The coder used it badly:**
+  - It sometimes called a script as if it were a tool.
+  - It sometimes ran a script from the wrong path.
+  - It ran `check.py` late, not right after its first edit.
+- **All 3 tasks still failed,** as they did before. None of the 3 patches broke the package.
+
+| Criterion (task 2.7) | Result |
+| :--- | :--- |
+| Installer runs in all 3 | **Pass.** One `run_skill_script` call each, `TOOLKIT READY`, 1.6 to 6.8 s of model time |
+| The coder ran `check.py` after its first edit | **Fail.** 0 of 3 within 3 calls of the first edit. rich_3676 ran it at call 21, after 3 edits, and got `CHECK PASS`. fastapi_15800 got `CHECK PASS` at call 30, after a failed call to the wrong path. fastapi_13713 tried `python3 -m check` as its last call, and the call budget refused it |
+| No hang | **Pass** |
+| Time added under 15 s per task | **Pass, just.** The first coder call came 3 to 24 s later than in arm B (mean 14 s). Agent time is the same: mean 197 s, against 197 s for B on these 3 tasks. The projection is 7.68 h, green |
+
+Other things the traces show:
+
+- **The coder called scripts as tools.** In 2 of 3 tasks, the first use was a call to a tool named `outline.py`. The harness answered "Tool 'outline.py' not found", which cost a call. The prompt listed the scripts the way tools are listed.
+- **Wrong paths.** The coder ran `python3 check.py` and `python3 -m check` instead of `python3 .git/g4t/check.py`. Each cost a call.
+- **`outline.py` was used a lot.** It ran 10 times across the 3 tasks, 5 of them with a symbol. On fastapi, the symbol view of a big class shows mostly parameter docs (`Doc(...)` annotations), which isn't much use.
+- **The call budget ran out in 2 of 3.** In fastapi_15800, `finish.py` was refused because the call budget had run out.
+- **Test results:**
+  - `check.py`'s tests passed in both real runs (31 tests and 22 tests), but the hidden tests still failed.
+  - In rich_3676 it also ran 2 scratch test files the coder had written at the repository root.
+  - None of the 3 patches broke the package. The grader's tests ran in all 3: 1 failed in fastapi_13713, 1 in rich_3676, 47 in fastapi_15800.
+
+**Fixes, made after the run.** The bundle is now `cc52663a69d9`:
+
+1. **`finish.py` runs `check.py`'s quick checks** (compile, new undefined names, import). It says `FINISH: NOT READY, CHECK FAIL: …` when the patch breaks the package. A broken patch is now caught just before submitting, even when the coder skipped `check.py`. `static_checks` is split out of `check.py` for this, and a new test covers it (19 of 19 toolkit tests pass).
+2. **The coder's prompt gives exact commands.**
+   - It says the scripts "are not tools" and gives the exact command for each (`python3 .git/g4t/check.py` and so on).
+   - It says the next call after the first edit is `check.py`.
+   - It says to run `finish.py` by call 27, keeping one call for it.
+3. **`gonogo/compile_d.py` passes again** on the new bundle: it compiles and installs.
+
+### 3.1 Run on 30 tasks
+
+Pushed on 2026-11-07 as [`bomera/experiment-02-arm-d-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-arm-d-toolkit) version 2, on L4×4, with bundle `cc52663a69d9` and `dev-set-30.txt`. It skips a second shakedown: 3 tasks can't show whether the coder now runs the scripts properly, and the plumbing is proven. Its base for the verdict is arm B's 30-task run, because D is built on B's settings. The notebook checked the bundle hash and ran for 2.45 h. The summaries are in [`runs/d-toolkit/`](runs/d-toolkit/): `metrics.csv`, `call-failures.jsonl`, `pair-vs-b-pace.json`, `pair-vs-exp01.json` and `meta.json`.
+
+**In plain terms.**
+
+- **D solved 12 of 30, the best so far.** That compares with 10 for arm B and 9 for experiment 01. It lost no task that either of them solved.
+- **The model often wrote the scripts' commands in the wrong form.** Instead of a `run_command` call, it wrote `python3 .git/g4t/…` as if `python3` were a tool. The server couldn't read that as a tool call, so the turn ended as plain text. The harness then restarted the whole agent, installer included, and each restart cost a tool call.
+  - This happened 40 times, in 9 tasks: 15 times in fastapi_15800, and 9 each in fastapi_9555 and rich_3472.
+  - It's the main reason 11 tasks ran out of calls and 2 broken patches were never checked.
+  - The prompt caused it, by listing each command on its own line starting with `python3`.
+- **When the coder ran the scripts properly, they did their job.** In httpx_3672, `check.py` caught a syntax error, the coder fixed it, and the task was solved.
+
+**Paired result.**
+
+| Against | Wins | Losses |
+| :--- | :--- | :--- |
+| Arm B (its base) | 2: rich_3676, rich_3777 | 0 |
+| Experiment 01 | 3: requests_7427, rich_3676, rich_3777 | 0 |
+
+Neither win against B came from a `CHECK FAIL`. rich_3777 was a syntax-error patch in arm B, and D's patch passed `check.py`. So the wins may still be partly noise.
+
+| Measure | Experiment 01 | Arm B | Arm D |
+| :--- | ---: | ---: | ---: |
+| Resolved | 9 | 10 | **12** |
+| No source edit | 8 | 5 | 4 |
+| Median first edit (call #) | 12 | 12 | 15 |
+| Restarts after an unreadable tool call | n/a | 2 | **40** |
+| Stops | 16 submitted, 9 calls, 5 time | 23, 5, 2 | 15, 11, 4 |
+| `outside-workspace` calls | 16 | 6 | 0 |
+| Edited failures with no check within 3 calls of the first edit | 11 of 13 | 13 of 15 | 8 of 14 |
+| Patches that broke the package | 3 | 1 | 2 |
+| Agent seconds, mean | 267 | 233 | 266 |
+| Projected hours for 120 tasks | 10.01 | 8.86 | **9.96 (green)** |
+
+The median first edit moved later because the call count includes the installer, and the restarts used calls.
+
+**Toolkit use.**
+- **Installer:** worked in all 70 of its runs (30 starts and 40 restarts).
+- **Scripts:** `outline.py` ran 28 times, `check.py` 23 and `finish.py` 22, across the 30 tasks.
+- **Check after the first edit:** `check.py` ran within 3 calls in 14 of the 26 tasks that edited (54%).
+- **Verdicts:** only one `CHECK FAIL` in the run: httpx_3672, which was solved.
+- **The 2 broken patches got no check:**
+  - fastapi_13713: an undefined `ExternalDocumentation`, which pyflakes reports. Its `finish.py` call was refused because the call budget had run out.
+  - fastapi_13786: an f-string syntax error. It hit the 7-minute cap before running any script.
+- **Not broken:** fastapi_15030, 14609 and 15661 failed on test modules that import names the fix should have added. Arm B shows the same failures, so they are incomplete fixes.
+
+**Mechanism checks (section 7).**
+
+| Check | Expected | Result |
+| :--- | :--- | :--- |
+| Installer success | 30 of 30 | **Pass**, 30 of 30 (and 70 of 70 runs) |
+| `check.py` within 3 calls of the first edit | 80% of tasks with an edit | **Fail**, 54% (14 of 26) |
+| `regression` failures | 0 | **Fail**, 2 (fastapi_13713, fastapi_13786) |
+| `array-for-string` calls, hangs | 0, 0 | **Pass** |
+
+### Verdict for D (task 3.3)
+
+**By section 7 as written: reject.**
+
+- Wins − losses against B is 2, and wins are at least twice the losses.
+- Timing is green.
+- But 2 of the 4 mechanism checks fail, and a failed check means reject.
+
+Both failed checks trace back to one prompt defect, the command format, which also used up calls. D is still the best bundle measured: 12 of 30, with no losses against either earlier run.
+
+**The fix is arm D2,** bundle `b99fa8abdac9` in `bundles/d2-toolkit/`, with its own notebook `run-d2-toolkit.ipynb` and Kaggle notebook `bomera/experiment-02-arm-d2-toolkit`. It is D with one change, the command format in the coder's prompt:
+- each script is introduced as a run_command call, for example check.py: run_command with the command python3 .git/g4t/check.py;
+- the prompt says a tool named python3, check.py, outline.py or finish.py doesn't exist;
+- no line starts with `python3`.
+
+`gonogo/compile_d.py d2-toolkit` passes. D's own bundle is kept unchanged, `cc52663a69d9`, byte-identical to what ran. A 30-task run of D2 against D settles the verdict.
+
+---
+
+## Leaderboard
+
+| Arm | Bundle | Submitted | Ref | Notebook | Score |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| D, toolkit | `cc52663a69d9` | 2026-11-07 08:52 UTC | `58086478` | [`bomera/experiment-02-submit-d-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-submit-d-toolkit) version 1, from `submit-d-toolkit.ipynb` | Pending |
+
+How it was made:
+- `make_submit_notebook.py d-toolkit` writes a fresh, self-contained notebook for the arm. YAML and Markdown files are plain text; Python and licence files are base64.
+- The notebook checks the agent tree through each `config_path`, plus D's own rules (task 2.6).
+- It refuses to finish unless the zip hashes to the arm's recorded value. Run locally, it rebuilt `cc52663a69d9`. Kaggle's output `submission.zip` also hashes to `cc52663a69d9…`.
+
+Arm D was rejected under section 7 by its mechanism checks. It was still submitted on 2026-11-07, at the user's request, as the best bundle measured: 12 of 30, with no losses against arm B or experiment 01. That used the last submission slot for 2026-11-07.

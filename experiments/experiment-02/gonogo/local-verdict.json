@@ -1,0 +1,6 @@
+{
+ "toolkit_tests": true,
+ "parser": true,
+ "compile_and_install": true,
+ "local_go": true
+}

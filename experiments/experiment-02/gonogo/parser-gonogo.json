@@ -1,0 +1,145 @@
+{
+ "verdict": "GO",
+ "cases": [
+  {
+   "case": "installer: intended call",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit\", \"file_path\": \"scripts/install.py\"}",
+   "pass": true
+  },
+  {
+   "case": "installer: path without scripts/",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit\", \"file_path\": \"install.py\"}",
+   "pass": true
+  },
+  {
+   "case": "installer: empty args list",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit\", \"file_path\": \"scripts/install.py\", \"args\": []}",
+   "pass": true
+  },
+  {
+   "case": "installer: empty args object",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit\", \"file_path\": \"scripts/install.py\", \"args\": {}}",
+   "pass": true
+  },
+  {
+   "case": "installer: args list of strings",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit\", \"file_path\": \"scripts/install.py\", \"args\": [\"--force\"]}",
+   "pass": true
+  },
+  {
+   "case": "installer: args list, bare words",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit\", \"file_path\": \"scripts/install.py\", \"args\": [\"--force\", \"-v\"]}",
+   "pass": true
+  },
+  {
+   "case": "installer: args object with values",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit\", \"file_path\": \"scripts/install.py\", \"args\": {\"target\": \"/workspace\"}}",
+   "pass": true
+  },
+  {
+   "case": "installer: empty positional_args",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit\", \"file_path\": \"scripts/install.py\", \"positional_args\": []}",
+   "pass": true
+  },
+  {
+   "case": "installer: empty short_options",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit\", \"file_path\": \"scripts/install.py\", \"short_options\": {}}",
+   "pass": true
+  },
+  {
+   "case": "installer: nested empty list",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit\", \"file_path\": \"scripts/install.py\", \"args\": [[]]}",
+   "pass": true
+  },
+  {
+   "case": "installer: backtick-closed string",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit`,file_path:\"}",
+   "pass": true
+  },
+  {
+   "case": "installer: unterminated string",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit\", \"file_path\": \"scripts/install.py\"}",
+   "pass": true
+  },
+  {
+   "case": "installer: list with unterminated string",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit\", \"file_path\": \"scripts/install.py\", \"args\": [\"--force]\"]}",
+   "pass": true
+  },
+  {
+   "case": "installer: load_skill call",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"skill_name\": \"toolkit\"}",
+   "pass": true
+  },
+  {
+   "case": "installer: list_skills call",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{}",
+   "pass": true
+  },
+  {
+   "case": "coder: check.py",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"command\": \"python3 /workspace/.git/g4t/check.py\"}",
+   "pass": true
+  },
+  {
+   "case": "coder: outline.py with symbol",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"command\": \"python3 /workspace/.git/g4t/outline.py fastapi/routing.py APIRoute.__init__\"}",
+   "pass": true
+  },
+  {
+   "case": "coder: command as list of strings",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"command\": [\"python3\", \"/workspace/.git/g4t/check.py\"]}",
+   "pass": true
+  },
+  {
+   "case": "coder: path with brackets in a string",
+   "expected": "ok",
+   "observed": "ok",
+   "detail": "{\"command\": \"python3 /workspace/.git/g4t/outline.py a.py x[0]\"}",
+   "pass": true
+  },
+  {
+   "case": "control: known hang",
+   "expected": "hang",
+   "observed": "hang",
+   "detail": "no result after 5 s",
+   "pass": true
+  }
+ ]
+}

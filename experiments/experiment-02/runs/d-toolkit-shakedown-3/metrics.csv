@@ -1,0 +1,4 @@
+task,repo,resolved,patch_nonempty,agent_seconds,stop_reason,tool_calls,first_edit_call,malformed_calls,edit_file_calls,edit_file_failures,heredoc_applied,heredoc_already,heredoc_not_found,heredoc_none,repeat_streak,compactions,max_prompt_tokens,test_runs,nudges
+fastapi_13713,fastapi/fastapi,False,True,192.7,calls,29,14,4,6,2,0,0,0,0,1,1,14624,0,0
+rich_3676,Textualize/rich,False,True,175.5,submitted,22,10,1,3,0,0,0,0,0,1,1,14527,0,0
+fastapi_15800,fastapi/fastapi,False,True,224.0,calls,29,14,2,2,0,0,0,0,0,1,2,14621,0,0

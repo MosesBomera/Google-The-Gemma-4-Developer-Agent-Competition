@@ -1,0 +1,6 @@
+agent_class: SequentialAgent
+name: swe_toolkit2_pipeline
+description: Installs the checking toolkit, then fixes the issue.
+sub_agents:
+  - config_path: sub_agents/installer.yaml
+  - config_path: sub_agents/coder.yaml

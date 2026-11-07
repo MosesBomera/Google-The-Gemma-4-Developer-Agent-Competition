@@ -1,0 +1,545 @@
+[
+ {
+  "task": "fastapi_14964",
+  "resolved": false,
+  "history_commits": 6814,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "fastapi/responses.py"
+  ]
+ },
+ {
+  "task": "fastapi_15030",
+  "resolved": false,
+  "history_commits": 6866,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "docs_src/server_sent_events/tutorial001_py310.py",
+   "docs_src/server_sent_events/tutorial002_py310.py",
+   "docs_src/server_sent_events/tutorial003_py310.py",
+   "docs_src/server_sent_events/tutorial004_py310.py",
+   "docs_src/server_sent_events/tutorial005_py310.py",
+   "fastapi/openapi/utils.py",
+   "fastapi/responses.py",
+   "fastapi/routing.py",
+   "fastapi/sse.py"
+  ],
+  "twins": {
+   "given": "docs_src/server_sent_events/tutorial001_py310.py",
+   "others": [
+    "docs_src/server_sent_events/tutorial002_py310.py",
+    "docs_src/server_sent_events/tutorial003_py310.py",
+    "docs_src/server_sent_events/tutorial004_py310.py",
+    "docs_src/server_sent_events/tutorial005_py310.py",
+    "fastapi/openapi/utils.py",
+    "fastapi/responses.py",
+    "fastapi/routing.py",
+    "fastapi/sse.py"
+   ],
+   "found": [],
+   "verdict": "TWINS: 13 places to review"
+  }
+ },
+ {
+  "task": "fastapi_13713",
+  "resolved": false,
+  "history_commits": 6025,
+  "agent_patch_applies": true,
+  "check_static": "CHECK FAIL",
+  "check_problems": [
+   "syntax error fastapi/applications.py:851"
+  ],
+  "reference_source_files": [
+   "fastapi/applications.py",
+   "fastapi/openapi/utils.py"
+  ],
+  "twins": {
+   "given": "fastapi/applications.py",
+   "others": [
+    "fastapi/openapi/utils.py"
+   ],
+   "found": [],
+   "verdict": "TWINS: none found"
+  }
+ },
+ {
+  "task": "fastapi_14482",
+  "resolved": false,
+  "history_commits": 6356,
+  "reference_source_files": [
+   "fastapi/_compat/v2.py"
+  ]
+ },
+ {
+  "task": "fastapi_9555",
+  "resolved": true,
+  "history_commits": 6313,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "fastapi/dependencies/models.py"
+  ]
+ },
+ {
+  "task": "rich_3782",
+  "resolved": false,
+  "history_commits": 4254,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "rich/syntax.py"
+  ]
+ },
+ {
+  "task": "rich_3535",
+  "resolved": false,
+  "history_commits": 4136,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "rich/cells.py",
+   "rich/segment.py"
+  ],
+  "twins": {
+   "given": "rich/cells.py",
+   "others": [
+    "rich/segment.py"
+   ],
+   "found": [],
+   "verdict": "TWINS: none found"
+  }
+ },
+ {
+  "task": "rich_3472",
+  "resolved": false,
+  "history_commits": 4038,
+  "reference_source_files": [
+   "rich/pretty.py"
+  ]
+ },
+ {
+  "task": "rich_3777",
+  "resolved": false,
+  "history_commits": 4245,
+  "reference_source_files": [
+   "rich/console.py",
+   "rich/diagnose.py"
+  ],
+  "twins": {
+   "given": "rich/console.py",
+   "others": [
+    "rich/diagnose.py"
+   ],
+   "found": [],
+   "verdict": "TWINS: none found"
+  }
+ },
+ {
+  "task": "requests_7205",
+  "resolved": true,
+  "history_commits": 6399,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "src/requests/utils.py"
+  ]
+ },
+ {
+  "task": "requests_7427",
+  "resolved": false,
+  "history_commits": 6455,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "src/requests/utils.py"
+  ]
+ },
+ {
+  "task": "httpx_3672",
+  "resolved": true,
+  "history_commits": 4,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "src/ahttpx/_parsers.py",
+   "src/ahttpx/_pool.py",
+   "src/ahttpx/_server.py",
+   "src/httpx/_network.py",
+   "src/httpx/_parsers.py",
+   "src/httpx/_pool.py",
+   "src/httpx/_server.py"
+  ],
+  "twins": {
+   "given": "src/ahttpx/_parsers.py",
+   "others": [
+    "src/ahttpx/_pool.py",
+    "src/ahttpx/_server.py",
+    "src/httpx/_network.py",
+    "src/httpx/_parsers.py",
+    "src/httpx/_pool.py",
+    "src/httpx/_server.py"
+   ],
+   "found": [
+    "src/ahttpx/_pool.py",
+    "src/httpx/_parsers.py",
+    "src/httpx/_pool.py"
+   ],
+   "verdict": "TWINS: 3 places to review"
+  }
+ },
+ {
+  "task": "fastapi_14297",
+  "resolved": true,
+  "history_commits": 6303,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "fastapi/_compat/v2.py"
+  ]
+ },
+ {
+  "task": "fastapi_14962",
+  "resolved": false,
+  "history_commits": 6812,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "docs_src/custom_response/tutorial010_py310.py",
+   "fastapi/_compat/v2.py",
+   "fastapi/routing.py"
+  ],
+  "twins": {
+   "given": "docs_src/custom_response/tutorial010_py310.py",
+   "others": [
+    "fastapi/_compat/v2.py",
+    "fastapi/routing.py"
+   ],
+   "found": [],
+   "verdict": "TWINS: 10 places to review"
+  }
+ },
+ {
+  "task": "fastapi_14479",
+  "resolved": false,
+  "history_commits": 6469,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "fastapi/dependencies/utils.py"
+  ]
+ },
+ {
+  "task": "fastapi_14609",
+  "resolved": false,
+  "history_commits": 6484,
+  "agent_patch_applies": true,
+  "check_static": "CHECK FAIL",
+  "check_problems": [
+   "fastapi/_compat/main.py:114 undefined name 'may_v1'",
+   "fastapi/_compat/main.py:153 undefined name 'may_v1'",
+   "fastapi/_compat/main.py:119 undefined name 'may_v1'",
+   "fastapi/_compat/main.py:120 undefined name 'may_v1'"
+  ],
+  "reference_source_files": [
+   "docs_src/request_form_models/tutorial002_pv1_an_py39.py",
+   "docs_src/request_form_models/tutorial002_pv1_py39.py",
+   "fastapi/_compat/__init__.py",
+   "fastapi/_compat/main.py",
+   "fastapi/_compat/may_v1.py",
+   "fastapi/_compat/model_field.py",
+   "fastapi/_compat/shared.py",
+   "fastapi/_compat/v1.py",
+   "fastapi/_compat/v2.py",
+   "fastapi/datastructures.py",
+   "fastapi/dependencies/utils.py",
+   "fastapi/encoders.py",
+   "fastapi/exceptions.py",
+   "fastapi/openapi/models.py",
+   "fastapi/openapi/utils.py",
+   "fastapi/param_functions.py",
+   "fastapi/params.py",
+   "fastapi/routing.py",
+   "fastapi/temp_pydantic_v1_params.py",
+   "fastapi/utils.py"
+  ],
+  "twins": {
+   "given": "docs_src/request_form_models/tutorial002_pv1_an_py39.py",
+   "others": [
+    "docs_src/request_form_models/tutorial002_pv1_py39.py",
+    "fastapi/_compat/__init__.py",
+    "fastapi/_compat/main.py",
+    "fastapi/_compat/may_v1.py",
+    "fastapi/_compat/model_field.py",
+    "fastapi/_compat/shared.py",
+    "fastapi/_compat/v1.py",
+    "fastapi/_compat/v2.py",
+    "fastapi/datastructures.py",
+    "fastapi/dependencies/utils.py",
+    "fastapi/encoders.py",
+    "fastapi/exceptions.py",
+    "fastapi/openapi/models.py",
+    "fastapi/openapi/utils.py",
+    "fastapi/param_functions.py",
+    "fastapi/params.py",
+    "fastapi/routing.py",
+    "fastapi/temp_pydantic_v1_params.py",
+    "fastapi/utils.py"
+   ],
+   "found": [],
+   "verdict": "TWINS: none found"
+  }
+ },
+ {
+  "task": "fastapi_15800",
+  "resolved": false,
+  "history_commits": 7353,
+  "reference_source_files": [
+   "docs_src/frontend/tutorial001_py310.py",
+   "docs_src/frontend/tutorial002_py310.py",
+   "docs_src/frontend/tutorial003_py310.py",
+   "docs_src/frontend/tutorial004_py310.py",
+   "docs_src/frontend/tutorial005_py310.py",
+   "docs_src/frontend/tutorial006_py310.py",
+   "fastapi/applications.py",
+   "fastapi/routing.py"
+  ],
+  "twins": {
+   "given": "docs_src/frontend/tutorial001_py310.py",
+   "others": [
+    "docs_src/frontend/tutorial002_py310.py",
+    "docs_src/frontend/tutorial003_py310.py",
+    "docs_src/frontend/tutorial004_py310.py",
+    "docs_src/frontend/tutorial005_py310.py",
+    "docs_src/frontend/tutorial006_py310.py",
+    "fastapi/applications.py",
+    "fastapi/routing.py"
+   ],
+   "found": [],
+   "verdict": "TWINS: 6 places to review"
+  }
+ },
+ {
+  "task": "fastapi_15661",
+  "resolved": false,
+  "history_commits": 7216,
+  "reference_source_files": [
+   "scripts/prepare_release.py"
+  ]
+ },
+ {
+  "task": "fastapi_9425",
+  "resolved": false,
+  "history_commits": 6061,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "fastapi/dependencies/utils.py"
+  ]
+ },
+ {
+  "task": "fastapi_13786",
+  "resolved": false,
+  "history_commits": 6257,
+  "agent_patch_applies": true,
+  "check_static": "CHECK FAIL",
+  "check_problems": [
+   "fastapi/security/api_key.py:16 undefined name 'HTTP_401_UNAUTHORIZED'"
+  ],
+  "reference_source_files": [
+   "docs_src/authentication_error_status_code/tutorial001_an.py",
+   "docs_src/authentication_error_status_code/tutorial001_an_py39.py",
+   "docs_src/security/tutorial003.py",
+   "docs_src/security/tutorial003_an.py",
+   "docs_src/security/tutorial003_an_py310.py",
+   "docs_src/security/tutorial003_an_py39.py",
+   "docs_src/security/tutorial003_py310.py",
+   "fastapi/security/api_key.py",
+   "fastapi/security/http.py",
+   "fastapi/security/oauth2.py",
+   "fastapi/security/open_id_connect_url.py"
+  ],
+  "twins": {
+   "given": "docs_src/authentication_error_status_code/tutorial001_an.py",
+   "others": [
+    "docs_src/authentication_error_status_code/tutorial001_an_py39.py",
+    "docs_src/security/tutorial003.py",
+    "docs_src/security/tutorial003_an.py",
+    "docs_src/security/tutorial003_an_py310.py",
+    "docs_src/security/tutorial003_an_py39.py",
+    "docs_src/security/tutorial003_py310.py",
+    "fastapi/security/api_key.py",
+    "fastapi/security/http.py",
+    "fastapi/security/oauth2.py",
+    "fastapi/security/open_id_connect_url.py"
+   ],
+   "found": [],
+   "verdict": "TWINS: 6 places to review"
+  }
+ },
+ {
+  "task": "fastapi_14099",
+  "resolved": false,
+  "history_commits": 6086,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "docs_src/dependencies/tutorial013_an_py310.py",
+   "docs_src/dependencies/tutorial014_an_py310.py",
+   "fastapi/applications.py",
+   "fastapi/middleware/asyncexitstack.py",
+   "fastapi/routing.py"
+  ],
+  "twins": {
+   "given": "docs_src/dependencies/tutorial013_an_py310.py",
+   "others": [
+    "docs_src/dependencies/tutorial014_an_py310.py",
+    "fastapi/applications.py",
+    "fastapi/middleware/asyncexitstack.py",
+    "fastapi/routing.py"
+   ],
+   "found": [],
+   "verdict": "TWINS: 21 places to review"
+  }
+ },
+ {
+  "task": "fastapi_14448",
+  "resolved": false,
+  "history_commits": 6328,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "fastapi/dependencies/models.py",
+   "fastapi/dependencies/utils.py"
+  ],
+  "twins": {
+   "given": "fastapi/dependencies/models.py",
+   "others": [
+    "fastapi/dependencies/utils.py"
+   ],
+   "found": [],
+   "verdict": "TWINS: 1 places to review"
+  }
+ },
+ {
+  "task": "fastapi_9753",
+  "resolved": true,
+  "history_commits": 6325,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "fastapi/dependencies/models.py"
+  ]
+ },
+ {
+  "task": "rich_3676",
+  "resolved": false,
+  "history_commits": 4154,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "rich/default_styles.py",
+   "rich/traceback.py"
+  ],
+  "twins": {
+   "given": "rich/default_styles.py",
+   "others": [
+    "rich/traceback.py"
+   ],
+   "found": [],
+   "verdict": "TWINS: none found"
+  }
+ },
+ {
+  "task": "rich_3067",
+  "resolved": true,
+  "history_commits": 3820,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "rich/highlighter.py"
+  ]
+ },
+ {
+  "task": "rich_3180",
+  "resolved": false,
+  "history_commits": 3863,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "rich/_wrap.py",
+   "rich/cells.py"
+  ],
+  "twins": {
+   "given": "rich/_wrap.py",
+   "others": [
+    "rich/cells.py"
+   ],
+   "found": [],
+   "verdict": "TWINS: none found"
+  }
+ },
+ {
+  "task": "rich_2725",
+  "resolved": true,
+  "history_commits": 3889,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "rich/table.py"
+  ]
+ },
+ {
+  "task": "rich_2943",
+  "resolved": true,
+  "history_commits": 3918,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "rich/style.py"
+  ]
+ },
+ {
+  "task": "rich_3052",
+  "resolved": false,
+  "history_commits": 3864,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "rich/prompt.py"
+  ]
+ },
+ {
+  "task": "rich_3882",
+  "resolved": true,
+  "history_commits": 4293,
+  "agent_patch_applies": true,
+  "check_static": "CHECK PASS (static)",
+  "check_problems": [],
+  "reference_source_files": [
+   "rich/prompt.py"
+  ]
+ }
+]

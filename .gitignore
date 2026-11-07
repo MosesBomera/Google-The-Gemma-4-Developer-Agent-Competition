@@ -42,3 +42,6 @@ results/
 .DS_Store
 .vscode/
 .idea/
+
+# Local reference paper, not part of the repo
+docs/2607.02770v2.pdf
