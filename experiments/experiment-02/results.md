@@ -347,6 +347,16 @@ Run on 2026-11-07 as [`bomera/experiment-02-arm-d2-toolkit`](https://www.kaggle.
 
 D2 leaves 3.4 h of the 12 h unused. That headroom could pay for more calls: `max_tool_calls` is our own setting in `eval_config.yaml`, not the scorer's.
 
+**The three tasks D solved and D2 didn't.**
+
+| Task | What D did | What D2 did | Would more calls help? |
+| :--- | :--- | :--- | :--- |
+| fastapi_9753 | Changed only `_unwrapped_call` in `dependencies/models.py`, the reference's spot. `CHECK PASS` at call 25, submitted at 26 | Put a new helper in `dependencies/utils.py` and imported it into `models.py`. `utils.py` already imports from `models.py`, so this is a circular import. `check.py` reported it (`import fastapi.dependencies.models fails`) at call 29, the last allowed one. The next call was refused, and the broken patch went in | **Very likely.** The check found the exact problem; the repair was 1 or 2 calls |
+| rich_3676 | Stored `__notes__` as the list and printed it | Stored `safe_str(__notes__)`, a string like `"['Hello', 'World']"`. The hidden `test_notes` checks `stack.notes == ['Hello', 'World']`. `CHECK PASS` at call 24 (no existing test covers notes), then submitted at call 25 with 3 calls left | **No.** It stopped early with calls to spare. It is a fix-quality miss, an `incomplete-fix` |
+| rich_3777 | Searched `is_interactive`, found the `Console.__init__` assignment, edited there at call 19. `CHECK PASS`, solved | Spent calls 6 to 20 reading `progress.py`, `live.py` and `status.py`. Then added an `is_interactive()` method that the existing `is_interactive` attribute shadows, so `test_status` fails with `'bool' object is not callable`. `check.py` said `5 test(s) fail that passed before your edit` at call 27, and the calls ran out at 29 | **Possibly.** `check.py` named the breakage, but the repair meant undoing the design, which takes several calls |
+
+In plain terms: D and D2 took different routes on the same issue. D2's first idea was worse each time. In 2 of the 3 tasks, `check.py` saw the problem, but with no calls left to act on it. D3's 7 extra calls are aimed at exactly that.
+
 ### D3: D2 with 36 tool calls
 
 Chosen on 2026-11-07, after D2. D3 is D2 with `max_tool_calls` raised from 29 to 36: 1 call for the installer, 35 for the coder. The time budgets stay the same (240 s per command, 7 minutes per task, 80 turns). The coder's prompt matches the new budget:
