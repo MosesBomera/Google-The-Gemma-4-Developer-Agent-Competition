@@ -1,6 +1,6 @@
 # Experiment 02: Results
 
-Filled in as the tasks in [implementation-plan.md](implementation-plan.md) complete.
+Filled in as the tasks in [implementation-plan.md](implementation-plan.md) completed. **Closed on 2026-11-07**, with arm D3 as the outcome. See [Closing experiment 02](#closing-experiment-02) for the summary, what is still pending and what passes to experiment 03.
 
 ---
 
@@ -10,7 +10,7 @@ Filled in as the tasks in [implementation-plan.md](implementation-plan.md) compl
 | :--- | :--- | :--- | :--- |
 | A, control | `1b0385d9c574` | Experiment 01's bundle | **Skipped** (decision of 2026-11-06). Experiment 01's 30-task run, notebook `bomera/experiment-01-local-run` version 6, stands in as the control |
 | B, pacing | `8cd4cd278390` | `bundles/b-pace/submission/` | Run: 10 of 30, 1 win, 0 losses, 8.86 h. Rejected under section 7 (4 of 7 mechanism checks miss) |
-| C, memory | n/a | | Not built. It waits for B's verdict |
+| C, memory | n/a | | Not built in experiment 02. Carried to experiment 03, where it will run (decision of 2026-11-07) |
 | D, toolkit | `cc52663a69d9` | `bundles/d-toolkit/submission/`, made by `build_bundles.py` from `toolkit/` | Built on B's settings. 30 tasks: **12 of 30**, 2 wins and 0 losses against B, 9.96 h. Rejected under section 7 (2 of 4 mechanism checks fail, both from the command-format defect). Shakedown ran on `8a22ad3c54e0` |
 | D2, toolkit fix | `b99fa8abdac9` | `bundles/d2-toolkit/submission/` | D with the command format fixed. 30 tasks: 10 of 30, 1 win and 3 losses against D, 8.56 h. Restarts 40 to 2 |
 | D3, 36 calls | `8ab357e5b9ee` | `bundles/d3-toolkit/submission/` | D2 with `max_tool_calls` 36 (35 for the coder). 30 tasks: **13 of 30**, 3 wins and 0 losses against D2, 9.69 h |
@@ -463,6 +463,7 @@ Arm C wasn't built. It was waiting for B's verdict, and D went first after that.
 | Arm | Bundle | Submitted | Ref | Notebook | Score |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | D, toolkit | `cc52663a69d9` | 2026-11-07 08:52 UTC | `58086478` | [`bomera/experiment-02-submit-d-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-submit-d-toolkit) version 1, from `submit-d-toolkit.ipynb` | Pending |
+| D3, 36 calls | `8ab357e5b9ee` | Not yet | | [`bomera/experiment-02-submit-d3-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-submit-d3-toolkit), from `submit-d3-toolkit.ipynb`. Prepared, not pushed | |
 
 How it was made:
 - `make_submit_notebook.py d-toolkit` writes a fresh, self-contained notebook for the arm. YAML and Markdown files are plain text; Python and licence files are base64.
@@ -470,3 +471,123 @@ How it was made:
 - It refuses to finish unless the zip hashes to the arm's recorded value. Run locally, it rebuilt `cc52663a69d9`. Kaggle's output `submission.zip` also hashes to `cc52663a69d9…`.
 
 Arm D was rejected under section 7 by its mechanism checks. It was still submitted on 2026-11-07, at the user's request, as the best bundle measured: 12 of 30, with no losses against arm B or experiment 01. That used the last submission slot for 2026-11-07.
+
+D3's submission notebook was made the same way, with `make_submit_notebook.py d3-toolkit`. Run locally, it rebuilt `8ab357e5b9ee…`, the hash of the bundle that ran 13 of 30. It has its own Kaggle notebook, `bomera/experiment-02-submit-d3-toolkit` (`kaggle/submit-d3-toolkit/`), and goes up with `sh kaggle/push.sh submit d3-toolkit`. It hasn't been pushed or submitted: the 2026-11-07 slot went to D.
+
+---
+
+## Closing experiment 02
+
+Closed on 2026-11-07. The outcome is arm D3, bundle `8ab357e5b9ee`: the checking toolkit, on arm B's pace settings, with 36 tool calls.
+
+### Where it ends
+
+| Arm | Solved of 30 | Projected hours | Verdict |
+| :--- | ---: | ---: | :--- |
+| Experiment 01 (control) | 9 | 10.01 | Base |
+| B, pacing | 10 | 8.86 | Rejected, but its settings were kept as everyone's base |
+| D, toolkit | 12 | 9.96 | Rejected on mechanism checks; submitted (score pending) |
+| D2, command-format fix | 10 | 8.56 | Rejected against D (1 win, 3 losses) |
+| **D3, 36 calls** | **13** | **9.69** | **Passes against D2 and B. Adopted as the base for experiment 03** |
+
+Against the success criteria in plan section 2:
+1. **Arms run:** B and D ran. A was skipped, and experiment 01's run stood in. C was not run.
+2. **Verdicts:** every arm that ran has one.
+3. **Noise:** measured with near-identical bundles, not A against A. D and D2 flipped 4 of 30 tasks, about ±2 per run.
+4. **Timing:** D3 is green.
+5. **Submission:** D was submitted. D3 is prepared.
+6. **Experiment 03:** chosen below.
+
+### What changed overall, D2 → D3
+
+D3 is D2 with 7 more calls and a prompt that moves the late milestones to match.
+
+- **Better.**
+  - Solved went from 10 to 13 (3 wins, 0 losses).
+  - Tasks with no source edit fell from 5 to 1.
+  - A failing `check.py` was followed by a passing one in 3 tasks (D2: 1).
+  - `finish.py` ran in 22 tasks (D2: 19).
+  - Patches that broke the package fell from 3 to 2.
+- **Unchanged.**
+  - 7 tasks still stopped at the call cap.
+  - Restarts stayed at 2.
+- **Worse.**
+  - Repeat calls after a compaction doubled, from 16 to 32, because longer tasks compact more (32 compactions, against 25).
+  - The projection rose from 8.56 h to 9.69 h. That is still green.
+- **Where the wins came from.**
+  - Only rich_3782 needed the extra calls. It was repaired after a `CHECK FAIL` at call 30, and solved at calls 35 and 36.
+  - fastapi_9753 and rich_3676 were solved within the old budget, by taking D's route. That is route luck plus the toolkit working, not the budget.
+
+### Exploration losses, and ideas for fixing them
+
+**The loss.** 8 of D3's 17 failures are budget stops: 7 at the call cap and 1 at the time cap. Of the 6 budget stops that failed, every one either made its first source edit at call 20 or later (20, 29, 30, 32 and 36) or never edited at all (rich_3472). The 2 cap stops that were solved had edited by call 14 and 20.
+
+**Why more prompt rules won't fix it.**
+- D3's prompt asks for `get_status` around calls 10 and 25. It was called in 2 of 30 tasks, both times after the budget had run out.
+- rich_3777 ignored "no new exploration after call 25" and read files until call 35.
+- Arm B's edit-by-call-10 rule was also mostly ignored.
+- The coder doesn't track its own budget, and it doesn't act on milestones it is told about.
+
+**Ideas, best first.**
+
+1. **Put the clock in every toolkit output.** `install.py` writes the start time. `check.py`, `outline.py` and `finish.py` then end with a line such as `minute 4 of 7, edit now if you haven't`.
+   - This tells the coder its budget without it having to ask. Time is a usable stand-in for calls, since a call takes about 10 s on average.
+   - `outline.py` ran in 22 of D3's 30 tasks, so most tasks would see the line while they are still exploring.
+   - Cheap: no new tool, no new prompt rule. It is a script change plus a one-line prompt note.
+2. **A definitions-and-assignments search.** An `outline.py` mode (or a new `where.py`) that lists every definition and assignment of a name across the package, such as `self.is_interactive =` in `Console.__init__`.
+   - D found rich_3777's edit site with one search. D3 spent 34 calls reading `progress.py`, `live.py` and `status.py` around it.
+   - Pairs with idea 3 of the nine (`git log -S` on issue terms, to find where related changes landed).
+3. **Declare fewer read tools** (idea 9 of the nine). Drop `read_file`, so reading goes through `outline.py`'s symbol mode and ranged commands.
+   - Large range reads drive compaction.
+   - 19 of D3's 32 repeat calls after a compaction were `read_file`.
+4. **Pin the issue (arm C).** Some exploration is re-exploration: after a compaction, the coder re-reads what it had already read, now that it sees only a summary of the issue. With 36 calls this doubled. Arm C targets it directly, which is one more reason to run it in experiment 03.
+5. **Don't add calls again.** 36 calls didn't reduce the cap stops. A task that is exploring keeps exploring. The community's 36-call result (14 of 44, against 17 of 44 at 28) points the same way.
+
+Not recommended: a separate locate agent ahead of the coder. Two-agent designs scored worse in public runs (16 against 27 of 70), and no sub-agent can be given its own call cap: the call budget is one per task (`swegemma/context.py`).
+
+### Still pending
+
+| Item | State | Next step |
+| :--- | :--- | :--- |
+| D's leaderboard score, ref `58086478` | Pending on 2026-11-07 13:37 UTC | Record it in the Leaderboard table and `results.csv` |
+| D3's submission | Notebook prepared, hash verified locally | Push and submit at the next slot, on the user's go |
+| Failure labels for D3's 17 failures | Not done | The first task of experiment 03. Plan section 9 picks the next work from the largest label |
+
+### The nine original ideas: what was and wasn't tried
+
+| # | Idea | In experiment 02 |
+| :--- | :--- | :--- |
+| 1 | Post-edit checking toolkit: `check.py`, `twins.py`, `finish.py` | **Partly.** `check.py` and `finish.py` shipped in D, D2 and D3. **`twins.py` was not tried:** it found 3 of 62 reference files in the replay and was dropped before any run |
+| 2 | Issue text in the system prompt with `{problem_description}` | **Not tried.** It is arm C, which was never built |
+| 3 | Git history as a guide to parallel code | **Not tried.** It was part of `twins.py`, which was dropped. Whether the hidden snapshots keep history is unchecked |
+| 4 | Read code by function, not by line range | **Tried, not measured alone.** `outline.py` (outline, or one symbol's source) shipped in all D arms and ran in 18 to 22 tasks per run. It was never A/B tested on its own |
+| 5 | A state line in the thinking | **Not tried.** It is the other half of arm C |
+| 6 | How the toolkit gets into the sandbox | **Tried, and it works.** A one-call installer stage in a `SequentialAgent`, installing to `/workspace/.git/g4t`. It succeeded on every run. The restart cost was fixed in D2 |
+| 7 | Long shot: try two fixes, keep the better one | **Not tried** |
+| 8 | Long shot: training-free adapter for shorter thinking | **Not tried.** Arm B's `thinking_budget` 2,048 is a config-only cousin, and it worked for time |
+| 9 | Long shot: declare fewer tools (drop `write_file`, maybe `read_file`) | **Not tried.** It was held out of scope so arm B tested one change at a time |
+
+**Not tried, as a list:**
+- `twins.py`, part of idea 1;
+- idea 2, the pinned issue;
+- idea 3, git history;
+- idea 5, the state line;
+- idea 7, two fixes, keep the better;
+- idea 8, the shorter-thinking adapter;
+- idea 9, fewer tools.
+
+Idea 4 was tried only as part of the toolkit bundle.
+
+### Handing over to experiment 03
+
+- **Base:** D3, bundle `8ab357e5b9ee`. Its 30-task run is the control: 13 of 30, 9.69 h.
+- **Arm C is in, by decision of 2026-11-07.** It is ideas 2 and 5 on D3: `{problem_description}` at the end of the coder's prompt, and a state line at the start of each thinking step. We are experimenting, so it runs even though the reread count alone predicts a small gain. Its target is now twice as big as it was under D: 32 repeat calls in 13 tasks.
+  - Watch `compactions_per_task`: the pinned issue makes every call longer and brings the 14,336-token trigger closer.
+  - The coder's prompt may contain exactly one brace pair, `{problem_description}`.
+- **Other candidates, from the lists above:**
+  - the clock in toolkit outputs (exploration idea 1);
+  - a definitions-and-assignments search (exploration idea 2);
+  - fewer tools (idea 9).
+  The failure labels from the pending item pick the order.
+- **Noise:** about ±2 tasks per 30-task run. A single arm needs 3 or more net wins to be read as real, or a second run.
+

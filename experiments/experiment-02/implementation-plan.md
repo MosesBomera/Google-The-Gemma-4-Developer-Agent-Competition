@@ -1,7 +1,7 @@
 # Experiment 02: Pacing, Memory and a Checking Toolkit, Implementation Plan
 
 **Written:** 2026-11-06
-**Status:** Arm B is running on L4×4. Arm D's local go/no-go passed (parser, tests, compile and install), and its replay passed for `check.py` and failed for `twins.py`. See [results.md](results.md).
+**Status:** Closed on 2026-11-07. Arm D3 (toolkit, 36 calls, `8ab357e5b9ee`) solved 13 of 30 and is the base for experiment 03. Arm C was not run here, and is carried to experiment 03. See [results.md, Closing experiment 02](results.md#closing-experiment-02).
 
 **Changes since writing (2026-11-06):**
 
