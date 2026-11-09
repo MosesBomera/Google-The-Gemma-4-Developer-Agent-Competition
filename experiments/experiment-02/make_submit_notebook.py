@@ -72,7 +72,7 @@ def write_b64(rel_path, b64):
     print(f'Wrote {rel_path} ({len(data)} bytes, from base64)')
 '''
 
-VALIDATE = '''
+VALIDATE_HEAD = '''
 EXPECTED_MODEL = 'gemma-4-31b-it-qat-w4a16-ct'
 MAX_TOTAL_BYTES = 3 * 1024**3
 ALLOWED_EXTENSIONS = {'.yaml', '.yml', '.md', '.txt', '.py', '.json', '.safetensors'}
@@ -169,7 +169,9 @@ def check_directory(root):
     return agents, budgets
 
 
-def check_toolkit_arm(agents, budgets):
+'''
+
+TOOLKIT_RULES = '''def check_toolkit_arm(agents, budgets):
     """The toolkit arm's own rules (plan task 2.6)."""
     installer, coder = agents['toolkit_installer'], agents[CODER_NAME]
     coder_calls = budgets['max_tool_calls'] - 1  # one call goes to the installer
@@ -182,7 +184,9 @@ def check_toolkit_arm(agents, budgets):
         assert '```' not in (a.get('instruction') or ''), f"Prompt of {a['name']} contains a code fence"
 
 
-def build_zip(src, dest):
+'''
+
+VALIDATE_TAIL = '''def build_zip(src, dest):
     """Deterministic zip: sorted names, fixed timestamps and permissions, no compression."""
     dest.unlink(missing_ok=True)
     with zipfile.ZipFile(dest, 'w', zipfile.ZIP_STORED) as zf:
@@ -223,38 +227,84 @@ print(f'\\nBudgets: {budgets}')
 print(f'Output folder now holds: {sorted(p.name for p in WORKING_DIR.iterdir())}')
 '''
 
-CODER_NAMES = {'d-toolkit': 'swe_toolkit_coder', 'd2-toolkit': 'swe_toolkit_coder', 'd3-toolkit': 'swe_toolkit_coder'}
+PACE_RULES = '''def check_pace_arm(agents, budgets):
+    """Arm B's own rules: one LLM agent, whose prompt states the call and time budgets."""
+    assert list(agents) == [CODER_NAME], f'Arm B is the single agent {CODER_NAME}, found {sorted(agents)}'
+    coder = agents[CODER_NAME]
+    assert f"{budgets['max_tool_calls']} tool calls" in coder['instruction'] and f"{budgets['max_time_minutes']} minutes" in coder['instruction'], \\
+        f"The prompt must state {budgets['max_tool_calls']} tool calls and {budgets['max_time_minutes']} minutes"
+    assert not coder.get('skills'), 'Arm B has no skills'
+    assert '```' not in coder['instruction'], 'The prompt contains a code fence'
 
 
-def main() -> int:
-    arm = sys.argv[1]
-    src = HERE / 'bundles' / arm / 'submission'
-    sha = bundle_sha256(src)
-    files = sorted(p for p in src.rglob('*') if p.is_file())
-    cells = [
-        md(f'''
-# Experiment 02: Make the submission for arm {arm}
+'''
 
-Builds `/kaggle/working/submission.zip` for experiment 02's arm `{arm}` and checks it against the competition's submission rules, then stops. It uses only the Python standard library and PyYAML. No GPU, model, dataset or extra packages are needed: Kaggle runs the agent itself when it scores the zip.
+# The toolkit arms' notebooks come out byte for byte as they were submitted (D, D3).
+FORMATS_MD = {
+    'toolkit': 'YAML and Markdown files are plain text. Python files and the pyflakes licence are base64, so no character can change on the way.',
+    'pace': 'This arm has only YAML and Markdown files, all written as plain text.',
+}
 
-Every submission file is written out in the cells below, copied byte for byte from `experiments/experiment-02/bundles/{arm}/submission/` by `make_submit_notebook.py`. YAML and Markdown files are plain text. Python files and the pyflakes licence are base64, so no character can change on the way. The zip is built deterministically, and the last cell refuses to finish unless its SHA-256 is `{sha[:12]}`, the hash recorded in `results.md`.
-
-**Settings:** accelerator None, internet off, input the `gemma-4-developer-agent` competition data only.
-'''),
-        md('## Write the submission files'),
-        code(SETUP),
-    ]
-    cells += [file_cell(p.relative_to(src).as_posix(), p.read_bytes()) for p in files]
-    cells += [
-        md('''
+RULES_MD = {
+    'toolkit': '''
 ## Validate and package
 
 The checks follow the submission rules in the competition's `HARNESS_README.md`. The root is a `SequentialAgent`, so the checks follow each `config_path` and check every LLM agent in the tree. Then come the toolkit arm's own rules (plan task 2.6):
 - the coder's prompt states `max_tool_calls` minus 1 calls, since the installer uses one;
 - the coder has no skills;
 - the installer has only the toolkit skill and no tools.
+''',
+    'pace': '''
+## Validate and package
+
+The checks follow the submission rules in the competition's `HARNESS_README.md`. Then come arm B's own rules:
+- it is one LLM agent, `swe_pace_agent`, with no sub-agents;
+- its prompt states `max_tool_calls` calls and `max_time_minutes` minutes;
+- it has no skills, and its prompt has no code fence.
+''',
+}
+
+# arm: (the agent that writes the patch, which arm rules the notebook checks)
+ARMS = {
+    'b-pace': ('swe_pace_agent', 'pace'),
+    'd-toolkit': ('swe_toolkit_coder', 'toolkit'),
+    'd2-toolkit': ('swe_toolkit_coder', 'toolkit'),
+    'd3-toolkit': ('swe_toolkit_coder', 'toolkit'),
+}
+
+
+def validate_code(kind: str) -> str:
+    if kind == 'toolkit':
+        return VALIDATE_HEAD + TOOLKIT_RULES + VALIDATE_TAIL
+    return VALIDATE_HEAD + PACE_RULES + VALIDATE_TAIL.replace('check_toolkit_arm(', 'check_pace_arm(')
+
+
+def main() -> int:
+    arm = sys.argv[1]
+    coder_name, kind = ARMS[arm]
+    src = HERE / 'bundles' / arm / 'submission'
+    sha = bundle_sha256(src)
+    files = sorted(p for p in src.rglob('*') if p.is_file())
+    file_cells = [file_cell(p.relative_to(src).as_posix(), p.read_bytes()) for p in files]
+    if kind == 'pace':
+        assert not any('write_b64(' in ''.join(c['source']) for c in file_cells), 'a file would be base64, not plain text'
+    cells = [
+        md(f'''
+# Experiment 02: Make the submission for arm {arm}
+
+Builds `/kaggle/working/submission.zip` for experiment 02's arm `{arm}` and checks it against the competition's submission rules, then stops. It uses only the Python standard library and PyYAML. No GPU, model, dataset or extra packages are needed: Kaggle runs the agent itself when it scores the zip.
+
+Every submission file is written out in the cells below, copied byte for byte from `experiments/experiment-02/bundles/{arm}/submission/` by `make_submit_notebook.py`. {FORMATS_MD[kind]} The zip is built deterministically, and the last cell refuses to finish unless its SHA-256 is `{sha[:12]}`, the hash recorded in `results.md`.
+
+**Settings:** accelerator None, internet off, input the `gemma-4-developer-agent` competition data only.
 '''),
-        code(f'ARM = {arm!r}\nEXPECTED_SHA256 = {sha!r}\nCODER_NAME = {CODER_NAMES[arm]!r}\n' + VALIDATE),
+        md('## Write the submission files'),
+        code(SETUP),
+    ]
+    cells += file_cells
+    cells += [
+        md(RULES_MD[kind]),
+        code(f'ARM = {arm!r}\nEXPECTED_SHA256 = {sha!r}\nCODER_NAME = {coder_name!r}\n' + validate_code(kind)),
     ]
     nb = {'cells': cells, 'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'},
                                        'language_info': {'name': 'python'}},
