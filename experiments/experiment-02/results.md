@@ -462,8 +462,8 @@ Arm C wasn't built. It was waiting for B's verdict, and D went first after that.
 
 | Arm | Bundle | Submitted | Ref | Notebook | Score |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| D, toolkit | `cc52663a69d9` | 2026-11-07 08:52 UTC | `58086478` | [`bomera/experiment-02-submit-d-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-submit-d-toolkit) version 1, from `submit-d-toolkit.ipynb` | Pending |
-| D3, 36 calls | `8ab357e5b9ee` | Not yet | | [`bomera/experiment-02-submit-d3-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-submit-d3-toolkit), from `submit-d3-toolkit.ipynb`. Prepared, not pushed | |
+| D, toolkit | `cc52663a69d9` | 2026-11-07 08:52 UTC | `58086478` | [`bomera/experiment-02-submit-d-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-submit-d-toolkit) version 1, from `submit-d-toolkit.ipynb` | **0.08**, seen 2026-11-08: 5 of 58 (cut off at two decimals). Experiment 01's bundle drew 8 and 9 of 58 |
+| D3, 36 calls | `8ab357e5b9ee` | 2026-11-08 07:40 UTC | `58119521` | [`bomera/experiment-02-submit-d3-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-submit-d3-toolkit) version 1, from `submit-d3-toolkit.ipynb` | **0.13**, seen 2026-11-09: 8 of 58 (cut off at two decimals). 3 more than D; level with experiment 01's lower draw |
 
 How it was made:
 - `make_submit_notebook.py d-toolkit` writes a fresh, self-contained notebook for the arm. YAML and Markdown files are plain text; Python and licence files are base64.
@@ -472,7 +472,14 @@ How it was made:
 
 Arm D was rejected under section 7 by its mechanism checks. It was still submitted on 2026-11-07, at the user's request, as the best bundle measured: 12 of 30, with no losses against arm B or experiment 01. That used the last submission slot for 2026-11-07.
 
-D3's submission notebook was made the same way, with `make_submit_notebook.py d3-toolkit`. Run locally, it rebuilt `8ab357e5b9ee…`, the hash of the bundle that ran 13 of 30. It has its own Kaggle notebook, `bomera/experiment-02-submit-d3-toolkit` (`kaggle/submit-d3-toolkit/`), and goes up with `sh kaggle/push.sh submit d3-toolkit`. It hasn't been pushed or submitted: the 2026-11-07 slot went to D.
+D3's submission notebook was made the same way, with `make_submit_notebook.py d3-toolkit`. Run locally, it rebuilt `8ab357e5b9ee…`, the hash of the bundle that ran 13 of 30. It has its own Kaggle notebook, `bomera/experiment-02-submit-d3-toolkit` (`kaggle/submit-d3-toolkit/`), and goes up with `sh kaggle/push.sh submit d3-toolkit`. It was pushed on 2026-11-08 as version 1, after D scored 0.08. Before the push, the committed bundle rehashed to `8ab357e5b9ee…`. Kaggle's output `submission.zip` hashes to `8ab357e5b9ee9b0d…`, the same value. It was submitted at 07:40 UTC, ref `58119521`, which used the only slot for 2026-11-08. It was the test of whether D's drop came from its command-format defect: D3 has the fix and 36 calls. It scored 0.13, 8 of 58, seen 2026-11-09.
+
+**What the two scores say.**
+- **D3 won back D's drop.** It solved 3 more than D: 8 against 5.
+  - D3 differs from D in three things: D2's command-format fix, 7 more calls, and the prompt's late milestones moved to match. The 3 tasks can't be split between them. On dev, the fix alone (D2) scored 10 against D's 12.
+  - 3 tasks is suggestive, not proof. Near-identical bundles differ by about ±2 per 30 dev tasks, and experiment 01's unchanged bundle drew 8 and then 9.
+- **The dev lead didn't carry over.** D3 leads experiment 01 by 4 on dev, 13 against 9. On the leaderboard it is level with experiment 01's lower draw and 1 below its higher one. The best public score is still experiment 01's 0.15.
+- **Still confounded.** D3 differs from experiment 01 in several things at once: arm B's pace settings (`thinking_budget` 2,048 instead of 4,096, and the pace prompt), the toolkit, and 36 calls instead of 28. None of them has been scored on the leaderboard alone, so a gain from one may be hiding a loss from another.
 
 ---
 
@@ -484,18 +491,18 @@ Closed on 2026-11-07. The outcome is arm D3, bundle `8ab357e5b9ee`: the checking
 
 | Arm | Solved of 30 | Projected hours | Verdict |
 | :--- | ---: | ---: | :--- |
-| Experiment 01 (control) | 9 | 10.01 | Base |
+| Experiment 01 (control) | 9 | 10.01 | Base; public scores 0.13 and 0.15 (8 and 9 of 58) |
 | B, pacing | 10 | 8.86 | Rejected, but its settings were kept as everyone's base |
-| D, toolkit | 12 | 9.96 | Rejected on mechanism checks; submitted (score pending) |
+| D, toolkit | 12 | 9.96 | Rejected on mechanism checks; submitted, public score 0.08 (5 of 58) |
 | D2, command-format fix | 10 | 8.56 | Rejected against D (1 win, 3 losses) |
-| **D3, 36 calls** | **13** | **9.69** | **Passes against D2 and B. Adopted as the base for experiment 03** |
+| **D3, 36 calls** | **13** | **9.69** | **Passes against D2 and B. Adopted as the base for experiment 03.** Submitted, public score 0.13 (8 of 58) |
 
 Against the success criteria in plan section 2:
 1. **Arms run:** B and D ran. A was skipped, and experiment 01's run stood in. C was not run.
 2. **Verdicts:** every arm that ran has one.
 3. **Noise:** measured with near-identical bundles, not A against A. D and D2 flipped 4 of 30 tasks, about ±2 per run.
 4. **Timing:** D3 is green.
-5. **Submission:** D was submitted. D3 is prepared.
+5. **Submission:** D was submitted and scored 0.08 (5 of 58). D3 was submitted on 2026-11-08 and scored 0.13 (8 of 58), level with experiment 01's bundle, not ahead of it.
 6. **Experiment 03:** chosen below.
 
 ### What changed overall, D2 → D3
@@ -549,8 +556,8 @@ Not recommended: a separate locate agent ahead of the coder. Two-agent designs s
 
 | Item | State | Next step |
 | :--- | :--- | :--- |
-| D's leaderboard score, ref `58086478` | Pending on 2026-11-07 13:37 UTC | Record it in the Leaderboard table and `results.csv` |
-| D3's submission | Notebook prepared, hash verified locally | Push and submit at the next slot, on the user's go |
+| D's leaderboard score, ref `58086478` | **0.08** public, seen 2026-11-08 (5 of 58), below experiment 01's 8 and 9 of 58 | Recorded in the Leaderboard table and `results.csv` |
+| D3's leaderboard score, ref `58119521` | **0.13** public, seen 2026-11-09 (8 of 58): 3 more than D, level with experiment 01's lower draw | Recorded in the Leaderboard table and `results.csv` |
 | Failure labels for D3's 17 failures | Not done | The first task of experiment 03. Plan section 9 picks the next work from the largest label |
 
 ### The nine original ideas: what was and wasn't tried
@@ -590,4 +597,5 @@ Idea 4 was tried only as part of the toolkit bundle.
   - fewer tools (idea 9).
   The failure labels from the pending item pick the order.
 - **Noise:** about ±2 tasks per 30-task run. A single arm needs 3 or more net wins to be read as real, or a second run.
+- **Leaderboard:** dev wins haven't moved the leaderboard. D3 leads experiment 01 by 4 on dev but scored 8 of 58, which experiment 01's bundle also drew. A dev-30 pass alone shouldn't spend a submission slot. Check the arm on OOD-45's 44 tasks first (experiment 01 results, section 2.2; about 4.5 h of L4×4 per bundle), or submit one change at a time so each score can be read on its own.
 
