@@ -176,3 +176,31 @@ The leftover scan now also catches names glued to other letters, except a few En
 **Not covered yet:**
 - **Graph tools.** The harness finds graphs by repo and base commit, so disguised tasks have none. B and D3 declare no graph tools.
 - **Recognising the API.** Renaming removes names, not the API's shape: `Depends`, `APIRouter` and `Console` still look like what they are. The set tests recall by name, not recognition of the design.
+
+### E6. Calibration: B and D3 on the disguised set (pending)
+
+Pushed on 2026-11-10 on L4×4, each with `dev-set-disguised-30.txt`:
+- B as `bomera/experiment-03-arm-b-pace-disguised` version 3;
+- D3 as `bomera/experiment-03-arm-d3-toolkit-disguised` version 1.
+
+Both bundles are unchanged from the ones that scored on the leaderboard.
+
+**What we are calibrating against:**
+
+| Arm | Original dev set | Leaderboard |
+| :--- | :--- | :--- |
+| B | 10 of 30 (33%) | 9 of 58 (15.5%) |
+| D3 | 13 of 30 (43%) | 8 of 58 (13.8%) |
+
+The dev set overstates both arms by 2 to 3 times, and it ranks them the wrong way round.
+
+**How to read the result, written before it arrives.** With 30 tasks, one standard error at 15% is about 2 tasks.
+- **Both arms at 7 of 30 or fewer, and B no more than 1 task below D3.** The disguised set reproduces the leaderboard level, and it is our proxy from now on: changes get judged on it, not on the original set.
+- **Both arms still at 9 or more.** Renaming and planted tests don't explain the gap. The hidden set differs in some other way: harder tasks, other repo types, or environments that break the graded tests themselves. The next step is then to look elsewhere, for example at task difficulty or the time cap, not to tune on this set.
+- **In between, or the arms split** (one drops and the other doesn't): read it per mechanism from the traces before concluding anything. Mechanisms to check:
+  - did the coder find the file it needed to change (`tools/mem_meter.py` with `disguised/disguised-tasks.jsonl`);
+  - how often it ran the whole suite and met the planted collection error;
+  - whether D3's toolkit scripts hit anything the renaming changed;
+  - time and call caps.
+
+The set separates recall by name from everything else, but not renaming from the planted tests: both are in every task. If the level drops, a follow-up run without `--mess` would split the two.
