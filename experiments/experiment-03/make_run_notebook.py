@@ -1,0 +1,105 @@
+"""Write the run notebook and Kaggle metadata for one experiment 03 arm and task list.
+
+    python3 make_run_notebook.py ARM TASK_LIST     writes run-ARM.ipynb and kaggle/ARM/kernel-metadata.run.json
+
+templates/run-notebook.ipynb is experiment 02's run-b-pace.ipynb, copied unchanged. This script
+makes the experiment 03 version of it: it sets the arm, the task list and the arm's bundle hash
+in the settings cell, and changes the text and output names from experiment 02 to 03. Every
+replacement must match exactly once, so a change in the template can't slip through silently.
+The scorer-like sandbox, the agent loop and the grading are untouched.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from build_bundles import bundle_sha256  # noqa: E402
+
+TEMPLATE = HERE / 'templates' / 'run-notebook.ipynb'
+LABELS = {
+    'b-pace': 'B (pacing, the base)',
+    'p1-issue-check': 'P1 (issue check, no test suite)',
+    'p2-eight-minutes': 'P2 (8 minutes)',
+}
+
+
+def main() -> int:
+    arm, task_list = sys.argv[1], sys.argv[2]
+    assert (HERE / 'bundles' / arm / 'submission' / 'agent.yaml').is_file(), f'no bundle for {arm}'
+    assert (HERE / task_list).is_file(), f'no task list {task_list}'
+    sha = bundle_sha256(HERE / 'bundles' / arm / 'submission')
+    replacements = [
+        ('# Experiment 02: Arm B (pacing), local run', f'# Experiment 03: Arm {LABELS[arm]}, local run'),
+        ("Runs experiment 02's arm B (`bundles/b-pace/`) on a task list in a scorer-like sandbox, one task at a time, "
+         "and saves everything the trace tools need. It covers task 1.3 of `experiments/experiment-02/implementation-plan.md`. "
+         "Each arm has its own notebook and its own Kaggle notebook; change only `TASK_LIST_FILE` here. "
+         "It is a copy of experiment 01's run notebook; only the settings cell, the bundle lookup and the output names differ.",
+         f"Runs experiment 03's arm `{arm}` (`bundles/{arm}/`) on a task list in a scorer-like sandbox, one task at a time, "
+         "and saves everything the trace tools need. `make_run_notebook.py` writes it from `templates/run-notebook.ipynb`, "
+         "experiment 02's run notebook; only the settings cell, the text and the output names differ."),
+        ('`bomera/g4dac-experiment-02-inputs`: `bundles/<arm>/submission/` and `dev-set-30.txt`, uploaded from `experiments/experiment-02/`',
+         '`bomera/g4dac-experiment-03-inputs`: `bundles/<arm>/submission/` and the `dev-set-*.txt` task lists, uploaded from `experiments/experiment-03/`'),
+        ('`kaggle/b-pace/kernel-metadata.run.json` pins it; push it with `sh kaggle/push.sh run b-pace`.',
+         f'`kaggle/{arm}/kernel-metadata.run.json` pins it; push it with `sh kaggle/push.sh run {arm}`.'),
+        ('/kaggle/working/experiment-02-<arm>-<run>-results.zip', '/kaggle/working/experiment-03-<arm>-<run>-results.zip'),
+        ("ARM = 'b-pace'                   # this notebook's arm: bundles/b-pace/submission/ in the inputs dataset",
+         f"ARM = {arm!r}   # this notebook's arm: bundles/{arm}/submission/ in the inputs dataset"),
+        ("TASK_LIST_FILE = 'dev-set-30.txt'", f'TASK_LIST_FILE = {task_list!r}'),
+        ("EXPECTED_BUNDLE_SHA256 = '8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426'",
+         f'EXPECTED_BUNDLE_SHA256 = {sha!r}'),
+        ("'Push with sh kaggle/push.sh run b-pace, which pins the starter image.'",
+         f"'Push with sh kaggle/push.sh run {arm}, which pins the starter image.'"),
+        ("str(WORKING_DIR / f'experiment-02-{RUN_NAME}-{MODE}-results')", "str(WORKING_DIR / f'experiment-03-{RUN_NAME}-{MODE}-results')"),
+        ("'experiment': '02',", "'experiment': '03',"),
+    ]
+    nb = json.loads(TEMPLATE.read_text(encoding='utf-8'))
+    sources = [''.join(c['source']) for c in nb['cells']]
+    for old, new in replacements:
+        hits = sum(s.count(old) for s in sources)
+        assert hits == 1, f'{hits} matches in the template for: {old[:70]}'
+        sources = [s.replace(old, new) for s in sources]
+    leftover = [s for s in sources if 'experiment-02' in s or "'b-pace'" in s]
+    assert not leftover, 'experiment 02 names left in the notebook'
+    for cell, src in zip(nb['cells'], sources):
+        cell['source'] = src.splitlines(keepends=True)
+        if cell['cell_type'] == 'code':
+            cell['outputs'], cell['execution_count'] = [], None
+    out = HERE / f'run-{arm}.ipynb'
+    out.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + '\n')
+
+    meta_dir = HERE / 'kaggle' / arm
+    meta_dir.mkdir(parents=True, exist_ok=True)
+    meta = {
+        'id': f'bomera/experiment-03-arm-{arm}',
+        'title': f'Experiment 03 - Arm {arm}',
+        'code_file': out.name,
+        'language': 'python',
+        'kernel_type': 'notebook',
+        'is_private': True,
+        'enable_tpu': False,
+        'enable_internet': False,
+        'competition_sources': ['gemma-4-developer-agent'],
+        'kernel_sources': [],
+        # The starter notebook's Python 3.12 image, as in experiment 02: the wheelhouse is cp312 only.
+        'docker_image': 'gcr.io/kaggle-private-byod/python@sha256:37c64f7dd9c54116ecd1bcc88817c5469b88387388fade02bfa8bf3fc647d461',
+        'dataset_sources': [
+            'metric/gemma-4-developer-agent-wheelhouse',
+            'zbigniewkirchner/gemma-4-agent-local-eval-wheels',
+            'zbigniewkirchner/gemma-4-agent-local-eval-pythons',
+            'bomera/g4dac-experiment-03-inputs',
+        ],
+        'enable_gpu': True,
+        'machine_shape': 'NvidiaL4',
+        'model_sources': ['google/gemma-4/Other/gemma-4-31b-it-qat-w4a16-ct/2'],
+    }
+    (meta_dir / 'kernel-metadata.run.json').write_text(json.dumps(meta, indent=2) + '\n')
+    print(f'{out.name}: arm {arm}, tasks {task_list}, bundle {sha[:12]}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
