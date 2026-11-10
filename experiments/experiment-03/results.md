@@ -16,7 +16,11 @@ Filled in as the plan in [novel-ideas-report.md](novel-ideas-report.md) is carri
 | B, base | `8cd4cd278390` | `bundles/b-pace/submission/` | Experiment 02's arm B, copied unchanged. Dev 10 of 30; public 0.15 (9 of 58) |
 | P1, issue check | `dac84181a741` | `bundles/p1-issue-check/submission/` | B with one prompt bullet replaced: check the fix with asserts taken from the issue, run before and after the edit, and leave pytest and the existing tests unrun. Everything else is byte for byte B |
 
-Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426`, P1 `dac84181a741e156b8ed15d91591ddc9799e9f053a53095caaef520916f81597`.
+| P2, 8 minutes | `d630add91fc9` | `bundles/p2-eight-minutes/submission/` | B with `max_time_minutes` 8 instead of 7, and the prompt's budget line changed to match. Everything else is byte for byte B |
+
+Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426`, P1 `dac84181a741e156b8ed15d91591ddc9799e9f053a53095caaef520916f81597`, P2 `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c`.
+
+**P2's timing.** Experiment 01's projection for 120 tasks is (start-up + Σ min(agent_seconds, cap) × 120 / n + 30 × 120) / 3600. B's dev run hit the 7-minute cap in 2 of 30 tasks. One more minute for those adds at most 0.13 h to B's 8.86 h. If every task ran a full minute longer, the total would be about 10.9 h, still inside the 12 hours.
 
 ---
 
@@ -32,3 +36,16 @@ How to read P1 (novel-ideas report, section 4):
 - clearly above B's 9 of 58: running existing tests costs us on the hidden repositories;
 - clearly below: tests help even there;
 - 8 or 9: ambiguous. Either the change does nothing, or the model ignored the rule. We can't see leaderboard traces, so check compliance on a dev run.
+
+---
+
+## CPU experiments
+
+### E1. How fast the coder reaches the file the fix changes (D3's dev run)
+
+`tools/mem_meter.py` was run on D3's 30-task run (experiment 02, `bomera/experiment-02-arm-d3-toolkit` version 1), counting the coder's calls without the installer call. A file counts as reached when a call names it: a read, an edit, or a command such as a grep on that one file.
+
+- The coder reached a file that the reference patch changes in 29 of 30 tasks. The median was call 2. It got there at call 1 in 6 tasks, and by call 3 in 22.
+- The issue names that file in only 3 tasks. Of the other 27, the coder went straight to it without searching in 4 (rich_3782, rich_3180, rich_2725, rich_3882), and reached it right after one search in 14 more.
+- Finding the file isn't where D3 loses on dev. 11 of its 17 failures had reached the right file by call 2.
+- **What it means for M1.** On dev, a ranked first search could save at most about one call in most tasks. M1's case rests on private repositories being harder to search, and only the disguised set can show that. This is its baseline: if the first touch moves from call 2 to call 5 or later on disguised copies, finding the code is the bottleneck M1 targets. If it stays near call 2, M1 drops down the list.

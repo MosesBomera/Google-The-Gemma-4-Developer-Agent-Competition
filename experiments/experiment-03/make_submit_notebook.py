@@ -26,6 +26,7 @@ PLAIN = {'.yaml', '.yml', '.md'}
 ARMS = {
     'b-pace': 'swe_pace_agent',
     'p1-issue-check': 'swe_pace_agent',
+    'p2-eight-minutes': 'swe_pace_agent',
 }
 
 
