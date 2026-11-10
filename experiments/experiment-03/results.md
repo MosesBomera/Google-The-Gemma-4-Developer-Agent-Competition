@@ -17,8 +17,9 @@ Filled in as the plan in [novel-ideas-report.md](novel-ideas-report.md) is carri
 | P1, issue check | `dac84181a741` | `bundles/p1-issue-check/submission/` | B with one prompt bullet replaced: check the fix with asserts taken from the issue, run before and after the edit, and leave pytest and the existing tests unrun. Everything else is byte for byte B |
 | P2, 8 minutes | `d630add91fc9` | `bundles/p2-eight-minutes/submission/` | B with `max_time_minutes` 8 instead of 7, and the prompt's budget line changed to match. Everything else is byte for byte B |
 | P1b, no test suite | `c352a85609f0` | `bundles/p1b-no-tests/submission/` | B with the pytest step removed: after the first edit, check only that the package imports, and leave pytest and the existing tests unrun. No issue check. Everything else is byte for byte B. Built after E3 showed P1's issue check costs solves |
+| D3, toolkit | `8ab357e5b9ee` | `bundles/d3-toolkit/submission/` | Experiment 02's D3, copied unchanged, for the disguised-set calibration. Dev 13 of 30; public 0.13 (8 of 58) |
 
-Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426`, P1 `dac84181a741e156b8ed15d91591ddc9799e9f053a53095caaef520916f81597`, P2 `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c`, P1b `c352a85609f0d1737d2ba26f2c36d4a4c5d9688315a6772f7b8caff0bdf3d367`.
+Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426`, P1 `dac84181a741e156b8ed15d91591ddc9799e9f053a53095caaef520916f81597`, P2 `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c`, P1b `c352a85609f0d1737d2ba26f2c36d4a4c5d9688315a6772f7b8caff0bdf3d367`, D3 `8ab357e5b9ee9b0d763d017b98e83a28259ab57d2452ae6bc7797cf7361e8470`.
 
 **P1b's notebooks.** `make_submit_notebook.py p1b-no-tests` wrote `submit-p1b-no-tests.ipynb`, and run locally it rebuilt `c352a85609f0…`. `make_run_notebook.py p1b-no-tests dev-set-p1-shakedown-6.txt` wrote `run-p1b-no-tests.ipynb` for the same six tasks as E3. It has not been pushed.
 
@@ -120,3 +121,54 @@ Each case is one call that starts a job which sleeps 4 s and then writes a marke
   - a suite started at call 1 is still running when the first edit lands, so the baseline must run on a copy of the base commit, not on the live workspace;
   - the prompt rules exclude double quotes and brackets, so the launch command must be written with single quotes only;
   - if the scorer runs Docker under gVisor, which a comment in `docker.py` mentions, process sessions should behave the same, but this was not tested.
+
+### E5. The disguised, messy dev set: all 30 dev tasks
+
+Built on 2026-11-10 from `dev-set-30.txt`. `dev-set-disguised-30.txt` lists the new IDs. The run notebook's disguised mode reads `disguised/disguised-tasks.jsonl` and `disguised/snapshots/`, both uploaded with the inputs dataset. The snapshots, 61 MB, are not in git; the task files, reports and `disguised/validation.jsonl` are. To rebuild:
+
+```
+python3 -I tools/disguise_all.py dev-set-30.txt SNAPSHOTS_DIR ../../data/tasks.jsonl disguised dev-set-disguised-30.txt --mess
+python3 -I tools/validate_all.py SNAPSHOTS_DIR ../../data/tasks.jsonl disguised dev-set-30.txt OUT.jsonl
+```
+
+| Original | Alias repo | Task prefix | Tasks | Text files renamed (median) | Files removed (median) |
+| :--- | :--- | :--- | ---: | :--- | ---: |
+| fastapi/fastapi | northwind/quickserve | quickserve | 16 | 979 of 1165 | 1375 |
+| Textualize/rich | acmeware/tessel | tessel | 11 | 180 of 393 | 133 |
+| psf/requests | harbor/fetchkit | fetchkit | 2 | 46 of 70 | 51 |
+| encode/httpx | meridian/netio | netio | 1 | 28 of 54 | 20 |
+
+**What each task gets** (`tools/disguise.py`):
+- the project's names replaced everywhere, in file paths and contents, and in the issue, hints and both patches;
+- READMEs, changelogs, docs, licence and CI config removed (fastapi's `docs/` is most of its removals);
+- the git history squashed to one commit by a neutral author;
+- with `--mess`, three planted test modules that no graded test touches:
+  - `tests/test_legacy_integration.py` fails at import, on a recorded-cases module that was never committed;
+  - `tests/test_remote_endpoints.py` needs the network, so it fails offline;
+  - `tests/test_stress.py` takes 40 s.
+
+A whole-suite pytest run therefore stops at a collection error. With `--continue-on-collection-errors` it also meets an offline failure and spends 40 s more (rich_3052: 44 s in total).
+
+**Rules added while scaling from the 3-task prototype.** Each was found by the leftover scan or by reading the output:
+- requests: the tagline Python HTTP for Humans, and the test class `TestRequests`;
+- httpx: the `ahttpx` package that this snapshot ships next to `httpx`, the author's `tomchristie` address, and `encode.io`;
+- fastapi: `TIANGOLO_COM` and the plural `FastAPIs`;
+- rich: `richtheme`, and names right after an ANSI colour code. rich's stored card output has `\x1b[1;35mRich`, so without that rule the disguised source printed Tessel while the expected output still said Rich. That would have been a test failure in the disguised copy only.
+
+The leftover scan now also catches names glued to other letters, except a few English words such as enrich and richer.
+
+**Checks, all 30 of 30:**
+- **No original name left:** the scan finds 0 lines in every task.
+- **Sound git repositories:** `git fsck --full` is clean, the working tree is clean, and HEAD is the task's `base_commit`. The first build hit a race: git's automatic gc ran in the background after the big squash commit and repacked `.git` while the tarball was being written. That crashed fastapi_14099 and could have silently corrupted others, so `disguise.py` now sets `gc.auto 0` and the set was rebuilt from scratch.
+- **Grading unchanged:** `tools/validate_all.py` runs each task in its own `python:3.13-slim` container, comparing original and disguised copies in the same venv. Every graded test has the same outcome in both, before and after the reference fix. Every task has at least one test that fails, or can't be collected, before the fix and passes after it. Nothing imports the original package. The venv comes from PyPI, capped at the newest version of each package in the competition wheelhouse (`tools/scorer-constraints.txt`), plus pytest-timeout and typer as the scorer image has them.
+
+**Fixes to the validator on the way, none of them renaming bugs:**
+- src-layout repos (requests, httpx) need `src` on the path, as the run notebook's `00_src.pth` gives them;
+- each run gets its own `TMPDIR`, because requests' zipped-path test reuses a file it extracted to `/tmp`;
+- parametrized test ids that embed the checkout path are normalised;
+- a test that can't be collected before the fix counts as failing.
+
+**Not covered yet:**
+- **The Kaggle check.** The run notebook's check mode, in the scorer-like sandbox with the scorer's wheels, has not run on the disguised set yet. It goes first, before any GPU run.
+- **Graph tools.** The harness finds graphs by repo and base commit, so disguised tasks have none. B and D3 declare no graph tools.
+- **Recognising the API.** Renaming removes names, not the API's shape: `Depends`, `APIRouter` and `Console` still look like what they are. The set tests recall by name, not recognition of the design.

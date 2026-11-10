@@ -45,3 +45,6 @@ results/
 
 # Local reference paper, not part of the repo
 docs/2607.02770v2.pdf
+
+# Experiment 03 disguised snapshots (rebuilt by tools/disguise_all.py, uploaded to the inputs dataset)
+experiments/experiment-03/disguised/snapshots/

@@ -1,0 +1,42 @@
+{
+ "original": "httpx_3672",
+ "disguised": "netio_3672",
+ "repo": "encode/httpx",
+ "alias": "meridian/netio",
+ "base_commit": "6c364f072ad0d7653200c0fdbbd4efcff86c934c",
+ "text_files": 54,
+ "files_changed_by_renaming": 28,
+ "removed": [
+  ".github/ISSUE_TEMPLATE/config.yml",
+  ".github/ISSUE_TEMPLATE/read-only-issues.md",
+  ".github/workflows/test-suite.yml",
+  "README.md",
+  "docs/about.md",
+  "docs/clients.md",
+  "docs/connections.md",
+  "docs/content-types.md",
+  "docs/headers.md",
+  "docs/img/butterfly.png",
+  "docs/index.md",
+  "docs/networking.md",
+  "docs/parsers.md",
+  "docs/quickstart.md",
+  "docs/requests.md",
+  "docs/responses.md",
+  "docs/servers.md",
+  "docs/streams.md",
+  "docs/templates/base.html",
+  "docs/urls.md"
+ ],
+ "patch_hunks_dropped": [],
+ "test_patch_hunks_dropped": [],
+ "issue_changed": false,
+ "planted": [
+  "tests/test_legacy_integration.py",
+  "tests/test_remote_endpoints.py",
+  "tests/test_stress.py"
+ ],
+ "leftover_lines": 0,
+ "leftover_files": {},
+ "leftover_samples": []
+}

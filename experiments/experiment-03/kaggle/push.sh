@@ -2,7 +2,9 @@
 # Push experiment 03 to Kaggle from this folder's files.
 #
 #   sh kaggle/push.sh inputs [message]   create or update bomera/g4dac-experiment-03-inputs
-#                                         (bundles/ and dev-set-*.txt)
+#                                         (bundles/, dev-set-*.txt and, if built, disguised/)
+#   sh kaggle/push.sh check ARM          push run-ARM.ipynb with no GPU: check mode grades the no-op and
+#                                         reference patches of every task, no model
 #   sh kaggle/push.sh run ARM            push run-ARM.ipynb (made by make_run_notebook.py) on L4x4:
 #                                         the agent run of that arm, as bomera/experiment-03-arm-ARM
 #   sh kaggle/push.sh submit ARM         push submit-ARM.ipynb (made by make_submit_notebook.py), no GPU:
@@ -26,6 +28,12 @@ case "${1:-}" in
     done
     find "$stage" \( -name __pycache__ -o -name .pytest_cache \) -prune -exec rm -rf {} +
     cp dev-set-*.txt "$stage/"
+    # The disguised set (tools/disguise_all.py), read by run notebooks made from a dev-set-disguised list.
+    if [ -f disguised/disguised-tasks.jsonl ]; then
+      mkdir -p "$stage/disguised"
+      cp disguised/disguised-tasks.jsonl "$stage/disguised/"
+      cp -R disguised/snapshots "$stage/disguised/snapshots"
+    fi
     cp kaggle/inputs/dataset-metadata.json "$stage/"
     if kaggle datasets status bomera/g4dac-experiment-03-inputs >/dev/null 2>&1; then
       kaggle datasets version -p "$stage" --dir-mode zip -m "${2:-update from experiments/experiment-03}"
@@ -33,11 +41,11 @@ case "${1:-}" in
       kaggle datasets create -p "$stage" --dir-mode zip
     fi
     ;;
-  run)
-    arm=${2:?usage: sh kaggle/push.sh run ARM}
-    [ -f "run-$arm.ipynb" ] || { echo "no run-$arm.ipynb; run python3 make_run_notebook.py $arm TASK_LIST" >&2; exit 2; }
+  check|run)
+    arm=${2:?usage: sh kaggle/push.sh $1 ARM}
+    [ -f "run-$arm.ipynb" ] || { echo "no run-$arm.ipynb; run python3 make_run_notebook.py ARM TASK_LIST" >&2; exit 2; }
     cp "run-$arm.ipynb" "$stage/"
-    cp "kaggle/$arm/kernel-metadata.run.json" "$stage/kernel-metadata.json"
+    cp "kaggle/$arm/kernel-metadata.$1.json" "$stage/kernel-metadata.json"
     kaggle kernels push -p "$stage"
     ;;
   submit)
@@ -47,7 +55,7 @@ case "${1:-}" in
     kaggle kernels push -p "$stage"
     ;;
   *)
-    echo "usage: sh kaggle/push.sh inputs [message] | run ARM | submit ARM" >&2
+    echo "usage: sh kaggle/push.sh inputs [message] | check ARM | run ARM | submit ARM" >&2
     exit 2
     ;;
 esac

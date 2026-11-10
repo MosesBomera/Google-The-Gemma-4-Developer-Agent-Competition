@@ -25,13 +25,42 @@ LABELS = {
     'p1-issue-check': 'P1 (issue check, no test suite)',
     'p2-eight-minutes': 'P2 (8 minutes)',
     'p1b-no-tests': 'P1b (no test suite, import check kept)',
+    'd3-toolkit': 'D3 (toolkit, 36 calls)',
 }
+
+
+def disguised_replacements() -> list[tuple[str, str]]:
+    """Point the notebook at the disguised set and give every alias repo its original's setup."""
+    from tools.disguise import ALIASES
+    alias_of = {alias: original for original, (alias, _, _) in ALIASES.items()}
+    prefix = {original.split('/')[1]: p for original, (_, p, _) in ALIASES.items()}
+    block = (
+        "\n\n# Disguised set (experiment 03, E2): every alias repo is set up exactly as its original, with the\n"
+        "# original package still left out, and disguised task IDs keep their original's calibration.\n"
+        f"ALIAS_OF = {alias_of!r}\n"
+        f"ALIAS_PREFIX = {prefix!r}\n"
+        "for alias, original in ALIAS_OF.items():\n"
+        "    OWN_PACKAGE[alias] = OWN_PACKAGE[original]\n"
+        "    for repos in ONLY_FOR.values():\n"
+        "        if original in repos:\n"
+        "            repos.add(alias)\n"
+        "CALIBRATION.update({ALIAS_PREFIX[tid.split('_')[0]] + '_' + tid.split('_')[1]: picks\n"
+        "                    for tid, picks in list(CALIBRATION.items())})"
+    )
+    return [
+        ("TASKS_PATH = DATA_DIR / 'tasks.jsonl'",
+         "TASKS_PATH = INPUTS_DIR / 'disguised' / 'disguised-tasks.jsonl'   # the disguised set: tools/disguise_all.py"),
+        ("snapshots_dir=DATA_DIR / 'snapshots',", "snapshots_dir=INPUTS_DIR / 'disguised' / 'snapshots',"),
+        ("CALIBRATION = {'rich_3782': {'pygments': '2.19.2'}}", "CALIBRATION = {'rich_3782': {'pygments': '2.19.2'}}" + block),
+    ]
 
 
 def main() -> int:
     arm, task_list = sys.argv[1], sys.argv[2]
     assert (HERE / 'bundles' / arm / 'submission' / 'agent.yaml').is_file(), f'no bundle for {arm}'
     assert (HERE / task_list).is_file(), f'no task list {task_list}'
+    disguised = task_list.startswith('dev-set-disguised')
+    name = f'{arm}-disguised' if disguised else arm   # notebook, Kaggle folder and kernel slug
     sha = bundle_sha256(HERE / 'bundles' / arm / 'submission')
     replacements = [
         ('# Experiment 02: Arm B (pacing), local run', f'# Experiment 03: Arm {LABELS[arm]}, local run'),
@@ -45,7 +74,7 @@ def main() -> int:
         ('`bomera/g4dac-experiment-02-inputs`: `bundles/<arm>/submission/` and `dev-set-30.txt`, uploaded from `experiments/experiment-02/`',
          '`bomera/g4dac-experiment-03-inputs`: `bundles/<arm>/submission/` and the `dev-set-*.txt` task lists, uploaded from `experiments/experiment-03/`'),
         ('`kaggle/b-pace/kernel-metadata.run.json` pins it; push it with `sh kaggle/push.sh run b-pace`.',
-         f'`kaggle/{arm}/kernel-metadata.run.json` pins it; push it with `sh kaggle/push.sh run {arm}`.'),
+         f'`kaggle/{name}/kernel-metadata.run.json` pins it; push it with `sh kaggle/push.sh run {name}`.'),
         ('/kaggle/working/experiment-02-<arm>-<run>-results.zip', '/kaggle/working/experiment-03-<arm>-<run>-results.zip'),
         ("ARM = 'b-pace'                   # this notebook's arm: bundles/b-pace/submission/ in the inputs dataset",
          f"ARM = {arm!r}   # this notebook's arm: bundles/{arm}/submission/ in the inputs dataset"),
@@ -53,30 +82,30 @@ def main() -> int:
         ("EXPECTED_BUNDLE_SHA256 = '8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426'",
          f'EXPECTED_BUNDLE_SHA256 = {sha!r}'),
         ("'Push with sh kaggle/push.sh run b-pace, which pins the starter image.'",
-         f"'Push with sh kaggle/push.sh run {arm}, which pins the starter image.'"),
+         f"'Push with sh kaggle/push.sh run {name}, which pins the starter image.'"),
         ("str(WORKING_DIR / f'experiment-02-{RUN_NAME}-{MODE}-results')", "str(WORKING_DIR / f'experiment-03-{RUN_NAME}-{MODE}-results')"),
         ("'experiment': '02',", "'experiment': '03',"),
-    ]
+    ] + (disguised_replacements() if disguised else [])
     nb = json.loads(TEMPLATE.read_text(encoding='utf-8'))
     sources = [''.join(c['source']) for c in nb['cells']]
     for old, new in replacements:
         hits = sum(s.count(old) for s in sources)
         assert hits == 1, f'{hits} matches in the template for: {old[:70]}'
         sources = [s.replace(old, new) for s in sources]
-    leftover = [s for s in sources if 'experiment-02' in s or "'b-pace'" in s]
+    leftover = [s for s in sources if 'experiment-02' in s or (arm != 'b-pace' and "'b-pace'" in s)]
     assert not leftover, 'experiment 02 names left in the notebook'
     for cell, src in zip(nb['cells'], sources):
         cell['source'] = src.splitlines(keepends=True)
         if cell['cell_type'] == 'code':
             cell['outputs'], cell['execution_count'] = [], None
-    out = HERE / f'run-{arm}.ipynb'
+    out = HERE / f'run-{name}.ipynb'
     out.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + '\n')
 
-    meta_dir = HERE / 'kaggle' / arm
+    meta_dir = HERE / 'kaggle' / name
     meta_dir.mkdir(parents=True, exist_ok=True)
     meta = {
-        'id': f'bomera/experiment-03-arm-{arm}',
-        'title': f'Experiment 03 - Arm {arm}',
+        'id': f'bomera/experiment-03-arm-{name}',
+        'title': f'Experiment 03 - Arm {name}',
         'code_file': out.name,
         'language': 'python',
         'kernel_type': 'notebook',
@@ -98,7 +127,10 @@ def main() -> int:
         'model_sources': ['google/gemma-4/Other/gemma-4-31b-it-qat-w4a16-ct/2'],
     }
     (meta_dir / 'kernel-metadata.run.json').write_text(json.dumps(meta, indent=2) + '\n')
-    print(f'{out.name}: arm {arm}, tasks {task_list}, bundle {sha[:12]}')
+    # Same notebook with no GPU: it then runs check mode, grading the no-op and reference patches.
+    check = {k: v for k, v in meta.items() if k != 'machine_shape'} | {'enable_gpu': False, 'model_sources': []}
+    (meta_dir / 'kernel-metadata.check.json').write_text(json.dumps(check, indent=2) + '\n')
+    print(f"{out.name}: arm {arm}, tasks {task_list}{' (disguised set)' if disguised else ''}, bundle {sha[:12]}")
     return 0
 
 

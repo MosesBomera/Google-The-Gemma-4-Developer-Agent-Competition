@@ -6,7 +6,7 @@ For the original and for the disguised copy (DISG_DIR/snapshots and DISG_DIR/tas
 disguise.py), it applies the test patch, runs the test files that patch touches with PYTHON,
 then also applies the reference patch and runs them again. The disguised copy passes when:
 - every test's outcome matches the original's, before and after the fix (test ids renamed);
-- the reference fix turns at least one failing test into a pass;
+- the reference fix turns at least one failing or uncollectable test into a pass;
 - nothing in the disguised copy imports the original package name.
 PYTHON should be an environment without the project itself installed, so that a missed
 rename fails loudly instead of loading the real package.
@@ -29,15 +29,20 @@ from disguise import ALIASES, PROTECT, make_renamer, split_patch  # noqa: E402
 
 def outcomes(repo: Path, test_files: list[str], python: str, tag: str) -> dict[str, str]:
     xml = repo.parent / f'{tag}.xml'
+    # Each run gets its own temp dir: requests' zipped-path test reuses files it extracted to /tmp.
+    tmp = repo.parent / f'{tag}-tmp'
+    tmp.mkdir()
     subprocess.run([python, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '--junitxml', str(xml), *test_files],
-                   cwd=repo, env={'PYTHONPATH': str(repo), 'PATH': '/usr/bin:/bin', 'HOME': str(repo.parent),
-                                  'PYTHONDONTWRITEBYTECODE': '1'},
+                   # src first, as the run notebook's 00_src.pth does for src-layout repos (requests, httpx)
+                   cwd=repo, env={'PYTHONPATH': f'{repo}/src:{repo}', 'PATH': '/usr/bin:/bin', 'HOME': str(repo.parent),
+                                  'PYTHONDONTWRITEBYTECODE': '1', 'TMPDIR': str(tmp)},
                    capture_output=True, text=True, timeout=900)
     result = {}
     if not xml.exists():
         return {'<no report>': 'error'}
     for case in ET.parse(xml).getroot().iter('testcase'):
-        name = f"{case.get('classname')}::{case.get('name')}"
+        # Parametrized ids can embed the checkout's absolute path, which differs between copies.
+        name = f"{case.get('classname')}::{case.get('name')}".replace(str(repo), '<repo>')
         state = 'passed'
         for child in case:
             if child.tag in ('failure', 'error'):
@@ -80,7 +85,8 @@ def main() -> int:
         leaks =subprocess.run(['grep', '-rIlE', rf'^\s*(import|from)\s+{old_pkg}\b', '.'], cwd=repo_d, capture_output=True, text=True).stdout.split()
     mapped = lambda d: {rename(k): v for k, v in d.items()}
     same_before, same_after = mapped(before_o) == before_d, mapped(after_o) == after_d
-    fixed = [k for k, v in after_d.items() if v == 'passed' and before_d.get(k) == 'failed']
+    # A test absent before the fix could not be collected (its module failed to import), so it counts as failing.
+    fixed = [k for k, v in after_d.items() if v == 'passed' and before_d.get(k, 'failed') == 'failed']
     count = lambda d, s: sum(v == s for v in d.values())
     ok = same_before and same_after and bool(fixed) and not leaks
     report = dict(original=orig_id, disguised=new_id, ok=ok, test_files=files_d,
