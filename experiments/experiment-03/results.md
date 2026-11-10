@@ -70,3 +70,22 @@ How to read P1 (novel-ideas report, section 4):
   - plant the messy conditions;
   - extend the alias maps to fastapi, requests and httpx;
   - give the run notebook a disguised mode, so its `check` mode can validate all 30 tasks in the scorer-like sandbox on Kaggle CPU. That mode needs an alias-to-original map for `OWN_PACKAGE`, `ONLY_FOR` and `CALIBRATION`, and must keep the real package out of the test environment.
+
+### E3. P1 on six dev tasks: is the rule obeyed, and what does it cost?
+
+Run on 2026-11-10 as `bomera/experiment-03-arm-p1-issue-check` version 1, on L4×4, with `dev-set-p1-shakedown-6.txt`: six tasks where arm B ran pytest. B solved 3 of them. vLLM started in 376 s, the agent averaged 264 s per task, and the projection is 9.92 h. `tools/p1_compliance.py` counts the calls. Its detection of edits and checks is approximate, so the notes below come from reading the call lists.
+
+| Task | P1 | B | pytest runs, P1 / B | First edit, P1 / B | What P1 did |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| fastapi_15030 | No | No | 0 / 3 | 4 / 9 | Wrote a scratch test file in the workspace, then rewrote it 7 times (calls 7 to 13) |
+| fastapi_9555 | **No** | Yes | 0 / 2 | 19 / 9 | Ran 2 reproduction attempts first; several `read_file` calls with the line range inside the path; then 9 checks in all, a stray `repro.py`, and the time cap |
+| rich_3535 | No | No | 0 / 1 | 8 / 12 | |
+| rich_3052 | No | No | 1 / 1 | 9 / 4 | |
+| requests_7205 | Yes | Yes | 0 / 1 | 3 / 8 | |
+| httpx_3672 | **No** | Yes | 0 / 1 | 20 / 16 | 3 reproduction attempts before its first edit, then the call cap mid-fix |
+
+- **The pytest ban was obeyed:** pytest ran in 1 of 6 tasks, against 6 of 6 for B.
+- **The issue check turned into reproduction loops.** It was rewritten or rerun many times, and in two tasks it pushed the first edit past call 19.
+- **P1 solved 1 of 6, against B's 3.** It lost fastapi_9555 and httpx_3672. All five earlier 30-task runs solved both (experiment 01, B, D, D2, D3), so the losses are unlikely to be noise.
+- **What this means for P1's leaderboard score.** P1 changes two things, and the issue check has a cost we can now see. A lower score most likely reflects that cost, not that tests help. A score at or above B's 9 would point the other way: it would suggest the ban helps on the hidden repositories enough to cover the check's cost.
+- **A cleaner probe, P1b:** ban pytest only, and keep B's import check after the edit, with no reproduction step. It is a single change. The same lesson applies to M-ideas: an open-ended reproduction step costs calls unless a tool bounds it, which is what brainstorm idea N5 (`repro.py`) was for.
