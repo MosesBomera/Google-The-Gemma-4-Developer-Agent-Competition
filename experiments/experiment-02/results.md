@@ -464,7 +464,7 @@ Arm C wasn't built. It was waiting for B's verdict, and D went first after that.
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | D, toolkit | `cc52663a69d9` | 2026-11-07 08:52 UTC | `58086478` | [`bomera/experiment-02-submit-d-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-submit-d-toolkit) version 1, from `submit-d-toolkit.ipynb` | **0.08**, seen 2026-11-08: 5 of 58 (cut off at two decimals). Experiment 01's bundle drew 8 and 9 of 58 |
 | D3, 36 calls | `8ab357e5b9ee` | 2026-11-08 07:40 UTC | `58119521` | [`bomera/experiment-02-submit-d3-toolkit`](https://www.kaggle.com/code/bomera/experiment-02-submit-d3-toolkit) version 1, from `submit-d3-toolkit.ipynb` | **0.13**, seen 2026-11-09: 8 of 58 (cut off at two decimals). 3 more than D; level with experiment 01's lower draw |
-| B, pacing | `8cd4cd278390` | 2026-11-09 06:05 UTC | `58153717` | [`bomera/experiment-02-submit-b-pace`](https://www.kaggle.com/code/bomera/experiment-02-submit-b-pace) version 1, from `submit-b-pace.ipynb` | Pending |
+| B, pacing | `8cd4cd278390` | 2026-11-09 06:05 UTC | `58153717` | [`bomera/experiment-02-submit-b-pace`](https://www.kaggle.com/code/bomera/experiment-02-submit-b-pace) version 1, from `submit-b-pace.ipynb` | **0.15**, seen 2026-11-10: 9 of 58 (cut off at two decimals). Level with experiment 01's higher draw; 1 more than D3 |
 
 How it was made:
 - `make_submit_notebook.py d-toolkit` writes a fresh, self-contained notebook for the arm. YAML and Markdown files are plain text; Python and licence files are base64.
@@ -490,6 +490,11 @@ D3's submission notebook was made the same way, with `make_submit_notebook.py d3
   - near 8 or 9 of 58: pacing is neutral on the hidden tasks, so the toolkit isn't adding anything there;
   - clearly lower: pacing costs on the hidden tasks, and D3's toolkit is making up for it;
   - one draw moves by a task or two (experiment 01 drew 8, then 9), so only a clear gap counts.
+- **It scored 0.15, 9 of 58, seen 2026-11-10.** That is the first reading:
+  - Pacing is neutral on the hidden tasks: B drew 9, and experiment 01 drew 8 and 9.
+  - The toolkit adds nothing there. B, with no toolkit, drew 1 more than D3, which is within one draw's noise. D3's 3-task dev lead over B (13 against 10) didn't carry over.
+  - Every bundle without a known defect has drawn 8 or 9 of 58: experiment 01 twice, B and D3. Dev scores from 9 to 13 haven't separated them on the leaderboard.
+  - The leaderboard on 2026-11-10: one team at 0.29 (17 of 58), then seven at 0.24 (14 of 58). That gap of 5 tasks is larger than anything our arms have moved.
 
 ---
 
@@ -502,7 +507,7 @@ Closed on 2026-11-07. The outcome is arm D3, bundle `8ab357e5b9ee`: the checking
 | Arm | Solved of 30 | Projected hours | Verdict |
 | :--- | ---: | ---: | :--- |
 | Experiment 01 (control) | 9 | 10.01 | Base; public scores 0.13 and 0.15 (8 and 9 of 58) |
-| B, pacing | 10 | 8.86 | Rejected, but its settings were kept as everyone's base; submitted 2026-11-09, score pending |
+| B, pacing | 10 | 8.86 | Rejected, but its settings were kept as everyone's base; submitted, public score 0.15 (9 of 58) |
 | D, toolkit | 12 | 9.96 | Rejected on mechanism checks; submitted, public score 0.08 (5 of 58) |
 | D2, command-format fix | 10 | 8.56 | Rejected against D (1 win, 3 losses) |
 | **D3, 36 calls** | **13** | **9.69** | **Passes against D2 and B. Adopted as the base for experiment 03.** Submitted, public score 0.13 (8 of 58) |
@@ -512,7 +517,7 @@ Against the success criteria in plan section 2:
 2. **Verdicts:** every arm that ran has one.
 3. **Noise:** measured with near-identical bundles, not A against A. D and D2 flipped 4 of 30 tasks, about ±2 per run.
 4. **Timing:** D3 is green.
-5. **Submission:** D was submitted and scored 0.08 (5 of 58). D3 was submitted on 2026-11-08 and scored 0.13 (8 of 58), level with experiment 01's bundle, not ahead of it. B was submitted on 2026-11-09 to score the pace settings alone; its score is pending.
+5. **Submission:** D was submitted and scored 0.08 (5 of 58). D3 was submitted on 2026-11-08 and scored 0.13 (8 of 58), level with experiment 01's bundle, not ahead of it. B was submitted on 2026-11-09 to score the pace settings alone and scored 0.15 (9 of 58).
 6. **Experiment 03:** chosen below.
 
 ### What changed overall, D2 → D3
@@ -568,7 +573,7 @@ Not recommended: a separate locate agent ahead of the coder. Two-agent designs s
 | :--- | :--- | :--- |
 | D's leaderboard score, ref `58086478` | **0.08** public, seen 2026-11-08 (5 of 58), below experiment 01's 8 and 9 of 58 | Recorded in the Leaderboard table and `results.csv` |
 | D3's leaderboard score, ref `58119521` | **0.13** public, seen 2026-11-09 (8 of 58): 3 more than D, level with experiment 01's lower draw | Recorded in the Leaderboard table and `results.csv` |
-| B's leaderboard score, ref `58153717` | Submitted 2026-11-09 06:05 UTC; output zip hash checked; pending | Record it in the Leaderboard table and `results.csv`, and read it as the Leaderboard section says |
+| B's leaderboard score, ref `58153717` | **0.15** public, seen 2026-11-10 (9 of 58): level with experiment 01's higher draw, 1 more than D3 | Recorded in the Leaderboard table and `results.csv` |
 | Failure labels for D3's 17 failures | Not done | The first task of experiment 03. Plan section 9 picks the next work from the largest label |
 
 ### The nine original ideas: what was and wasn't tried
@@ -609,4 +614,5 @@ Idea 4 was tried only as part of the toolkit bundle.
   The failure labels from the pending item pick the order.
 - **Noise:** about ±2 tasks per 30-task run. A single arm needs 3 or more net wins to be read as real, or a second run.
 - **Leaderboard:** dev wins haven't moved the leaderboard. D3 leads experiment 01 by 4 on dev but scored 8 of 58, which experiment 01's bundle also drew. A dev-30 pass alone shouldn't spend a submission slot. Check the arm on OOD-45's 44 tasks first (experiment 01 results, section 2.2; about 4.5 h of L4×4 per bundle), or submit one change at a time so each score can be read on its own.
+  - B, which has no toolkit, then drew 9 of 58. On the hidden tasks the toolkit hasn't shown a gain over pacing alone. Whether D3 stays the base is the first decision for experiment 03.
 
