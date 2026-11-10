@@ -24,6 +24,7 @@ LABELS = {
     'b-pace': 'B (pacing, the base)',
     'p1-issue-check': 'P1 (issue check, no test suite)',
     'p2-eight-minutes': 'P2 (8 minutes)',
+    'p1b-no-tests': 'P1b (no test suite, import check kept)',
 }
 
 

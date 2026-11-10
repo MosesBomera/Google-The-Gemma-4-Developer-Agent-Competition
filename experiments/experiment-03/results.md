@@ -15,10 +15,12 @@ Filled in as the plan in [novel-ideas-report.md](novel-ideas-report.md) is carri
 | :--- | :--- | :--- | :--- |
 | B, base | `8cd4cd278390` | `bundles/b-pace/submission/` | Experiment 02's arm B, copied unchanged. Dev 10 of 30; public 0.15 (9 of 58) |
 | P1, issue check | `dac84181a741` | `bundles/p1-issue-check/submission/` | B with one prompt bullet replaced: check the fix with asserts taken from the issue, run before and after the edit, and leave pytest and the existing tests unrun. Everything else is byte for byte B |
-
 | P2, 8 minutes | `d630add91fc9` | `bundles/p2-eight-minutes/submission/` | B with `max_time_minutes` 8 instead of 7, and the prompt's budget line changed to match. Everything else is byte for byte B |
+| P1b, no test suite | `c352a85609f0` | `bundles/p1b-no-tests/submission/` | B with the pytest step removed: after the first edit, check only that the package imports, and leave pytest and the existing tests unrun. No issue check. Everything else is byte for byte B. Built after E3 showed P1's issue check costs solves |
 
-Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426`, P1 `dac84181a741e156b8ed15d91591ddc9799e9f053a53095caaef520916f81597`, P2 `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c`.
+Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426`, P1 `dac84181a741e156b8ed15d91591ddc9799e9f053a53095caaef520916f81597`, P2 `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c`, P1b `c352a85609f0d1737d2ba26f2c36d4a4c5d9688315a6772f7b8caff0bdf3d367`.
+
+**P1b's notebooks.** `make_submit_notebook.py p1b-no-tests` wrote `submit-p1b-no-tests.ipynb`, and run locally it rebuilt `c352a85609f0…`. `make_run_notebook.py p1b-no-tests dev-set-p1-shakedown-6.txt` wrote `run-p1b-no-tests.ipynb` for the same six tasks as E3. It has not been pushed.
 
 **P2's timing.** Experiment 01's projection for 120 tasks is (start-up + Σ min(agent_seconds, cap) × 120 / n + 30 × 120) / 3600. B's dev run hit the 7-minute cap in 2 of 30 tasks. One more minute for those adds at most 0.13 h to B's 8.86 h. If every task ran a full minute longer, the total would be about 10.9 h, still inside the 12 hours.
 
@@ -89,3 +91,32 @@ Run on 2026-11-10 as `bomera/experiment-03-arm-p1-issue-check` version 1, on L4�
 - **P1 solved 1 of 6, against B's 3.** It lost fastapi_9555 and httpx_3672. All five earlier 30-task runs solved both (experiment 01, B, D, D2, D3), so the losses are unlikely to be noise.
 - **What this means for P1's leaderboard score.** P1 changes two things, and the issue check has a cost we can now see. A lower score most likely reflects that cost, not that tests help. A score at or above B's 9 would point the other way: it would suggest the ban helps on the hidden repositories enough to cover the check's cost.
 - **A cleaner probe, P1b:** ban pytest only, and keep B's import check after the edit, with no reproduction step. It is a single change. The same lesson applies to M-ideas: an open-ended reproduction step costs calls unless a tool bounds it, which is what brainstorm idea N5 (`repro.py`) was for.
+
+### E4. Can a run_command call leave a job running in the background? (G1 for M2)
+
+M2 runs the repository's existing tests in the background from the first call, so that later calls can tell pre-existing failures from new ones without spending a call's wait on the suite. That only works if a job started by one call outlives it. `tools/bg_job_check.py` tests this against exact copies of swegemma 0.2.11's two command runners:
+- **Docker**, the README's default backend and very likely the scorer's: `exec_run` of `timeout -k 5s T /bin/bash -c CMD` in a `python:3.13-slim` container running `sleep infinity`, with no network, 4 GB and 2 CPUs;
+- **subprocess**, which our Kaggle dev runs use because notebooks have no Docker: `Popen` with `start_new_session=True`, then `os.killpg` of the call's process group in `finally`, after every call, not only on timeout. The test runs it inside a Linux container.
+
+Each case is one call that starts a job which sleeps 4 s and then writes a marker. A second call checks for the marker 6 s later.
+
+| How the job is started | Docker: call time, job finished | subprocess: call time, job finished |
+| :--- | :--- | :--- |
+| `&`, output not redirected | 2.0 s, yes | 4.0 s (waits for the job), yes |
+| `&`, output redirected | 0.03 s, yes | 0.0 s, **no** |
+| `nohup`, redirected | 0.03 s, yes | 0.0 s, **no** |
+| `setsid`, redirected, call returns at once (run twice) | 0.03 s, yes | 0.0 s, **no** (both times) |
+| `&`, redirected, then the call times out | 2 s timeout, no | 2 s timeout, no |
+| `setsid`, then the call times out | 2 s timeout, yes | 2 s timeout, yes |
+| `setsid`, then the call waits until the job has written its pid | 0.08 s, yes | 0.05 s, yes |
+| Python `subprocess.Popen` with `start_new_session=True` | 0.06 s, yes | 0.03 s, yes |
+| A unittest run (3 s test) under `setsid`, call returns at once | 0.03 s, yes, rc=0 | 0.0 s, **no** |
+
+- **G1 passes, with one condition.** A background job survives in both sandboxes if it leaves the call's process group before the call returns. Two launches do that reliably and return in under 0.1 s: `setsid` followed by a short wait for the job's pid file, or `Popen` with `start_new_session=True`, which returns only after the child has called `setsid()` and exec'd.
+- **The two backends disagree.** Docker is lenient: any redirected `&` job outlives a normal call, and only a timeout kills jobs that are still in the call's group. The subprocess backend kills everything in the group as soon as the call ends. Plain `setsid ... &` loses the race: bash exits, and the runner's `killpg` arrives before the child has called `setsid()`. A launch that works in Docker can therefore silently fail in our dev runs, so M2 has to use a race-free launch, or dev will mismeasure it.
+- **What M2 must also handle:**
+  - the job shares the container's 2 CPUs with the coder's own commands;
+  - logs and caches must stay out of `/workspace`: write to `/tmp` and pass `-p no:cacheprovider`, or the patch picks up stray files;
+  - a suite started at call 1 is still running when the first edit lands, so the baseline must run on a copy of the base commit, not on the live workspace;
+  - the prompt rules exclude double quotes and brackets, so the launch command must be written with single quotes only;
+  - if the scorer runs Docker under gVisor, which a comment in `docker.py` mentions, process sessions should behave the same, but this was not tested.
