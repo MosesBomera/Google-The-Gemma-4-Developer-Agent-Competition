@@ -35,12 +35,14 @@ def disguised_replacements() -> list[tuple[str, str]]:
     alias_of = {alias: original for original, (alias, _, _) in ALIASES.items()}
     prefix = {original.split('/')[1]: p for original, (_, p, _) in ALIASES.items()}
     block = (
-        "\n\n# Disguised set (experiment 03, E2): every alias repo is set up exactly as its original, with the\n"
-        "# original package still left out, and disguised task IDs keep their original's calibration.\n"
+        "\n\n# Disguised set (experiment 03, E5): every alias repo is set up as its original, and disguised task\n"
+        "# IDs keep their original's calibration. Only the alias package has no wheel: the original package\n"
+        "# is installed like any other, as it is for a private repo on the scorer. inline-snapshot's pytest\n"
+        "# plugin imports rich, so leaving rich out breaks every tessel task (first check, 2026-11-10).\n"
         f"ALIAS_OF = {alias_of!r}\n"
         f"ALIAS_PREFIX = {prefix!r}\n"
         "for alias, original in ALIAS_OF.items():\n"
-        "    OWN_PACKAGE[alias] = OWN_PACKAGE[original]\n"
+        "    OWN_PACKAGE[alias] = alias.split('/')[1]\n"
         "    for repos in ONLY_FOR.values():\n"
         "        if original in repos:\n"
         "            repos.add(alias)\n"

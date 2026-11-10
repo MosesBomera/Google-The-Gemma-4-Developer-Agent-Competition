@@ -168,7 +168,11 @@ The leftover scan now also catches names glued to other letters, except a few En
 - parametrized test ids that embed the checkout path are normalised;
 - a test that can't be collected before the fix counts as failing.
 
+**The Kaggle check passes: 0 of 30 resolved by the no-op patch, 30 of 30 by the reference patch.** This is the run notebook's check mode, in the scorer-like sandbox with the scorer's wheels, as `bomera/experiment-03-arm-b-pace-disguised` on CPU. Its summary is in `disguised/kaggle-check.txt`.
+- **Version 1 failed all 11 tessel tasks with `No module named 'rich'`.** The other 19 passed. inline-snapshot's pytest plugin, which loads in every run, imports rich. In the original rich tasks the workspace's own rich satisfies that import, but the disguised mode had kept the real rich wheel out.
+- **The fix is also closer to the scorer.** For a private repository, the scorer's base environment holds every competition wheel except the repo's own, and rich, fastapi, requests and httpx are all in the wheelhouse. So an alias repo now leaves out only its alias package, and the original package is installed like any other library. The local validator had already shown that no disguised file imports an original name.
+- **Version 2 passed every task.** Each graded file's pass and fail counts match the originals' check runs.
+
 **Not covered yet:**
-- **The Kaggle check.** The run notebook's check mode, in the scorer-like sandbox with the scorer's wheels, has not run on the disguised set yet. It goes first, before any GPU run.
 - **Graph tools.** The harness finds graphs by repo and base commit, so disguised tasks have none. B and D3 declare no graph tools.
 - **Recognising the API.** Renaming removes names, not the API's shape: `Depends`, `APIRouter` and `Console` still look like what they are. The set tests recall by name, not recognition of the design.
