@@ -15,9 +15,10 @@ Plan:
   messages from the issue. Run it once; it should fail. Right after your edit, run the
   same check again; it should pass. If it fails, make at most one repair, then run it
   again.
-- Never run pytest or the repository's existing test files: here they may fail for
-  reasons that have nothing to do with the issue, and repairing those wastes your budget.
-  Reading test files to learn names and conventions is fine.
+- Verify only with this issue check. Leave pytest and the repository's existing test
+  files unrun: here they may fail for reasons that have nothing to do with the issue, and
+  repairing those wastes your budget. Reading test files to learn names and conventions
+  is fine.
 - After call 20, no new exploration. Finish.
 - Whenever you are unsure what has already been done, look at the working-tree status
   and diff first. The diff is the true record of your edits.
