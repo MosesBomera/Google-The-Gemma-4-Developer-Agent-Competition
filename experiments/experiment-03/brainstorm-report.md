@@ -8,6 +8,8 @@ Written on 2026-11-07, after experiment 02 closed with arm D3 as its outcome. Th
 
 Nothing here has run on a GPU yet. The four small checks in [section 3](#3-checks-run-for-this-report) ran on CPU, against the competition's own repository snapshots.
 
+> **Update, 2026-11-10.** The leaderboard has since scored D at 0.08, D3 at 0.13 and B at 0.15. D3's toolkit showed no gain over B there, so the proposal in section 8 (toolkit v2 on D3) is on hold. See [novel-ideas-report.md](novel-ideas-report.md) for the diagnosis and the revised plan. The trace analysis in sections 2 and 3 still stands.
+
 ---
 
 ## In plain terms
