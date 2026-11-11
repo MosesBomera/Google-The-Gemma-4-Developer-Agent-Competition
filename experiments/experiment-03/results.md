@@ -32,6 +32,9 @@ Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426
 | Arm | Bundle | Submitted | Ref | Notebook | Score |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | P1, issue check | `dac84181a741` | 2026-11-10 12:19 UTC | `58200528` | [`bomera/experiment-03-submit-p1-issue-check`](https://www.kaggle.com/code/bomera/experiment-03-submit-p1-issue-check) version 1, from `submit-p1-issue-check.ipynb` | **0.12** (7 of 58), seen 2026-11-11 |
+| P2, 8 minutes | `d630add91fc9` | 2026-11-11 about 04:29 UTC | `58224845` | [`bomera/experiment-03-submit-p2-eight-minutes`](https://www.kaggle.com/code/bomera/experiment-03-submit-p2-eight-minutes) version 1, from `submit-p2-eight-minutes.ipynb` | Pending |
+
+P2 went the same way. `build_bundles.py` rehashed the committed bundle to `d630add91fc9…` before the push, and Kaggle's output `submission.zip` hashed to `d630add91fc9a562…`. It used the only slot for 2026-11-11. It is a single change from B, so its score against B's 9 reads directly: above, the 7-minute cap costs tasks on the hidden set; 8 or 9, the cap isn't what holds us back.
 
 P1's notebook was made with `make_submit_notebook.py p1-issue-check`, and run locally it rebuilt `dac84181a741…`. Before the push, `build_bundles.py` rehashed the committed bundle to the same value. Kaggle's output `submission.zip` hashes to `dac84181a741e156…`, also the same. It used the only slot for 2026-11-10.
 
