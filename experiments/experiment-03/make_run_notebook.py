@@ -58,12 +58,49 @@ def disguised_replacements() -> list[tuple[str, str]]:
     ]
 
 
+def ood45_replacements() -> list[tuple[str, str]]:
+    """Run OOD-45 (rodrigospalma/ood45-bugfix-split) through the dataset's own tools/ood45_harness.py.
+
+    The harness installs each task's dependencies from the dataset's per-repo wheel sets, in the subprocess
+    sandbox as the harness itself creates it (system site-packages on), so our scorer-like setup_env and the
+    sandbox override are switched off. Each repo gets its own evaluator, because its wheels_dir differs.
+    """
+    return [
+        ("TASKS_PATH = DATA_DIR / 'tasks.jsonl'\ntasks_by_id = {t.instance_id: t for t in load_tasks(TASKS_PATH)}\n",
+         "# OOD-45: 44 bug fixes from 17 other repositories (experiment 01, section 2.2). Its harness was read in full\n"
+         "# before use. g2 is the original PR or issue text, mined the way the competition's tasks are; g1 is a rewrite.\n"
+         "OOD_STATEMENTS = 'g2'\n"
+         "OOD_DIR = next(INPUT_DIR.glob('**/tools/ood45_harness.py')).parents[1]\n"
+         "os.environ['OOD45_ENV_LOG'] = str(RESULTS_DIR / 'ood_env_install.jsonl')\n"
+         "sys.path.insert(0, str(OOD_DIR / 'tools'))\n"
+         "import ood45_harness as ood\n"
+         "OOD_RUN = ood.setup(OOD_DIR)   # checks swegemma's version, links the wheel sets, patches the installer\n"
+         "TASKS_PATH = OOD_DIR / 'tasks.jsonl'\n"
+         "tasks_by_id = {i: pair[OOD_STATEMENTS] for i, pair in OOD_RUN.tasks.items()}\n"
+         "print(f'OOD-45 from {OOD_DIR}, statements {OOD_STATEMENTS}, wheel set {OOD_RUN.wheel_set}')\n"),
+        ("verification.install_test_dependencies = setup_env\nagent_runner.install_test_dependencies = setup_env\n",
+         "# OOD-45: ood45_harness.setup() has routed install_test_dependencies to its own installer; setup_env is unused.\n"),
+        ("        self.sandbox = self.docker = SubprocessManager(timeout_seconds=300, system_site_packages=False)\n",
+         "        # OOD-45: keep the harness's own subprocess sandbox (system site-packages on), as the dataset validated it.\n"),
+        ("def make_evaluator(results_dir):\n", "def make_evaluator(results_dir, wheels_dir):\n"),
+        ("        snapshots_dir=DATA_DIR / 'snapshots',\n", "        snapshots_dir=OOD_RUN.snapshots,\n"),
+        ("        wheels_dir=DATA_DIR / 'wheels',\n", "        wheels_dir=wheels_dir,\n"),
+        ("    evaluator = make_evaluator(results_dir)\n", "    evaluators = {}   # OOD-45: one per repo, each with its own wheel set\n"),
+        ("            result = run_sync(evaluator.evaluate_task, task=task, task_index=idx, total_tasks=len(task_list))\n",
+         "            if task.repo not in evaluators:\n"
+         "                evaluators[task.repo] = make_evaluator(results_dir, OOD_RUN.wheels_for(task.repo))\n"
+         "            result = run_sync(evaluators[task.repo].evaluate_task, task=task, task_index=idx, total_tasks=len(task_list))\n"),
+    ]
+
+
 def main() -> int:
     arm, task_list = sys.argv[1], sys.argv[2]
     assert (HERE / 'bundles' / arm / 'submission' / 'agent.yaml').is_file(), f'no bundle for {arm}'
     assert (HERE / task_list).is_file(), f'no task list {task_list}'
     disguised = task_list.startswith('dev-set-disguised')
-    name = f'{arm}-disguised' if disguised else arm   # notebook, Kaggle folder and kernel slug
+    ood45 = task_list.startswith('dev-set-ood45')
+    # notebook, Kaggle folder and kernel slug
+    name = f'{arm}-disguised' if disguised else f'{arm}-ood45' if ood45 else arm
     sha = bundle_sha256(HERE / 'bundles' / arm / 'submission')
     replacements = [
         ('# Experiment 02: Arm B (pacing), local run', f'# Experiment 03: Arm {LABELS[arm]}, local run'),
@@ -88,7 +125,7 @@ def main() -> int:
          f"'Push with sh kaggle/push.sh run {name}, which pins the starter image.'"),
         ("str(WORKING_DIR / f'experiment-02-{RUN_NAME}-{MODE}-results')", "str(WORKING_DIR / f'experiment-03-{RUN_NAME}-{MODE}-results')"),
         ("'experiment': '02',", "'experiment': '03',"),
-    ] + (disguised_replacements() if disguised else [])
+    ] + (disguised_replacements() if disguised else []) + (ood45_replacements() if ood45 else [])
     nb = json.loads(TEMPLATE.read_text(encoding='utf-8'))
     sources = [''.join(c['source']) for c in nb['cells']]
     for old, new in replacements:
@@ -124,7 +161,7 @@ def main() -> int:
             'zbigniewkirchner/gemma-4-agent-local-eval-wheels',
             'zbigniewkirchner/gemma-4-agent-local-eval-pythons',
             'bomera/g4dac-experiment-03-inputs',
-        ],
+        ] + (['rodrigospalma/ood45-bugfix-split'] if ood45 else []),
         'enable_gpu': True,
         'machine_shape': 'NvidiaL4',
         'model_sources': ['google/gemma-4/Other/gemma-4-31b-it-qat-w4a16-ct/2'],
@@ -133,7 +170,7 @@ def main() -> int:
     # Same notebook with no GPU: it then runs check mode, grading the no-op and reference patches.
     check = {k: v for k, v in meta.items() if k != 'machine_shape'} | {'enable_gpu': False, 'model_sources': []}
     (meta_dir / 'kernel-metadata.check.json').write_text(json.dumps(check, indent=2) + '\n')
-    print(f"{out.name}: arm {arm}, tasks {task_list}{' (disguised set)' if disguised else ''}, bundle {sha[:12]}")
+    print(f"{out.name}: arm {arm}, tasks {task_list}{' (disguised set)' if disguised else ' (OOD-45)' if ood45 else ''}, bundle {sha[:12]}")
     return 0
 
 

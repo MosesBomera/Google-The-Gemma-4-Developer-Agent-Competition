@@ -1,0 +1,95 @@
+run,task,where,failure,stop,calls,gold_files,patch_files,extra_files,tests_failed,tests_passed
+D,fastapi_14964,all files,behaviour,submitted,22,1,2,1,2,7
+D,fastapi_15030,some files,interface,submitted,23,9,1,0,2,0
+D,fastapi_13713,all files,interface,call cap,29,2,3,1,4,0
+D,fastapi_14482,wrong files,interface,call cap,29,1,1,1,1,2
+D,rich_3782,no patch,no patch,call cap,29,1,0,0,1,24
+D,rich_3535,some files,behaviour,submitted,14,2,1,0,1,7
+D,rich_3472,no patch,no patch,call cap,29,1,0,0,1,50
+D,fastapi_14962,some files,behaviour,time cap,26,3,1,0,5,3
+D,fastapi_14479,all files,behaviour,call cap,29,1,7,6,4,0
+D,fastapi_14609,some files,interface,call cap,29,20,5,0,10,0
+D,fastapi_15800,no patch,no patch,call cap,29,8,0,0,60,0
+D,fastapi_15661,wrong files,interface,submitted,20,1,1,1,2,0
+D,fastapi_9425,all files,behaviour,call cap,29,1,3,2,1,0
+D,fastapi_13786,some files,broken,time cap,29,11,3,0,34,0
+D,fastapi_14099,no patch,no patch,call cap,29,5,0,0,5,47
+D,fastapi_14448,some files,interface,time cap,16,2,2,1,8,20
+D,rich_3180,no patch,no patch,time cap,22,2,0,0,0,0
+D,rich_3052,all files,behaviour,submitted,21,1,1,0,1,6
+D2,fastapi_14964,all files,behaviour,submitted,22,1,1,0,2,7
+D2,fastapi_15030,some files,interface,submitted,18,9,1,0,2,0
+D2,fastapi_13713,all files,behaviour,submitted,23,2,2,0,1,7
+D2,fastapi_14482,wrong files,interface,call cap,29,1,2,2,1,2
+D2,rich_3782,all files,behaviour,submitted,21,1,1,0,1,24
+D2,rich_3535,some files,behaviour,submitted,18,2,1,0,1,7
+D2,rich_3472,no patch,no patch,call cap,29,1,0,0,1,50
+D2,rich_3777,some files,behaviour,call cap,29,2,3,2,2,97
+D2,fastapi_14962,no patch,no patch,call cap,29,3,0,0,5,3
+D2,fastapi_14479,all files,behaviour,submitted,18,1,1,0,4,0
+D2,fastapi_14609,some files,interface,call cap,29,20,6,0,10,0
+D2,fastapi_15800,some files,interface,call cap,29,8,2,0,47,13
+D2,fastapi_15661,wrong files,interface,submitted,26,1,1,1,2,0
+D2,fastapi_13786,some files,interface,time cap,26,11,2,0,34,0
+D2,fastapi_14099,no patch,no patch,call cap,29,5,0,0,5,47
+D2,fastapi_14448,some files,interface,call cap,29,2,3,2,4,24
+D2,fastapi_9753,all files,interface,call cap,29,1,3,2,2,0
+D2,rich_3676,all files,behaviour,submitted,25,2,2,0,1,20
+D2,rich_3180,wrong files,behaviour,time cap,24,2,2,2,4,110
+D2,rich_3052,all files,behaviour,submitted,25,1,1,0,1,6
+D3,fastapi_14964,all files,behaviour,submitted,19,1,1,0,2,7
+D3,fastapi_15030,some files,interface,submitted,13,9,1,0,2,0
+D3,fastapi_13713,all files,behaviour,submitted,31,2,2,0,1,7
+D3,fastapi_14482,all files,interface,time cap,36,1,3,2,1,2
+D3,rich_3535,some files,behaviour,submitted,25,2,1,0,1,7
+D3,rich_3472,no patch,no patch,call cap,36,1,0,0,1,50
+D3,rich_3777,some files,broken,call cap,36,2,1,0,0,0
+D3,fastapi_14962,some files,behaviour,call cap,36,3,1,0,6,2
+D3,fastapi_14479,all files,behaviour,submitted,17,1,1,0,4,0
+D3,fastapi_14609,some files,broken,call cap,36,20,2,0,10,0
+D3,fastapi_15800,some files,interface,call cap,36,8,2,0,47,13
+D3,fastapi_15661,wrong files,interface,submitted,31,1,1,1,2,0
+D3,fastapi_13786,some files,behaviour,call cap,36,11,1,0,24,45
+D3,fastapi_14099,some files,behaviour,submitted,30,5,1,0,18,34
+D3,fastapi_14448,some files,interface,time cap,33,2,1,0,4,24
+D3,rich_3180,some files,behaviour,submitted,21,2,1,0,12,102
+D3,rich_3052,all files,behaviour,submitted,19,1,1,0,1,6
+B-disguised,quickserve_14964,all files,behaviour,submitted,14,1,1,0,2,7
+B-disguised,quickserve_15030,some files,interface,submitted,15,9,2,1,2,0
+B-disguised,quickserve_13713,all files,behaviour,call cap,28,2,2,0,1,7
+B-disguised,quickserve_14482,wrong files,interface,call cap,28,1,2,2,1,2
+B-disguised,tessel_3782,wrong files,behaviour,time cap,26,1,1,1,1,24
+B-disguised,tessel_3535,some files,behaviour,submitted,17,2,1,0,1,7
+B-disguised,tessel_3472,wrong files,interface,submitted,24,1,1,1,1,50
+B-disguised,tessel_3777,no patch,no patch,call cap,28,2,0,0,1,98
+B-disguised,quickserve_14962,no patch,no patch,call cap,28,3,0,0,5,3
+B-disguised,quickserve_14479,all files,behaviour,submitted,20,1,1,0,4,0
+B-disguised,quickserve_14609,some files,broken,call cap,28,20,3,0,10,0
+B-disguised,quickserve_15800,no patch,no patch,call cap,28,8,0,0,60,0
+B-disguised,quickserve_15661,wrong files,interface,submitted,27,1,1,1,2,0
+B-disguised,quickserve_13786,some files,behaviour,call cap,28,11,2,0,24,45
+B-disguised,quickserve_14099,some files,behaviour,time cap,28,5,1,0,16,36
+B-disguised,quickserve_14448,some files,interface,time cap,28,2,3,2,4,24
+B-disguised,tessel_3676,some files,behaviour,submitted,23,2,1,0,1,20
+B-disguised,tessel_3067,wrong files,behaviour,call cap,28,1,1,1,1,81
+B-disguised,tessel_3180,wrong files,behaviour,time cap,11,2,1,1,4,110
+B-disguised,tessel_3052,all files,behaviour,submitted,18,1,1,0,1,6
+D3-disguised,quickserve_14964,all files,behaviour,submitted,22,1,1,0,2,7
+D3-disguised,quickserve_15030,some files,interface,submitted,21,9,2,1,2,0
+D3-disguised,quickserve_13713,all files,behaviour,submitted,32,2,2,0,1,7
+D3-disguised,quickserve_14482,wrong files,interface,time cap,34,1,3,3,1,2
+D3-disguised,tessel_3782,all files,behaviour,submitted,25,1,1,0,1,24
+D3-disguised,tessel_3535,some files,behaviour,submitted,15,2,1,0,1,7
+D3-disguised,tessel_3472,no patch,no patch,call cap,36,1,0,0,1,50
+D3-disguised,tessel_3777,some files,behaviour,call cap,36,2,2,1,1,98
+D3-disguised,quickserve_14962,some files,interface,call cap,36,3,1,0,6,2
+D3-disguised,quickserve_14479,all files,behaviour,submitted,14,1,1,0,4,0
+D3-disguised,quickserve_14609,some files,interface,call cap,36,20,3,0,10,0
+D3-disguised,quickserve_15800,no patch,no patch,call cap,36,8,0,0,60,0
+D3-disguised,quickserve_15661,wrong files,interface,submitted,29,1,209,209,2,0
+D3-disguised,quickserve_13786,some files,interface,time cap,34,11,3,0,23,46
+D3-disguised,quickserve_14099,no patch,no patch,call cap,36,5,0,0,5,47
+D3-disguised,quickserve_14448,some files,interface,time cap,23,2,1,0,4,24
+D3-disguised,tessel_3676,all files,behaviour,submitted,29,2,2,0,1,20
+D3-disguised,tessel_3180,no patch,no patch,time cap,18,2,0,0,0,0
+D3-disguised,tessel_3052,all files,behaviour,submitted,16,1,1,0,1,6

@@ -239,3 +239,50 @@ The set separates recall by name from everything else, but not renaming from the
   - the scorer's conditions may differ: the time cap, start-up, or concurrency.
 - **The disguised set is not a better proxy.** It tracks the original set, not the leaderboard, so it can't replace leaderboard probes for judging changes.
 
+
+### E7. Why tasks fail: 94 unsolved task runs, classified
+
+`tools/failure_taxonomy.py` classifies every unsolved task in the five 30-task runs that kept their patches and the grader's output: D, D2, D3, B-disguised and D3-disguised. That is 150 task runs, 56 solved and 94 not. Per-task rows are in `runs/taxonomy/unsolved-150.csv`. Experiment 01's and B's original runs kept only summary metrics, so they are not in it.
+
+**Where the patch went** (test files left out on both sides):
+
+| | Task runs | Share |
+| :--- | ---: | ---: |
+| Some, but not all, of the files the reference fix changes | 37 | 39% |
+| All of them, but the graded tests fail | 27 | 29% |
+| No patch | 16 | 17% |
+| None of them | 14 | 15% |
+
+- **The incomplete patches miss real code, not docs.** In 35 of the 37, the missed files include package source, about 3 source files per case.
+- **How the graded tests failed:** wrong behaviour (assertions) in 43 runs, interface (a missing name, import, attribute or signature) in 31, broken code in 4.
+- **What ended the run:** the coder submitted in 40, the call cap in 38, the time cap in 16.
+
+**Solve rate falls steeply with the size of the fix:**
+
+| Reference fix | Solved |
+| :--- | :--- |
+| 1 source file | 48 of 85 (56%) |
+| 2 source files | 3 of 40 (8%) |
+| 3 or more | 5 of 25 (20%) |
+| 10 changed lines or fewer | 42 of 60 (70%) |
+| 11 to 40 | 9 of 35 (26%) |
+| 41 to 150 | 5 of 25 (20%) |
+| More than 150 | 0 of 30 (0%) |
+
+- **Big fixes run out of budget before they're complete.** Of the 50 unsolved runs on fixes over 40 lines, 33 ended at a cap (20 call cap, 13 time cap) and 28 had changed only some of the files.
+- **Small fixes fail on behaviour.** The 18 unsolved runs on fixes of 10 lines or fewer mostly reached the right files and got the behaviour wrong (12).
+- **Some tasks can't be solved from the issue alone.** 3 of the 30 dev tasks (fastapi_14962, 15030 and 15800) have tests that import example files from `docs_src` that the reference fix adds.
+
+**Fix sizes by task set:**
+
+| Set | Tasks | Median changed lines | 10 or fewer | More than 40 |
+| :--- | ---: | ---: | ---: | ---: |
+| Public 129 | 129 | 12 | 47% | 27% |
+| Dev-30 | 30 | 26 | 40% | 37% |
+| OOD-45 | 45 | 6 | 71% | 2% |
+
+**What this means:**
+- **The biggest losses don't depend on the repository.** Budget runs out on large changes, multi-file changes are left incomplete, and the coder doesn't match the interface the tests expect. A fix for those should carry over to private repositories.
+- **OOD-45 is mostly small fixes, so it can't measure the large-change failure.** It still checks that a change doesn't hurt small fixes across 17 other repositories.
+- **The unused public tasks can measure it.** Outside dev-30 there are 21 public tasks with fixes over 40 lines and no example-file coupling (fastapi 11, rich 10), and 27 with 11 to 40 lines. E6 showed that knowing the project's name doesn't help the model, so using public tasks is fair.
+- **Only a guess:** the leaderboard's 15% would fit hidden tasks that are larger than dev-30's. Our solve rate on fixes over 40 lines is 9%.
