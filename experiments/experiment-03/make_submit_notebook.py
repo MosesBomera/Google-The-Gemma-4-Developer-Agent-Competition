@@ -28,6 +28,7 @@ ARMS = {
     'p1-issue-check': 'swe_pace_agent',
     'p2-eight-minutes': 'swe_pace_agent',
     'p1b-no-tests': 'swe_pace_agent',
+    'c-memory': 'swe_pace_agent',
 }
 
 

@@ -26,6 +26,7 @@ LABELS = {
     'p2-eight-minutes': 'P2 (8 minutes)',
     'p1b-no-tests': 'P1b (no test suite, import check kept)',
     'd3-toolkit': 'D3 (toolkit, 36 calls)',
+    'c-memory': 'C (pinned issue and state line)',
 }
 
 

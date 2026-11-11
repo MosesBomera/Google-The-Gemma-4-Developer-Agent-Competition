@@ -17,9 +17,10 @@ Filled in as the plan in [novel-ideas-report.md](novel-ideas-report.md) is carri
 | P1, issue check | `dac84181a741` | `bundles/p1-issue-check/submission/` | B with one prompt bullet replaced: check the fix with asserts taken from the issue, run before and after the edit, and leave pytest and the existing tests unrun. Everything else is byte for byte B |
 | P2, 8 minutes | `d630add91fc9` | `bundles/p2-eight-minutes/submission/` | B with `max_time_minutes` 8 instead of 7, and the prompt's budget line changed to match. Everything else is byte for byte B |
 | P1b, no test suite | `c352a85609f0` | `bundles/p1b-no-tests/submission/` | B with the pytest step removed: after the first edit, check only that the package imports, and leave pytest and the existing tests unrun. No issue check. Everything else is byte for byte B. Built after E3 showed P1's issue check costs solves |
+| C, memory | `8caf59e5ca21` | `bundles/c-memory/submission/` | B plus two prompt changes: a state line at the start of every thinking step, and the issue pinned at the end of the prompt with `{problem_description}`, so it survives compaction. Everything else is byte for byte B. Built on 2026-11-11; its submit notebook rebuilds the hash locally |
 | D3, toolkit | `8ab357e5b9ee` | `bundles/d3-toolkit/submission/` | Experiment 02's D3, copied unchanged, for the disguised-set calibration. Dev 13 of 30; public 0.13 (8 of 58) |
 
-Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426`, P1 `dac84181a741e156b8ed15d91591ddc9799e9f053a53095caaef520916f81597`, P2 `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c`, P1b `c352a85609f0d1737d2ba26f2c36d4a4c5d9688315a6772f7b8caff0bdf3d367`, D3 `8ab357e5b9ee9b0d763d017b98e83a28259ab57d2452ae6bc7797cf7361e8470`.
+Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426`, P1 `dac84181a741e156b8ed15d91591ddc9799e9f053a53095caaef520916f81597`, P2 `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c`, P1b `c352a85609f0d1737d2ba26f2c36d4a4c5d9688315a6772f7b8caff0bdf3d367`, D3 `8ab357e5b9ee9b0d763d017b98e83a28259ab57d2452ae6bc7797cf7361e8470`, C `8caf59e5ca212b10e5b8b8b402a9ff8b124a1205ad0fa58257f987e5694606b0`.
 
 **P1b's notebooks.** `make_submit_notebook.py p1b-no-tests` wrote `submit-p1b-no-tests.ipynb`, and run locally it rebuilt `c352a85609f0…`. `make_run_notebook.py p1b-no-tests dev-set-p1-shakedown-6.txt` wrote `run-p1b-no-tests.ipynb` for the same six tasks as E3. It has not been pushed.
 
@@ -44,6 +45,8 @@ How to read P1 (novel-ideas report, section 4):
 - 8 or 9: ambiguous. Either the change does nothing, or the model ignored the rule. We can't see leaderboard traces, so check compliance on a dev run.
 
 **P1 drew 7 of 58, two below B's 9.** By the rule above that reads as tests helping even on the hidden repositories, but E3, run after the rule was written, shows a confound. P1's issue check turned into reproduction loops that cost solves on dev: 1 of 6 against B's 3 on the same tasks. Two tasks on 58 is also within draw-to-draw noise, since experiment 01's bundle drew both 8 and 9. So P1 doesn't settle whether running the existing tests helps. P1b, B with only the pytest step removed, is the clean test of that.
+
+**Decision, 2026-11-11: P1b won't take a slot.** Public-leaderboard gaps of 1 or 2 tasks are within noise (one standard error is about 2.7 of 58 tasks), so a probe that small can't be read there. Slots now go to candidates that pass a paired check on a larger, more varied set: dev-30 plus OOD-45, 74 tasks.
 
 ---
 
