@@ -27,6 +27,7 @@ LABELS = {
     'p1b-no-tests': 'P1b (no test suite, import check kept)',
     'd3-toolkit': 'D3 (toolkit, 36 calls)',
     'c-memory': 'C (pinned issue and state line)',
+    'l-change-list': 'L (change list, one propagation search, whole-function edits)',
 }
 
 
@@ -100,7 +101,8 @@ def main() -> int:
     disguised = task_list.startswith('dev-set-disguised')
     ood45 = task_list.startswith('dev-set-ood45')
     # notebook, Kaggle folder and kernel slug
-    name = f'{arm}-disguised' if disguised else f'{arm}-ood45' if ood45 else arm
+    large = task_list.startswith('dev-set-large')   # unused public tasks with larger fixes (E7): naming only
+    name = f'{arm}-disguised' if disguised else f'{arm}-ood45' if ood45 else f'{arm}-large' if large else arm
     sha = bundle_sha256(HERE / 'bundles' / arm / 'submission')
     replacements = [
         ('# Experiment 02: Arm B (pacing), local run', f'# Experiment 03: Arm {LABELS[arm]}, local run'),

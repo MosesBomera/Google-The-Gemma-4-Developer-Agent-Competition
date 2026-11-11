@@ -18,9 +18,10 @@ Filled in as the plan in [novel-ideas-report.md](novel-ideas-report.md) is carri
 | P2, 8 minutes | `d630add91fc9` | `bundles/p2-eight-minutes/submission/` | B with `max_time_minutes` 8 instead of 7, and the prompt's budget line changed to match. Everything else is byte for byte B |
 | P1b, no test suite | `c352a85609f0` | `bundles/p1b-no-tests/submission/` | B with the pytest step removed: after the first edit, check only that the package imports, and leave pytest and the existing tests unrun. No issue check. Everything else is byte for byte B. Built after E3 showed P1's issue check costs solves |
 | C, memory | `8caf59e5ca21` | `bundles/c-memory/submission/` | B plus two prompt changes: a state line at the start of every thinking step, and the issue pinned at the end of the prompt with `{problem_description}`, so it survives compaction. Everything else is byte for byte B. Built on 2026-11-11; its submit notebook rebuilds the hash locally |
+| L, change list | `45f9fd6cf468` | `bundles/l-change-list/submission/` | B plus three prompt changes aimed at E7's incomplete multi-file fixes: a change list in the thinking before the first edit (twins, aliases, other constructors, re-exports), one search for the changed names once the listed edits are done, and whole-function heredoc edits for anything longer than a few lines. The finish step checks the diff against the list. Everything else is byte for byte B |
 | D3, toolkit | `8ab357e5b9ee` | `bundles/d3-toolkit/submission/` | Experiment 02's D3, copied unchanged, for the disguised-set calibration. Dev 13 of 30; public 0.13 (8 of 58) |
 
-Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426`, P1 `dac84181a741e156b8ed15d91591ddc9799e9f053a53095caaef520916f81597`, P2 `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c`, P1b `c352a85609f0d1737d2ba26f2c36d4a4c5d9688315a6772f7b8caff0bdf3d367`, D3 `8ab357e5b9ee9b0d763d017b98e83a28259ab57d2452ae6bc7797cf7361e8470`, C `8caf59e5ca212b10e5b8b8b402a9ff8b124a1205ad0fa58257f987e5694606b0`.
+Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426`, P1 `dac84181a741e156b8ed15d91591ddc9799e9f053a53095caaef520916f81597`, P2 `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c`, P1b `c352a85609f0d1737d2ba26f2c36d4a4c5d9688315a6772f7b8caff0bdf3d367`, D3 `8ab357e5b9ee9b0d763d017b98e83a28259ab57d2452ae6bc7797cf7361e8470`, C `8caf59e5ca212b10e5b8b8b402a9ff8b124a1205ad0fa58257f987e5694606b0`, L `45f9fd6cf46868070b993b3974c626dbbb4bdc7d3614c4851619b2de411ac6ab`.
 
 **P1b's notebooks.** `make_submit_notebook.py p1b-no-tests` wrote `submit-p1b-no-tests.ipynb`, and run locally it rebuilt `c352a85609f0…`. `make_run_notebook.py p1b-no-tests dev-set-p1-shakedown-6.txt` wrote `run-p1b-no-tests.ipynb` for the same six tasks as E3. It has not been pushed.
 
@@ -286,3 +287,13 @@ The set separates recall by name from everything else, but not renaming from the
 - **OOD-45 is mostly small fixes, so it can't measure the large-change failure.** It still checks that a change doesn't hurt small fixes across 17 other repositories.
 - **The unused public tasks can measure it.** Outside dev-30 there are 21 public tasks with fixes over 40 lines and no example-file coupling (fastapi 11, rich 10), and 27 with 11 to 40 lines. E6 showed that knowing the project's name doesn't help the model, so using public tasks is fair.
 - **Only a guess:** the leaderboard's 15% would fit hidden tasks that are larger than dev-30's. Our solve rate on fixes over 40 lines is 9%.
+
+### E8. The large-fix set: B, C and L (in progress)
+
+`dev-set-large-48.txt`: the 48 public tasks outside dev-30 whose reference fix changes more than 10 lines, without example-file coupling (E7). That is 27 fastapi, 18 rich and 3 requests tasks, 21 of them over 40 lines. It is where E7 says we lose most, so it is where a fix for those losses should show.
+
+**Plan:**
+- check mode on CPU first;
+- then B as the baseline, and arms C and L, each on L4×4 (about 3.5 h each);
+- OOD-45 only for the finalists, as a check that small fixes in other repositories don't get worse.
+
