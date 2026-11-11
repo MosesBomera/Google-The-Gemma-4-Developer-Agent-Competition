@@ -31,7 +31,7 @@ Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426
 
 | Arm | Bundle | Submitted | Ref | Notebook | Score |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| P1, issue check | `dac84181a741` | 2026-11-10 12:19 UTC | `58200528` | [`bomera/experiment-03-submit-p1-issue-check`](https://www.kaggle.com/code/bomera/experiment-03-submit-p1-issue-check) version 1, from `submit-p1-issue-check.ipynb` | Pending |
+| P1, issue check | `dac84181a741` | 2026-11-10 12:19 UTC | `58200528` | [`bomera/experiment-03-submit-p1-issue-check`](https://www.kaggle.com/code/bomera/experiment-03-submit-p1-issue-check) version 1, from `submit-p1-issue-check.ipynb` | **0.12** (7 of 58), seen 2026-11-11 |
 
 P1's notebook was made with `make_submit_notebook.py p1-issue-check`, and run locally it rebuilt `dac84181a741…`. Before the push, `build_bundles.py` rehashed the committed bundle to the same value. Kaggle's output `submission.zip` hashes to `dac84181a741e156…`, also the same. It used the only slot for 2026-11-10.
 
@@ -39,6 +39,8 @@ How to read P1 (novel-ideas report, section 4):
 - clearly above B's 9 of 58: running existing tests costs us on the hidden repositories;
 - clearly below: tests help even there;
 - 8 or 9: ambiguous. Either the change does nothing, or the model ignored the rule. We can't see leaderboard traces, so check compliance on a dev run.
+
+**P1 drew 7 of 58, two below B's 9.** By the rule above that reads as tests helping even on the hidden repositories, but E3, run after the rule was written, shows a confound. P1's issue check turned into reproduction loops that cost solves on dev: 1 of 6 against B's 3 on the same tasks. Two tasks on 58 is also within draw-to-draw noise, since experiment 01's bundle drew both 8 and 9. So P1 doesn't settle whether running the existing tests helps. P1b, B with only the pytest step removed, is the clean test of that.
 
 ---
 
