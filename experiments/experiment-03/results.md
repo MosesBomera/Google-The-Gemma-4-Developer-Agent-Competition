@@ -297,3 +297,14 @@ The set separates recall by name from everything else, but not renaming from the
 - then B as the baseline, and arms C and L, each on L4×4 (about 3.5 h each);
 - OOD-45 only for the finalists, as a check that small fixes in other repositories don't get worse.
 
+**The check left 37 sound tasks** (`bomera/experiment-03-arm-b-pace-large` version 1, CPU). The no-op patch resolved 2 of 48 tasks and the reference patch 39 of 48. All 11 problems come from the environment, so those tasks are dropped instead of tuning the environment around them, which would mean guessing at the scorer's setup:
+- **resolved without a fix:** fastapi_14851 and fastapi_14077;
+- **coloured output from a newer Pygments:** rich_4070, rich_3130 and rich_3064;
+- **async tests with no async pytest plugin installed:** fastapi_15785, fastapi_15763 and fastapi_15745;
+- **a required test that never runs:** fastapi_14186 and rich_3486;
+- **an expired test certificate:** requests_6757.
+
+`dev-set-large-37.txt` holds the rest: 21 fastapi, 14 rich and 2 requests tasks, 15 of them over 40 lines.
+
+**OOD-45 is ready for the finalists.** The run notebook's OOD-45 mode (`dev-set-ood45-44.txt`, `make_run_notebook.py`) runs the dataset's own `tools/ood45_harness.py`, read in full before use, with the original statements (g2). Its check mode on CPU, `bomera/experiment-03-arm-b-pace-ood45` version 1, resolved 0 of 44 tasks with the no-op patch and 44 of 44 with the reference patch, taking 31.7 s per task to grade. Four editable installs failed, which the harness expects for repos whose project is not at the root (kedro-viz). Its importability check passed, and every task graded correctly.
+
