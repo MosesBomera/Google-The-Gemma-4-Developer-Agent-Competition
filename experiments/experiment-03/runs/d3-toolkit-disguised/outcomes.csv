@@ -1,0 +1,31 @@
+task,resolved,tool_calls,agent_seconds,patch_chars,agent_error
+quickserve_14964,False,22,129.4,1659,
+quickserve_15030,False,21,185.1,1544,
+quickserve_13713,False,32,205.7,3121,
+quickserve_14482,False,34,420.0,4255,Agent exceeded session timeout (7.0 min)
+quickserve_9555,True,21,261.7,1697,
+tessel_3782,False,25,297.1,648,
+tessel_3535,False,15,236.1,470,
+tessel_3472,False,36,348.9,0,
+tessel_3777,False,36,213.7,1337,
+fetchkit_7205,True,14,403.9,500,
+fetchkit_7427,True,16,304.5,1450,
+netio_3672,True,36,254.2,3682,
+quickserve_14297,True,12,109.5,1069,
+quickserve_14962,False,36,397.6,497,
+quickserve_14479,False,14,81.8,531,
+quickserve_14609,False,36,316.2,3537,
+quickserve_15800,False,36,264.7,0,
+quickserve_15661,False,29,254.5,96826,
+quickserve_9425,True,25,270.9,501,
+quickserve_13786,False,34,420.0,8595,Agent exceeded session timeout (7.0 min)
+quickserve_14099,False,36,274.8,0,
+quickserve_14448,False,23,420.0,3030,Agent exceeded session timeout (7.0 min)
+quickserve_9753,True,25,304.5,874,
+tessel_3676,False,29,219.4,1837,
+tessel_3067,True,36,216.0,658,
+tessel_3180,False,18,420.0,0,Agent exceeded session timeout (7.0 min)
+tessel_2725,True,25,282.5,614,
+tessel_2943,True,15,68.9,405,
+tessel_3052,False,16,198.8,2777,
+tessel_3882,True,28,162.7,508,

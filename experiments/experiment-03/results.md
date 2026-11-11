@@ -177,7 +177,7 @@ The leftover scan now also catches names glued to other letters, except a few En
 - **Graph tools.** The harness finds graphs by repo and base commit, so disguised tasks have none. B and D3 declare no graph tools.
 - **Recognising the API.** Renaming removes names, not the API's shape: `Depends`, `APIRouter` and `Console` still look like what they are. The set tests recall by name, not recognition of the design.
 
-### E6. Calibration: B and D3 on the disguised set (pending)
+### E6. Calibration: B and D3 on the disguised set
 
 Pushed on 2026-11-10 on L4×4, each with `dev-set-disguised-30.txt`:
 - B as `bomera/experiment-03-arm-b-pace-disguised` version 3;
@@ -204,3 +204,30 @@ The dev set overstates both arms by 2 to 3 times, and it ranks them the wrong wa
   - time and call caps.
 
 The set separates recall by name from everything else, but not renaming from the planted tests: both are in every task. If the level drops, a follow-up run without `--mess` would split the two.
+
+**Result: both arms kept their dev level.** B solved 10 of 30 and D3 11 of 30. Under the rule above, this is the second case: renaming and the planted tests don't explain the gap to the leaderboard.
+
+| Task | B original | B disguised | D3 original | D3 disguised |
+| :--- | :--- | :--- | :--- | :--- |
+| fastapi_9425 | No | **Yes** | Yes | Yes |
+| rich_3782 | No | No | Yes | **No** |
+| rich_3676 | No | No | Yes | **No** |
+| rich_3067 | Yes | **No** | Yes | Yes |
+| The other 26 | Same in all four | | | |
+| **Total** | **10** | **10** | **13** | **11** |
+
+- **B:** kept 9, lost 1, gained 1. **D3:** kept 11, lost 2, gained 0. Across both arms, 4 tasks went from solved to unsolved and 1 the other way. That is within noise (sign test p ≈ 0.38).
+- **Rich lost the most:** 3 of the 4 losses are rich tasks. A small loss of name recall on rich is possible, but it is far too small to explain a 2 to 3 times gap.
+- **Ranking:** D3 still edges B, as on the original set, while the leaderboard has B ahead (9 against 8). With one task in it, neither ranking means much.
+- **The planted tests were barely met.** B ran pytest in 17 tasks and D3 in 7, but both mostly run single test files. B met the planted collection error in 3 tasks (quickserve_15030, 9555 and 15661) and D3 in 1 (quickserve_14448). Three of those four tasks also failed on the original set, and B solved quickserve_9555 anyway. So this run tests renaming well and the broken-suite idea weakly: the planted failures sit in separate files that these arms rarely run.
+- **Timing:** B averaged 245 s per task and D3 265 s. Each hit the 7-minute cap in 4 tasks, and reached its call cap in 13 and 14 tasks respectively.
+
+**What this rules out, and what is left:**
+- **Ruled out:** memorised names. The model does as well on a renamed, history-free, docs-free copy of these repositories as on the originals. The leaderboard gap is not name recall.
+- **Not tested well:** broken environments around the graded tests. Our planted failures sat where these arms don't look, so this stays open.
+- **Left to explain the gap:**
+  - the hidden tasks may be harder: bigger changes, more files, less specific issues;
+  - the hidden repositories may be of other kinds, such as applications rather than libraries, which need different exploration;
+  - the scorer's conditions may differ: the time cap, start-up, or concurrency.
+- **The disguised set is not a better proxy.** It tracks the original set, not the leaderboard, so it can't replace leaderboard probes for judging changes.
+
