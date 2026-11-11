@@ -309,6 +309,8 @@ The set separates recall by name from everything else, but not renaming from the
 **OOD-45 is ready for the finalists.** The run notebook's OOD-45 mode (`dev-set-ood45-44.txt`, `make_run_notebook.py`) runs the dataset's own `tools/ood45_harness.py`, read in full before use, with the original statements (g2). Its check mode on CPU, `bomera/experiment-03-arm-b-pace-ood45` version 1, resolved 0 of 44 tasks with the no-op patch and 44 of 44 with the reference patch, taking 31.7 s per task to grade. Four editable installs failed, which the harness expects for repos whose project is not at the root (kedro-viz). Its importability check passed, and every task graded correctly.
 
 
+**Runs.** On 2026-11-11, B (`bomera/experiment-03-arm-b-pace-large` version 2) and C (`bomera/experiment-03-arm-c-memory-large` version 1) started together at about 09:56. C was cancelled at 10:36 to fit the weekly GPU quota: about 3 h 57 min were left, and two runs of about 3.2 h each would have used it up before either saved its results. B runs alone and should finish around 13:10. C and L wait for the quota to reset. Their notebooks are built.
+
 **How to read E8, written before any result.** Comparisons are paired: the same 37 tasks for each arm against B. One standard error of a paired difference here is about 2 to 3 tasks.
 - **Promote** a candidate to the OOD-45 check if it beats B by 3 or more tasks net (wins minus losses), and its mechanism shows in the traces:
   - **L:** fewer unsolved patches that cover only some of the reference fix's files (`tools/failure_taxonomy.py`), and no rise in call-cap stops;
