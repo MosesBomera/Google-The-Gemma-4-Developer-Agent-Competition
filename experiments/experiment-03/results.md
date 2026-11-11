@@ -308,3 +308,11 @@ The set separates recall by name from everything else, but not renaming from the
 
 **OOD-45 is ready for the finalists.** The run notebook's OOD-45 mode (`dev-set-ood45-44.txt`, `make_run_notebook.py`) runs the dataset's own `tools/ood45_harness.py`, read in full before use, with the original statements (g2). Its check mode on CPU, `bomera/experiment-03-arm-b-pace-ood45` version 1, resolved 0 of 44 tasks with the no-op patch and 44 of 44 with the reference patch, taking 31.7 s per task to grade. Four editable installs failed, which the harness expects for repos whose project is not at the root (kedro-viz). Its importability check passed, and every task graded correctly.
 
+
+**How to read E8, written before any result.** Comparisons are paired: the same 37 tasks for each arm against B. One standard error of a paired difference here is about 2 to 3 tasks.
+- **Promote** a candidate to the OOD-45 check if it beats B by 3 or more tasks net (wins minus losses), and its mechanism shows in the traces:
+  - **L:** fewer unsolved patches that cover only some of the reference fix's files (`tools/failure_taxonomy.py`), and no rise in call-cap stops;
+  - **C:** fewer interface failures, and compactions per task no more than 1.5 times B's.
+- **Drop** it if the net difference is 0 or negative, or if it is positive but the mechanism doesn't show.
+- **Run on more tasks** if it beats B by 1 or 2: rerun on dev-30 to pool with this result.
+- **Before a slot,** a promoted candidate must not lose to B on OOD-45 by more than 2 tasks net.
