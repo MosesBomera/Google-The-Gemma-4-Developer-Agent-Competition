@@ -6,7 +6,7 @@ Adapted from experiment 02's script, for single-agent arms (B and the probes bui
 The notebook writes every file of bundles/ARM/submission/ in its own cells, checks the result
 against the competition's submission rules and the arm's own rules, builds the deterministic
 zip, and refuses to finish unless the zip's SHA-256 is the hash of the bundle it was made from,
-the one recorded in results.md. It needs only the standard library and PyYAML, no GPU and no
+the one recorded in report.md. It needs only the standard library and PyYAML, no GPU and no
 datasets. Every file is YAML or Markdown, written as plain text so it can be read in the notebook.
 """
 
@@ -202,7 +202,7 @@ def main() -> int:
 
 Builds `/kaggle/working/submission.zip` for experiment 03's arm `{arm}` and checks it against the competition's submission rules, then stops. It uses only the Python standard library and PyYAML. No GPU, model, dataset or extra packages are needed: Kaggle runs the agent itself when it scores the zip.
 
-Every submission file is written out in the cells below, copied byte for byte from `experiments/experiment-03/bundles/{arm}/submission/` by `make_submit_notebook.py`. All of them are YAML or Markdown, written as plain text. The zip is built deterministically, and the last cell refuses to finish unless its SHA-256 is `{sha[:12]}`, the hash recorded in `results.md`.
+Every submission file is written out in the cells below, copied byte for byte from `experiments/experiment-03/bundles/{arm}/submission/` by `make_submit_notebook.py`. All of them are YAML or Markdown, written as plain text. The zip is built deterministically, and the last cell refuses to finish unless its SHA-256 is `{sha[:12]}`, the hash recorded in `report.md`.
 
 **Settings:** accelerator None, internet off, input the `gemma-4-developer-agent` competition data only.
 '''),

@@ -1,6 +1,6 @@
 """G1 for M2: does a background job started by one run_command call outlive that call?
 
-Needs the docker Python package and a running Docker daemon; results are in results.md, E4.
+Needs the docker Python package and a running Docker daemon; results are in report.md, E4.
 
     python3 -I tools/bg_job_check.py docker       # host: swegemma's Docker sandbox wrapper
     python3 -I tools/bg_job_check.py subprocess   # host: runs the subprocess case inside a Linux container
