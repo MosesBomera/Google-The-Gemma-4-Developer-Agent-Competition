@@ -1,0 +1,7 @@
+task,resolved,tool_calls,agent_seconds,patch_chars,agent_error
+quickserve_15030,False,18,137.5,1521,
+quickserve_9555,True,21,204.7,1697,
+tessel_3535,False,14,255.6,470,
+tessel_3052,False,19,200.0,2417,
+fetchkit_7205,True,14,312.8,1617,
+netio_3672,True,28,360.8,6350,

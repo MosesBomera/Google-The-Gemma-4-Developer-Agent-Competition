@@ -45,7 +45,7 @@ The public board on 2026-11-10 (forum topic 757588) had:
 | Bundle | What it is | Why it hasn't had a slot |
 | :--- | :--- | :--- |
 | **C, memory** | B plus a state line at the start of every thinking step, and the issue pinned at the end of the prompt with `{problem_description}` | It was waiting for its gate, the 37-task large-fix comparison (E8), which was cancelled on 2026-11-11 for GPU quota. It is on 7 minutes, so it was rebuilt on 8 as C8 |
-| **C8, memory on 8 minutes** | C with `max_time_minutes` 8, which is also P2 plus C's two prompt changes | Built 2026-11-12. Its first GPU run, a 6-task test, is under way (E10) |
+| **C8, memory on 8 minutes** | C with `max_time_minutes` 8, which is also P2 plus C's two prompt changes | Built 2026-11-12. Its 6-task test (E10) solved the same 3 tasks as B. The issue arrives and nothing breaks. The time check failed as written, and all of the excess came from one runaway closing message after the patch was submitted. Its slot waits for your decision |
 | **L, change list** | B plus a change list before the first edit, one search for the changed names afterwards, and whole-function edits | Same as C: waiting for E8, never run on a GPU, and on 7 minutes |
 | P1b, no test suite | B without the pytest step | Dropped on 2026-11-11, because an effect of 1 or 2 tasks can't be read on the leaderboard |
 
@@ -139,7 +139,7 @@ P2 took about a day to score, so P3's score may land before Friday's slot closes
 
 Each run starts only after you confirm the remaining quota, and runs go one at a time. Two runs at once each use quota, and a run cut off by the quota saves nothing.
 
-**Before the reset.** 2 h 13 min of the 30 h were left on 2026-11-12, and the quota resets about 40 hours later. Only C8's 6-task test runs, as a single notebook (E10). T1 needs no test: it changes one setting and can't break the bundle's structure.
+**Before the reset.** 2 h 13 min of the 30 h were left on 2026-11-12, and the quota resets about 40 hours later. C8's 6-task test ran alone and took about 34 minutes (E10), which leaves about 1 h 35 min. T1 needs no test: it changes one setting and can't break the bundle's structure.
 
 **After the reset: E8, rebased on 8 minutes.**
 - P2 is the baseline on the 37 large-fix tasks, followed by C8 and L8. They run one at a time, about 3.5 hours each.
@@ -583,6 +583,46 @@ What each outcome leads to:
 - **The issue is missing, or something breaks:** fix it before any slot.
 - **Only the time check fails:** C8 costs time that the hidden set doesn't have. A lighter version keeps the pinned issue and drops the state line.
 
+**Result.** The run finished in about 34 minutes, with vLLM ready in 355 s. It solved 3 of 6, the same three tasks as B (`runs/c8-memory-disguised/`, `tools/shakedown_compare.py`).
+
+| Task | Solved, C8 / B | Agent s, C8 / B | Model s per call, C8 / B | First prompt tokens, C8 / B | Issue, about tokens |
+| :--- | :--- | :--- | :--- | :--- | ---: |
+| quickserve_15030 | No / No | 138 / 173 | 6.1 / 8.6 | 2,782 / 2,664 (+118) | 37 |
+| quickserve_9555 | Yes / Yes | 205 / 253 | 7.5 / 8.6 | 4,435 / 3,497 (+938) | 738 |
+| tessel_3535 | No / No | 256 / 231 | 14.9 / 11.5 | 2,783 / 2,664 (+119) | 48 |
+| tessel_3052 | No / No | 200 / 192 | 9.1 / 9.1 | 3,237 / 2,891 (+346) | 215 |
+| fetchkit_7205 | Yes / Yes | 313 / 218 | 17.3 / 6.1 | 2,522 / 2,297 (+225) | 152 |
+| netio_3672 | Yes / Yes | 361 / 286 | 11.2 / 8.9 | 2,411 / 2,267 (+144) | 60 |
+| **All six** | **3 / 3** | **245 / 225** | **10.59 / 8.89** | | |
+
+- **The issue arrives: pass.** On every task, the first prompt grows by about 80 tokens plus the issue's length: 118 tokens for a 37-token issue, 938 for a 738-token one. A placeholder left unfilled would add the same amount everywhere. The literal `{problem_description}` in the traces is the stored instruction template, not what the model saw.
+- **Nothing breaks: pass.** All 6 tasks made a patch. There were no agent errors, and no run hit the 8-minute cap.
+- **Time per step: fails as written,** at 10.59 s against the 10.2-s bar, or 19% above B.
+  - All of the excess is one call. In fetchkit_7205, after `submit_patch`, the model's closing message ran to the 8,192-token output limit in 231 s. It repeated "Wait, I'll just do one more `run_command` to see the diff." and "Actually, I'll just finish." about 256 times each.
+  - The task was already solved and its patch submitted, so the loop cost time, not the task.
+  - Without that call, C8 took 8.97 s and 298 output tokens per call, against B's 8.89 s and 294, about 1% more.
+  - Thinking per call is the same: 618 characters against B's 620.
+- **State line: not checkable.** Our logs keep the length of the thinking, not its text.
+
+**Runaway calls in other runs.** Earlier runs had none:
+
+| Run | Model calls | Calls that ran to the output limit |
+| :--- | ---: | ---: |
+| B, disguised | 828 | 0 |
+| D3, disguised | 927 | 0 |
+| P1's six tasks | 138 | 0 |
+| C8 | 137 | 1 |
+
+One event can't show whether C8 causes it.
+- **On the scorer,** a runaway costs up to about 4 minutes of the 12-hour budget each time it happens.
+- **After a patch is submitted,** it costs no task.
+- **Before a submission,** the 8-minute cap would cut it short, along with the edits the run hadn't made yet.
+
+**What this means.**
+- **As written, the rule sends C8 to the lighter version, without the state line.** But the evidence doesn't support that fallback's premise: neither of C's changes made each step slower.
+- **The open risk is the runaway.** `max_output_tokens` 4,096 instead of 8,192 would halve its cost. Our largest normal call wrote 2,121 tokens. That guard would be a further change to the bundle, and it would suit any bundle, P2 included.
+- **C8 doesn't take a slot until you decide.** The choice is between C8 as it stands, C8 with the 4,096 guard, or neither.
+
 ### D. Background
 
 #### D.1 Experiment 02's end, and D3's 17 failures
@@ -650,3 +690,4 @@ D3's 17 failures, labelled from its traces:
 | `tools/failure_taxonomy.py` | Classify unsolved runs (E7) |
 | `tools/time_split.py` | Split agent time into model time and tool time (E9) |
 | `tools/paired_noise.py` | Run-to-run noise from paired runs (E9) |
+| `tools/shakedown_compare.py` | Compare a six-task run with B on the same tasks: issue arrival, breakage, time per call (E10) |
