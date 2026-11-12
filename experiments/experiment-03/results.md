@@ -16,12 +16,13 @@ Filled in as the plan in [novel-ideas-report.md](novel-ideas-report.md) is carri
 | B, base | `8cd4cd278390` | `bundles/b-pace/submission/` | Experiment 02's arm B, copied unchanged. Dev 10 of 30; public 0.15 (9 of 58) |
 | P1, issue check | `dac84181a741` | `bundles/p1-issue-check/submission/` | B with one prompt bullet replaced: check the fix with asserts taken from the issue, run before and after the edit, and leave pytest and the existing tests unrun. Everything else is byte for byte B |
 | P2, 8 minutes | `d630add91fc9` | `bundles/p2-eight-minutes/submission/` | B with `max_time_minutes` 8 instead of 7, and the prompt's budget line changed to match. Everything else is byte for byte B |
+| P3, 9 minutes | `c8b18a6b59d8` | `bundles/p3-nine-minutes/submission/` | P2 with `max_time_minutes` 9 instead of 8, and the prompt's budget line changed to match. Everything else is byte for byte B. Built on 2026-11-12 after P2 drew 13 of 58 (E9) |
 | P1b, no test suite | `c352a85609f0` | `bundles/p1b-no-tests/submission/` | B with the pytest step removed: after the first edit, check only that the package imports, and leave pytest and the existing tests unrun. No issue check. Everything else is byte for byte B. Built after E3 showed P1's issue check costs solves |
 | C, memory | `8caf59e5ca21` | `bundles/c-memory/submission/` | B plus two prompt changes: a state line at the start of every thinking step, and the issue pinned at the end of the prompt with `{problem_description}`, so it survives compaction. Everything else is byte for byte B. Built on 2026-11-11; its submit notebook rebuilds the hash locally |
 | L, change list | `45f9fd6cf468` | `bundles/l-change-list/submission/` | B plus three prompt changes aimed at E7's incomplete multi-file fixes: a change list in the thinking before the first edit (twins, aliases, other constructors, re-exports), one search for the changed names once the listed edits are done, and whole-function heredoc edits for anything longer than a few lines. The finish step checks the diff against the list. Everything else is byte for byte B |
 | D3, toolkit | `8ab357e5b9ee` | `bundles/d3-toolkit/submission/` | Experiment 02's D3, copied unchanged, for the disguised-set calibration. Dev 13 of 30; public 0.13 (8 of 58) |
 
-Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426`, P1 `dac84181a741e156b8ed15d91591ddc9799e9f053a53095caaef520916f81597`, P2 `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c`, P1b `c352a85609f0d1737d2ba26f2c36d4a4c5d9688315a6772f7b8caff0bdf3d367`, D3 `8ab357e5b9ee9b0d763d017b98e83a28259ab57d2452ae6bc7797cf7361e8470`, C `8caf59e5ca212b10e5b8b8b402a9ff8b124a1205ad0fa58257f987e5694606b0`, L `45f9fd6cf46868070b993b3974c626dbbb4bdc7d3614c4851619b2de411ac6ab`.
+Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426`, P1 `dac84181a741e156b8ed15d91591ddc9799e9f053a53095caaef520916f81597`, P2 `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c`, P3 `c8b18a6b59d8efbe09e471b400e4efdf6444ab521727359269c8afb6d9a96b6f`, P1b `c352a85609f0d1737d2ba26f2c36d4a4c5d9688315a6772f7b8caff0bdf3d367`, D3 `8ab357e5b9ee9b0d763d017b98e83a28259ab57d2452ae6bc7797cf7361e8470`, C `8caf59e5ca212b10e5b8b8b402a9ff8b124a1205ad0fa58257f987e5694606b0`, L `45f9fd6cf46868070b993b3974c626dbbb4bdc7d3614c4851619b2de411ac6ab`.
 
 **P1b's notebooks.** `make_submit_notebook.py p1b-no-tests` wrote `submit-p1b-no-tests.ipynb`, and run locally it rebuilt `c352a85609f0…`. `make_run_notebook.py p1b-no-tests dev-set-p1-shakedown-6.txt` wrote `run-p1b-no-tests.ipynb` for the same six tasks as E3. It has not been pushed.
 
@@ -35,6 +36,7 @@ Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | P1, issue check | `dac84181a741` | 2026-11-10 12:19 UTC | `58200528` | [`bomera/experiment-03-submit-p1-issue-check`](https://www.kaggle.com/code/bomera/experiment-03-submit-p1-issue-check) version 1, from `submit-p1-issue-check.ipynb` | **0.12** (7 of 58), seen 2026-11-11 |
 | P2, 8 minutes | `d630add91fc9` | 2026-11-11 about 04:29 UTC | `58224845` | [`bomera/experiment-03-submit-p2-eight-minutes`](https://www.kaggle.com/code/bomera/experiment-03-submit-p2-eight-minutes) version 1, from `submit-p2-eight-minutes.ipynb` | **0.22** (13 of 58), seen 2026-11-12 |
+| P3, 9 minutes | `c8b18a6b59d8` | 2026-11-12 06:18 UTC | `58263479` | [`bomera/experiment-03-submit-p3-nine-minutes`](https://www.kaggle.com/code/bomera/experiment-03-submit-p3-nine-minutes) version 1, from `submit-p3-nine-minutes.ipynb` | Pending |
 
 P2 went the same way. `build_bundles.py` rehashed the committed bundle to `d630add91fc9…` before the push, and Kaggle's output `submission.zip` hashed to `d630add91fc9a562…`. It used the only slot for 2026-11-11. It is a single change from B, so its score against B's 9 reads directly: above, the 7-minute cap costs tasks on the hidden set; 8 or 9, the cap isn't what holds us back.
 
@@ -50,6 +52,14 @@ How to read P1 (novel-ideas report, section 4):
 **Decision, 2026-11-11: P1b won't take a slot.** Public-leaderboard gaps of 1 or 2 tasks are within noise (one standard error is about 2.7 of 58 tasks), so a probe that small can't be read there. Slots now go to candidates that pass a paired check on a larger, more varied set: dev-30 plus OOD-45, 74 tasks.
 
 **P2 drew 13 of 58, four above B's 9.** It is our best score and the first to leave the 7-to-9 band. By the reading written before the result, the 7-minute cap costs tasks on the hidden set. E9 weighs that against luck and looks at where the minutes go.
+
+**P3, 9 minutes, takes the slot for 2026-11-12.** It is one change from P2, to test whether more time keeps paying on the hidden set. `make_submit_notebook.py p3-nine-minutes` wrote `submit-p3-nine-minutes.ipynb`, and its cells, run locally, rebuilt `c8b18a6b59d8…`. On Kaggle (version 1, CPU), the notebook's output `submission.zip` hashed to `c8b18a6b59d8efbe…`, also the same. It used the only slot for 2026-11-12.
+
+How to read P3, written before the result. One draw's noise is about 1 to 2 tasks (E9), and P2 drew 13:
+- **15 or more:** more time keeps paying. The next step is to buy time per step, such as lighter thinking, before trying 10 minutes, because of the 12-hour limit.
+- **12 to 14:** no clear gain beyond 8 minutes. P2 stays the base, and new arms stay at 8.
+- **11 or fewer:** doubt on P2's 13. Resubmitting P2 unchanged comes next.
+- **No score, or a timeout error:** the 9-minute run broke the 12-hour limit, so 8 minutes is our ceiling. It also means P2's run came within about 25 minutes of the limit, so nothing added to P2 can make runs longer.
 
 ---
 

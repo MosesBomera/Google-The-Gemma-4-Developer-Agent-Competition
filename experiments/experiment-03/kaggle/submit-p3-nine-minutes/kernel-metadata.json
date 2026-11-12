@@ -1,0 +1,17 @@
+{
+  "id": "bomera/experiment-03-submit-p3-nine-minutes",
+  "title": "Experiment 03 - Submit p3-nine-minutes",
+  "code_file": "submit-p3-nine-minutes.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "gemma-4-developer-agent"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

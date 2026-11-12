@@ -30,6 +30,7 @@ ARMS = {
     'p1b-no-tests': 'swe_pace_agent',
     'c-memory': 'swe_pace_agent',
     'l-change-list': 'swe_pace_agent',
+    'p3-nine-minutes': 'swe_pace_agent',
 }
 
 
