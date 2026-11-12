@@ -34,7 +34,7 @@ Full hashes: B `8cd4cd2783904f4cfbaf0985813b8cf00592065352c66d78a3db1c2bca884426
 | Arm | Bundle | Submitted | Ref | Notebook | Score |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | P1, issue check | `dac84181a741` | 2026-11-10 12:19 UTC | `58200528` | [`bomera/experiment-03-submit-p1-issue-check`](https://www.kaggle.com/code/bomera/experiment-03-submit-p1-issue-check) version 1, from `submit-p1-issue-check.ipynb` | **0.12** (7 of 58), seen 2026-11-11 |
-| P2, 8 minutes | `d630add91fc9` | 2026-11-11 about 04:29 UTC | `58224845` | [`bomera/experiment-03-submit-p2-eight-minutes`](https://www.kaggle.com/code/bomera/experiment-03-submit-p2-eight-minutes) version 1, from `submit-p2-eight-minutes.ipynb` | Pending |
+| P2, 8 minutes | `d630add91fc9` | 2026-11-11 about 04:29 UTC | `58224845` | [`bomera/experiment-03-submit-p2-eight-minutes`](https://www.kaggle.com/code/bomera/experiment-03-submit-p2-eight-minutes) version 1, from `submit-p2-eight-minutes.ipynb` | **0.22** (13 of 58), seen 2026-11-12 |
 
 P2 went the same way. `build_bundles.py` rehashed the committed bundle to `d630add91fc9…` before the push, and Kaggle's output `submission.zip` hashed to `d630add91fc9a562…`. It used the only slot for 2026-11-11. It is a single change from B, so its score against B's 9 reads directly: above, the 7-minute cap costs tasks on the hidden set; 8 or 9, the cap isn't what holds us back.
 
@@ -48,6 +48,8 @@ How to read P1 (novel-ideas report, section 4):
 **P1 drew 7 of 58, two below B's 9.** By the rule above that reads as tests helping even on the hidden repositories, but E3, run after the rule was written, shows a confound. P1's issue check turned into reproduction loops that cost solves on dev: 1 of 6 against B's 3 on the same tasks. Two tasks on 58 is also within draw-to-draw noise, since experiment 01's bundle drew both 8 and 9. So P1 doesn't settle whether running the existing tests helps. P1b, B with only the pytest step removed, is the clean test of that.
 
 **Decision, 2026-11-11: P1b won't take a slot.** Public-leaderboard gaps of 1 or 2 tasks are within noise (one standard error is about 2.7 of 58 tasks), so a probe that small can't be read there. Slots now go to candidates that pass a paired check on a larger, more varied set: dev-30 plus OOD-45, 74 tasks.
+
+**P2 drew 13 of 58, four above B's 9.** It is our best score and the first to leave the 7-to-9 band. By the reading written before the result, the 7-minute cap costs tasks on the hidden set. E9 weighs that against luck and looks at where the minutes go.
 
 ---
 
@@ -318,3 +320,41 @@ The set separates recall by name from everything else, but not renaming from the
 - **Drop** it if the net difference is 0 or negative, or if it is positive but the mechanism doesn't show.
 - **Run on more tasks** if it beats B by 1 or 2: rerun on dev-30 to pool with this result.
 - **Before a slot,** a promoted candidate must not lose to B on OOD-45 by more than 2 tasks net.
+
+### E9. Why P2 drew 13 of 58
+
+**The result.** P2 is B with `max_time_minutes` 8 instead of 7, and the prompt's budget line changed to match. It drew 13 of 58. Every 7-minute bundle we have submitted drew 7 to 9: experiment 01 drew 8 and 9, D3 8, B 9 and P1 7.
+
+**Is it luck? Probably not, though one draw can't settle it.**
+- Our runs repeat closely at temperature 0.2. Paired dev runs differ on 1 to 3 tasks in 30, even between different bundles (`tools/paired_noise.py`): D3 against D3 disguised 2, B disguised against D3 disguised 1, D2 against D3 3, D against D2 4. Scaled to 58 tasks, one draw varies by about 1 to 2 tasks (standard deviation), and a difference between two draws by about 1.4 to 2.8.
+- Our five 7-minute draws agree: they span 7 to 9, with a standard deviation of 0.8.
+- On those figures, a gap of 4 or more from luck alone has a chance of about 1 in 10 at the noisiest estimate and about 1 in 150 at the tightest.
+- A caution from the forum (topic 757588): a public 0.24 bundle, resubmitted unchanged, drew 0.17, a drop of 4 tasks. Published scores are likely the best of several tries, so that gap mixes noise with selection, but it shows that 4-task swings happen.
+- Support from outside our lineage: the public notebook that drew 0.22 with four config files has P2's budget, 28 calls and 8 minutes at temperature 0.2, with a different prompt and a thinking budget of 4096. On 2026-11-10, 0.22 was also the most common top score, held by 74 teams. Two unrelated prompts with 8 minutes both reach 13. Five of ours with 7 minutes all stay at 7 to 9.
+
+**Where the minutes go.** B's disguised run kept per-call logs (`tools/time_split.py`):
+- Model generation is 97% of agent time: 7,023 s of 7,244 across 30 tasks. Tool commands take seconds, apart from one planted slow test (124 s). So the time cap is, in effect, a cap on how much the model writes.
+- The runs that hit the cap are the heavy-thinking ones. They took 12 to 33 s per model call, with 394 to 1,126 output tokens per call, against 4 to 10 s for the rest.
+- Output runs at about 30 to 35 tokens per second, so one more minute buys about 2,000 output tokens. For a run like those, that is 4 to 6 more calls.
+
+**Why dev didn't predict it.** On dev the cap rarely matters:
+- B hit it in 2 of 30 original tasks and 4 of 30 disguised ones.
+- No solved run ended after 325 s.
+- The four capped disguised runs were far from a fix: two patched the wrong files, and two covered only some of the reference fix's files.
+
+So on dev, an eighth minute would add perhaps 0 or 1 solves in 30. For P2 to gain 4 on 58 hidden tasks, the cap must bind far more often there.
+
+One measurement points that way. Renaming the dev repositories left solves unchanged (E6), but it lengthened runs:
+- B's mean agent time rose from 233 to 245 s, and D3's from 257 to 265 s;
+- both doubled their share of runs at the cap, from 7% to 13%.
+
+Less familiar code means more thinking per step. The hidden repositories are less familiar still.
+
+It also fits an earlier puzzle. The arms that do more work per task did as well as B or better on dev, but worse on the leaderboard: D3, with 36 calls and its toolkit, drew 8, and P1, with its issue check, drew 7. If hidden runs are short of time, extra work per task doesn't get finished.
+
+**What we can't tell.** Kaggle reports only the total, and it doesn't record when scoring finished, so the hidden runs' timing can't be measured. Whether the four tasks were won in the eighth minute, or partly by luck, stays open. A second draw of an 8-minute bundle would narrow it.
+
+**What it changes.**
+- The time budget is the one lever with leaderboard evidence behind it. It doesn't depend on the repository, so it should carry to the private half better than prompt rules.
+- DH1 Sprint's 6-minute cap goes the wrong way (dark-horse report). New arms build on P2's 8 minutes.
+- A 9-minute cap would test whether more time keeps paying, at some risk to the 12-hour limit. The limit allows a mean of about 327 s per task: 12 h, less 1 h of grading and about 0.1 h of start-up, over 120 tasks. P2's run fit under it. One more minute adds at most 60 s times the share of runs at the cap. With 20% at the cap, that is 12 s per task, or about 25 minutes over the whole run. The run fails only if P2 was already that close to the limit.

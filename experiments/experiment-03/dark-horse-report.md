@@ -3,6 +3,8 @@
 **Date:** 2026-11-11.
 **Purpose:** choose what goes into the two leaderboard slots left before the GPU quota resets (Thursday 12 and Friday 13 November), and how to spend the roughly 2 hours of GPU that remain.
 
+> **Update, 2026-11-12.** P2, B with an 8-minute cap, drew 13 of 58 against B's 9 (`results.md`, E9). The time cap is the one lever with leaderboard evidence, so DH1's cut from 7 minutes to 6 now goes against it. Any arm below should keep P2's 8 minutes. The recommendation in section 5 predates this result.
+
 A dark horse here is an idea that:
 - our bundle lineage has never tried;
 - has a plausible mechanism, rooted in what our runs show;
