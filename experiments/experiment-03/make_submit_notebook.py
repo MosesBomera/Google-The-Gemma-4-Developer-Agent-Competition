@@ -31,6 +31,7 @@ ARMS = {
     'c-memory': 'swe_pace_agent',
     'l-change-list': 'swe_pace_agent',
     'p3-nine-minutes': 'swe_pace_agent',
+    'c8-memory': 'swe_pace_agent',
 }
 
 

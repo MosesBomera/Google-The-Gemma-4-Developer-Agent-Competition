@@ -28,6 +28,7 @@ LABELS = {
     'd3-toolkit': 'D3 (toolkit, 36 calls)',
     'c-memory': 'C (pinned issue and state line)',
     'l-change-list': 'L (change list, one propagation search, whole-function edits)',
+    'c8-memory': 'C8 (pinned issue and state line, 8 minutes)',
 }
 
 

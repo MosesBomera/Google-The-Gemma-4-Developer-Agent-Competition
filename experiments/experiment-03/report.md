@@ -44,7 +44,8 @@ The public board on 2026-11-10 (forum topic 757588) had:
 
 | Bundle | What it is | Why it hasn't had a slot |
 | :--- | :--- | :--- |
-| **C, memory** | B plus a state line at the start of every thinking step, and the issue pinned at the end of the prompt with `{problem_description}` | It was waiting for its gate, the 37-task large-fix comparison (E8), which was cancelled on 2026-11-11 for GPU quota. It has never run on a GPU, not even a shakedown. It is on 7 minutes, so it needs rebuilding on 8 |
+| **C, memory** | B plus a state line at the start of every thinking step, and the issue pinned at the end of the prompt with `{problem_description}` | It was waiting for its gate, the 37-task large-fix comparison (E8), which was cancelled on 2026-11-11 for GPU quota. It is on 7 minutes, so it was rebuilt on 8 as C8 |
+| **C8, memory on 8 minutes** | C with `max_time_minutes` 8, which is also P2 plus C's two prompt changes | Built 2026-11-12. Its first GPU run, a 6-task test, is under way (E10) |
 | **L, change list** | B plus a change list before the first edit, one search for the changed names afterwards, and whole-function edits | Same as C: waiting for E8, never run on a GPU, and on 7 minutes |
 | P1b, no test suite | B without the pytest step | Dropped on 2026-11-11, because an effect of 1 or 2 tasks can't be read on the leaderboard |
 
@@ -138,9 +139,7 @@ P2 took about a day to score, so P3's score may land before Friday's slot closes
 
 Each run starts only after you confirm the remaining quota, and runs go one at a time. Two runs at once each use quota, and a run cut off by the quota saves nothing.
 
-**Before the reset (about 2 hours).** One 6-task shakedown, two at most:
-- **C8 first.** C has never run on a GPU. The shakedown checks that the pinned issue arrives in the prompt and measures C's time per call against P2's. The repeated issue and the state line both add tokens to every call, and time is the scarce resource.
-- **T1 second, if quota allows.** Check that time per call falls and that the coder still edits.
+**Before the reset.** 2 h 13 min of the 30 h were left on 2026-11-12, and the quota resets about 40 hours later. Only C8's 6-task test runs, as a single notebook (E10). T1 needs no test: it changes one setting and can't break the bundle's structure.
 
 **After the reset: E8, rebased on 8 minutes.**
 - P2 is the baseline on the 37 large-fix tasks, followed by C8 and L8. They run one at a time, about 3.5 hours each.
@@ -273,6 +272,7 @@ The risk is that a forced early edit anchors the run on a wrong guess.
 | P3, 9 minutes | `c8b18a6b59d8` | `bundles/p3-nine-minutes/submission/` | B with `max_time_minutes` 9 and the prompt's budget line to match |
 | P1b, no test suite | `c352a85609f0` | `bundles/p1b-no-tests/submission/` | B without the pytest step: after the first edit, it checks only that the package imports |
 | C, memory | `8caf59e5ca21` | `bundles/c-memory/submission/` | B plus a state line at the start of every thinking step, and the issue pinned at the end of the prompt with `{problem_description}` |
+| C8, memory on 8 minutes | `438fc4be6b8b` | `bundles/c8-memory/submission/` | C with `max_time_minutes` 8 and the prompt's budget line to match. Equivalently, P2 plus C's two prompt changes |
 | L, change list | `45f9fd6cf468` | `bundles/l-change-list/submission/` | B plus a change list in the thinking before the first edit (twins, aliases, other constructors, re-exports), one search for the changed names once the listed edits are done, and whole-function heredoc edits. The finish step checks the diff against the list |
 | D3, toolkit | `8ab357e5b9ee` | `bundles/d3-toolkit/submission/` | Experiment 02's D3, unchanged, for the calibration. Dev 13 of 30; public 8 of 58 |
 
@@ -288,6 +288,7 @@ Each arm apart from B and D3 is byte for byte B outside the change described.
 | P3 | `c8b18a6b59d8efbe09e471b400e4efdf6444ab521727359269c8afb6d9a96b6f` |
 | P1b | `c352a85609f0d1737d2ba26f2c36d4a4c5d9688315a6772f7b8caff0bdf3d367` |
 | C | `8caf59e5ca212b10e5b8b8b402a9ff8b124a1205ad0fa58257f987e5694606b0` |
+| C8 | `438fc4be6b8b7bd5702f29e31b619e3b820a6b5b77ca8664380abd773b25fd7c` |
 | L | `45f9fd6cf46868070b993b3974c626dbbb4bdc7d3614c4851619b2de411ac6ab` |
 | D3 | `8ab357e5b9ee9b0d763d017b98e83a28259ab57d2452ae6bc7797cf7361e8470` |
 
@@ -547,6 +548,40 @@ OOD-45 is mostly small fixes, so it checks that a change doesn't hurt small fixe
   Less familiar code means more thinking per step.
 
 **What we can't tell.** Kaggle reports only the total and records no finishing time, so the hidden runs' timing can't be measured.
+
+#### E10. C8's first GPU run: 6 disguised tasks
+
+The run is `bomera/experiment-03-arm-c8-memory-disguised` v1, on L4×4, pushed on 2026-11-12 as the only GPU session. It uses `dev-set-disguised-shakedown-6.txt`: the disguised copies of the six tasks E3 used.
+
+| Task | Original |
+| :--- | :--- |
+| quickserve_15030 | fastapi_15030 |
+| quickserve_9555 | fastapi_9555 |
+| tessel_3535 | rich_3535 |
+| tessel_3052 | rich_3052 |
+| fetchkit_7205 | requests_7205 |
+| netio_3672 | httpx_3672 |
+
+B's disguised run (E6) kept per-call logs for these tasks, so the comparison is like for like. B's numbers on them:
+- a mean agent time of 225 s;
+- 8.89 s of model time per call;
+- a patch in 6 of 6 tasks;
+- 3 solved: quickserve_9555, fetchkit_7205 and netio_3672;
+- first-call prompts of 2,267 to 3,497 tokens.
+
+**How to read it.** This was written before the result. Six tasks can't measure a solve rate, so the solved count is reported but decides nothing.
+
+| Check | Pass |
+| :--- | :--- |
+| The issue arrives | Every task's first call has more prompt tokens than B's on the same task, by about the issue's length. The prompt holds the issue text, not the literal `{problem_description}` |
+| Nothing breaks | A patch in at least 5 of 6 tasks, and no agent errors other than the time cap |
+| Time per step | Model time per call no more than 15% above B's, so 10.2 s or less |
+| State line | Reported if the traces show the thinking text; it decides nothing |
+
+What each outcome leads to:
+- **Every check passes:** C8 can take a slot, which section 3.1 offers if P3 draws 12 to 14. It joins E8 after the reset.
+- **The issue is missing, or something breaks:** fix it before any slot.
+- **Only the time check fails:** C8 costs time that the hidden set doesn't have. A lighter version keeps the pinned issue and drops the state line.
 
 ### D. Background
 
