@@ -32,6 +32,7 @@ Older notebooks and scripts that mention `results.md` mean this file.
 | 11-10 | P1 | B with an issue check in place of pytest | 0.12 (7) |
 | 11-11 | **P2** | **B with 8 minutes** | **0.22 (13)** |
 | 11-12 | P3 | B with 9 minutes | 0.13 (8) |
+| 11-13 | P2, draw 2 | P2 again, byte for byte | Pending |
 
 The public board on 2026-11-10 (forum topic 757588) had:
 - 1 team at 0.29;
@@ -50,7 +51,7 @@ The public board on 2026-11-10 (forum topic 757588) had:
 | P1b, no test suite | B without the pytest step | Dropped on 2026-11-11, because an effect of 1 or 2 tasks can't be read on the leaderboard |
 
 **Waiting on:**
-- **Friday's slot.** By the rule written before P3's result, it goes to P2 again (section 3.1).
+- **P2's second draw,** submitted 2026-11-13 as ref `58301699`. Its reading rule is in section 3.1.
 - **The weekly GPU quota.** It resets on Friday 13 November at 23:59. About 2 hours were left at the last count.
 
 ---
@@ -119,7 +120,7 @@ There is one slot per UTC day, and an unused slot is lost.
 | Date | Slot | Status |
 | :--- | :--- | :--- |
 | Thu 12 | P3, 9 minutes | Submitted, ref `58263479` |
-| Fri 13 | P2 again: P3 drew 8, and the rule for 11 or fewer says resubmit P2 | Waiting for your go |
+| Fri 13 | P2 again: P3 drew 8, and the rule for 11 or fewer says resubmit P2 | Submitted, ref `58301699` |
 | Sat 14 onwards | One per day | From section 3.2 and E8 |
 
 **How to read P3.** This was written before the result. P2 drew 13, and one draw varies by about 1 to 2 tasks.
@@ -328,6 +329,7 @@ Each arm apart from B and D3 is byte for byte B outside the change described.
 | P1 | 2026-11-10 12:19 UTC | `58200528` | [`experiment-03-submit-p1-issue-check`](https://www.kaggle.com/code/bomera/experiment-03-submit-p1-issue-check) v1 | Local, committed and Kaggle all `dac84181a741…` | 0.12 (7 of 58), seen 11-11 |
 | P2 | 2026-11-11 04:26 UTC | `58224845` | [`experiment-03-submit-p2-eight-minutes`](https://www.kaggle.com/code/bomera/experiment-03-submit-p2-eight-minutes) v1 | Committed and Kaggle `d630add91fc9…` | 0.22 (13 of 58), seen 11-12 |
 | P3 | 2026-11-12 06:18 UTC | `58263479` | [`experiment-03-submit-p3-nine-minutes`](https://www.kaggle.com/code/bomera/experiment-03-submit-p3-nine-minutes) v1 | Local and Kaggle `c8b18a6b59d8…` | 0.13 (8 of 58), seen 11-13 |
+| P2, draw 2 | 2026-11-13 08:09 UTC | `58301699` | [`experiment-03-submit-p2-eight-minutes`](https://www.kaggle.com/code/bomera/experiment-03-submit-p2-eight-minutes) v1, the same output as draw 1 | Kaggle output re-downloaded, `d630add91fc9…` | Pending |
 
 Earlier submissions came from experiments 01 and 02. Their refs are listed with the experiment that made each one:
 
