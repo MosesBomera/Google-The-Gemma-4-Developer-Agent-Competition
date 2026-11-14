@@ -27,6 +27,8 @@ So experiment 04 changes two things:
 | **L8, names file** | `aa95e0624722` | P2 plus a names-and-places file before the first edit, one search for the changed names afterwards, whole-function edits, and a finish step that checks the diff against the file. Output guard 4,096 | Goes at the agent's most common mistake (section 2.1) |
 | **C8G, issue kept in view** | `6495d05dd379` | Experiment 03's C8 with the output guard: P2 plus a state line at the start of every thinking step, and the issue repeated at the end of the prompt | Compaction drops the issue (section 2.2) |
 
+| **C8S, dark horse** | `289b0ef847c7` | C8G plus all of L8, with the state line and the names file each shown as a filled-in example rather than described | Our two best-backed ideas together, delivered the way digest section 3.2 says gets followed (section 2.3) |
+
 Each arm is byte for byte P2 outside the change described.
 
 **The output guard** is `max_output_tokens` 4,096 instead of 8,192.
@@ -56,6 +58,22 @@ Each arm is byte for byte P2 outside the change described.
 - C8 copies the issue into the standing instructions, which compaction keeps.
 - Experiment 03's six-task test (E10) solved the same 3 tasks as B. The issue arrived, nothing broke, and time per call matched B's apart from one runaway closing message. The guard is the fix experiment 03 proposed for that runaway.
 - **Expect a modest effect.** Runs that never needed a summary solved 63% of tasks, against 36% for runs that did (125691). Most of that gap comes from long runs failing more often anyway (125712), so keeping the issue in view can recover only part of it.
+
+### 2.3 C8S: the two leads together, shown rather than told
+
+**Why a combination.** One leaderboard draw varies by about 2 tasks, so a dark horse only shows if its gain is large. C8S stacks the two ideas with the best outside evidence:
+- the issue kept in view (C8G);
+- the names step (L8).
+
+**The delivery, from digest section 3.2:**
+- **The state line is a filled-in example,** not a description: *State. Read: headers.py, test_headers.py. Edited: headers.py. Last check: 2 tests fail. Next: fix the error message.* Templates get used where general rules get ignored (118971). Experiment 03's six-task test hints that C8's described state line was skipped: thinking per call stayed at 618 characters against B's 620.
+- **The names file is also shown filled in,** with NAMES and PLACES labels and one worked example, at the one moment it is due.
+
+Its prompt is 4,313 characters, under the 4,677 limit. Only `prompts/system.md` differs from C8G.
+
+**Before it takes a slot,** both of these must hold:
+- **L8's round-1 run passes the time check** in 3.3, because the names step adds a call to every task. If it fails, C8S is rebuilt without the names parts, keeping only the template state line.
+- **Neither L8's nor C8G's round-1 run breaks,** meaning a patch in at least 16 of 19 tasks and no agent errors other than the caps.
 
 ---
 
@@ -146,7 +164,7 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 1. `sh kaggle/push.sh inputs` creates `bomera/g4dac-experiment-04-inputs`. **Done 2026-11-14.**
 2. `sh kaggle/push.sh check p2-eight-minutes-swing` runs check mode on CPU. Record the result in 3.1. **Passed 2026-11-14: 0 of 19 unfixed, 19 of 19 with the reference patch.**
 3. Confirm the GPU quota. It reset on Friday 13 November at 23:59, and all 30 hours were left on 2026-11-14. **Use it sparingly:** round 1 alone first, about 4.8 hours, and round 2 only after round 1 is read.
-4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`.
+4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`. **P2 pushed 2026-11-14 08:12 UTC as v2.**
 5. Round 2, the same.
 6. Read each run against 3.3, here, before the next decision.
 
@@ -157,7 +175,7 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Date | Slot | Status |
 | :--- | :--- | :--- |
 | Sat 14 | C8G, unchanged | Submitted, ref `58336412` (appendix C) |
-| Sun 15 | A dark horse: C8G plus ideas from digest section 3.2 | To be built and approved |
+| Sun 15 | C8S, the dark horse (section 2.3) | Built 2026-11-14. Waiting for its two conditions and your approval |
 | Mon 16 onwards | One per day | From the local runs and the dark horses |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 needs its round-1 run first.** It has never run on a GPU, and it adds a call to every task, which matters for the 12-hour limit.
@@ -211,8 +229,9 @@ The private score is the better of our two final submissions (forum topic 752220
 | P2 | `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c` | `bundles/p2-eight-minutes/submission/` |
 | L8 | `aa95e0624722dc3f7c1530f89ff1b738fbb4e75b6b617eab7a6690cb5dc410f3` | `bundles/l8-names/submission/` |
 | C8G | `6495d05dd379a17d54cdebcd72e7b166ae25335bf42a7b4b1509ff45bce2b1b1` | `bundles/c8-memory-guard/submission/` |
+| C8S | `289b0ef847c7c12854bdfa4946c2a72d008f0ad835198915b1b29097eeaf63d9` | `bundles/c8s-show/submission/` |
 
-All three submit notebooks were run locally on 2026-11-14. Each zip validated and matched its hash.
+All four submit notebooks were run locally on 2026-11-14. Each zip validated and matched its hash.
 
 **How a submission is made:**
 1. `python3 make_submit_notebook.py ARM` writes `submit-ARM.ipynb`. It refuses to finish unless the zip's SHA-256 matches the hash above.
