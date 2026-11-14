@@ -86,6 +86,8 @@ Our lineage solves more of the easier tasks than the map's agent does.
 
 **Before the first agent run:** check mode, on CPU, must show the no-op patch failing and the reference patch passing on all 19 tasks. Any task that fails is dropped and recorded here, and the set keeps its rule.
 
+**Check mode passed on 2026-11-14** (`bomera/experiment-04-arm-p2-eight-minutes-swing` v1, CPU). The no-op patch resolved 0 of 19 tasks and the reference patch 19 of 19, including the 8 tasks our sandbox had never graded. No task is dropped.
+
 **What the set can't do:**
 - It is mostly small single-file fixes, with a median of 7 changed lines, while the hidden set leans toward larger ones (digest, section 3.4).
 - It tests whether an idea helps on borderline tasks. It can't show gains on large fixes.
@@ -142,7 +144,7 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 ### 4.1 Steps
 
 1. `sh kaggle/push.sh inputs` creates `bomera/g4dac-experiment-04-inputs`. **Done 2026-11-14.**
-2. `sh kaggle/push.sh check p2-eight-minutes-swing` runs check mode on CPU. Record the result in 3.1. **Pushed 2026-11-14 as v1.**
+2. `sh kaggle/push.sh check p2-eight-minutes-swing` runs check mode on CPU. Record the result in 3.1. **Passed 2026-11-14: 0 of 19 unfixed, 19 of 19 with the reference patch.**
 3. Confirm the GPU quota. It reset on Friday 13 November at 23:59, and all 30 hours were left on 2026-11-14. **Use it sparingly:** round 1 alone first, about 4.8 hours, and round 2 only after round 1 is read.
 4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`.
 5. Round 2, the same.
@@ -227,6 +229,7 @@ All three submit notebooks were run locally on 2026-11-14. Each zip validated an
 - the names now say 04;
 - the arms are this experiment's;
 - the disguised-set parts are removed;
+- the run notebook keeps each model call's thinking text as well as its length, so the runs can show whether C8G writes its state line;
 - a `dev-set-swing` list names its notebook `-swing`.
 
 The scorer-like sandbox, the agent loop and the grading are untouched.

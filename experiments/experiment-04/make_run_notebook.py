@@ -94,6 +94,10 @@ def main() -> int:
          f"'Push with sh kaggle/push.sh run {name}, which pins the starter image.'"),
         ("str(WORKING_DIR / f'experiment-02-{RUN_NAME}-{MODE}-results')", "str(WORKING_DIR / f'experiment-04-{RUN_NAME}-{MODE}-results')"),
         ("'experiment': '02',", "'experiment': '04',"),
+        # Experiment 04: keep the thinking text of every call, not only its length, so the runs can show
+        # whether C8G writes its state line and when L8 writes its names file.
+        ('                reasoning_chars=len(reasoning),\n',
+         '                reasoning_chars=len(reasoning),\n                reasoning=reasoning,\n'),
     ] + (ood45_replacements() if ood45 else [])
     nb = json.loads(TEMPLATE.read_text(encoding='utf-8'))
     sources = [''.join(c['source']) for c in nb['cells']]
