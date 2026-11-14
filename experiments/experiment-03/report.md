@@ -1,6 +1,6 @@
 # Experiment 03: Report
 
-**Last updated:** 2026-11-13.
+**Last updated:** 2026-11-14.
 
 This is the one report for experiment 03. It replaces four earlier files, which remain in git history:
 - the brainstorm report of 2026-11-07;
@@ -18,7 +18,7 @@ Older notebooks and scripts that mention `results.md` mean this file.
 
 ## 1. Where we stand
 
-**Best score: P2, 0.22 (13 of 58), submitted 2026-11-11.** P2 is arm B with an 8-minute cap instead of 7. Every 7-minute bundle we have submitted drew 7 to 9. **P3, with 9 minutes, drew 8, so P2's 13 is now in doubt.** A second draw of P2 is the next step (section 3.1).
+**Best score: P2, 0.22 (13 of 58), submitted 2026-11-11.** P2 is arm B with an 8-minute cap instead of 7. **Resubmitted byte for byte, P2 drew 9.** P3, with 9 minutes, drew 8. So the 13 was mostly luck. Apart from that one draw, every working bundle we have submitted drew 7 to 9. The 13 still stands on the public board (section 3.1).
 
 **Our leaderboard history.** Score = floor(100 × solved / 58) / 100, so one task is worth about 0.017.
 
@@ -32,7 +32,7 @@ Older notebooks and scripts that mention `results.md` mean this file.
 | 11-10 | P1 | B with an issue check in place of pytest | 0.12 (7) |
 | 11-11 | **P2** | **B with 8 minutes** | **0.22 (13)** |
 | 11-12 | P3 | B with 9 minutes | 0.13 (8) |
-| 11-13 | P2, draw 2 | P2 again, byte for byte | Pending |
+| 11-13 | P2, draw 2 | P2 again, byte for byte | 0.15 (9) |
 
 The public board on 2026-11-10 (forum topic 757588) had:
 - 1 team at 0.29;
@@ -50,9 +50,9 @@ The public board on 2026-11-10 (forum topic 757588) had:
 | **L, change list** | B plus a change list before the first edit, one search for the changed names afterwards, and whole-function edits | Same as C: waiting for E8, never run on a GPU, and on 7 minutes |
 | P1b, no test suite | B without the pytest step | Dropped on 2026-11-11, because an effect of 1 or 2 tasks can't be read on the leaderboard |
 
-**Waiting on:**
-- **P2's second draw,** submitted 2026-11-13 as ref `58301699`. Its reading rule is in section 3.1.
-- **The weekly GPU quota.** It resets on Friday 13 November at 23:59. About 2 hours were left at the last count.
+**Settled since the last update:**
+- **P2's second draw,** submitted 2026-11-13 as ref `58301699`, drew 9 (seen 2026-11-14). Its reading is in section 3.1.
+- **The weekly GPU quota** reset on Friday 13 November at 23:59. Check what's left before any run.
 
 ---
 
@@ -60,26 +60,32 @@ The public board on 2026-11-10 (forum topic 757588) had:
 
 These are ordered by how much they should steer what we do next.
 
-**1. The time cap may bind on the hidden set, but P3 puts that in doubt** (E9).
+**1. The time cap probably isn't the lever: P2's 13 didn't repeat** (E9).
 - **For:**
   - P2 changed one thing, 7 minutes to 8, and drew 13 against B's 9.
   - A public bundle with the same budget (28 calls, 8 minutes) and an unrelated prompt also drew 0.22.
   - Model generation is 97% of agent time, so the cap limits how much the model can write. One more minute buys about 2,000 output tokens, which is 4 to 6 more steps for a heavy-thinking run.
   - On dev the cap rarely binds: 2 to 4 runs in 30. Renaming the dev repositories doubled the share of runs at the cap, which points to unfamiliar hidden code hitting it more often.
-- **Against:** P3, at 9 minutes, drew 8.
+- **Against:**
+  - P3, at 9 minutes, drew 8.
+  - P2 itself, resubmitted byte for byte, drew 9.
 - **Why that matters:**
   - A higher cap changes only the runs that reach the old one, so the ninth minute can't by itself lose tasks that finished sooner.
   - P3 got a score, so it didn't run past the 12-hour limit. Staff say a run past it scores nothing (forum topic 743063).
-  - That leaves two explanations. The leaderboard may vary more than our dev runs suggest, which would make P2's 13 partly luck. Or the budget stated in the prompt may change how the model paces itself.
-- **Status:** unresolved. P2's second draw is the test.
-- If the finding holds, it is a budget change that doesn't depend on the repository, so it is the finding most likely to carry over to the private half.
+  - The same bundle drew 13 and then 9, so one draw moves by 4 tasks on its own.
+- **Status:** settled as far as the leaderboard can settle it. P2's two draws average 11, and B's one draw is 9. That gap is within the leaderboard's noise.
+- 8 minutes stays harmless, but it is not a proven gain. It also leaves less of the 12-hour limit for any change that lengthens runs.
 
 **2. Dev scores don't predict the leaderboard, and our runs barely vary.**
 - Dev scores of 9 to 13 out of 30 all became 7 to 9 out of 58.
 - A renamed, history-free copy of the dev set scored the same as the original (E6). So name recall isn't the gap, and the disguised set isn't a better proxy.
 - Paired runs differ on only 1 to 3 tasks in 30, even between different bundles. One 58-task draw therefore varies by about 1 to 2 tasks.
-- P2's 13 and P3's 8 suggest the leaderboard varies more than that. The hidden set may have more borderline tasks than dev, and a public bundle resubmitted unchanged fell by 4 (forum topic 757588).
-- A single difference of 3 or 4 on the leaderboard is now only a lead. It needs a second draw.
+- The leaderboard varies more than that.
+  - P2 drew 13 and then 9 with the same zip.
+  - A public bundle resubmitted unchanged fell by 4 (forum topic 757588).
+  - Across the paper-track writeups, the same bundle varies with an SD of about 1.7 tasks (`docs/paper-track-writeups-digest.md`, section 1).
+  - Our eight draws from working bundles (8, 9, 8, 9, 7, 13, 8, 9) have an SD of 1.8, which fits a single mean of about 9.
+- A single difference of 3 or 4 on the leaderboard is only a lead. Telling apart two bundles 2 tasks apart takes about 12 draws each, so the leaderboard can confirm only large gains.
 
 **3. Where we lose doesn't depend on the repository** (E7, 94 unsolved runs).
 
@@ -141,6 +147,13 @@ There is one slot per UTC day, and an unused slot is lost.
 | 12 or more | The 8-minute gain is real. P3's 8 then points to the stated 9 minutes changing the model's pacing, or to bad luck | Stay at 8 minutes. C8 with the output guard and L8 compete on top of P2 |
 | 10 or 11 | P2 is likely a little better than B, by about 1 to 3 tasks. Luck inflated the 13 | P2 stays the base. Ideas are judged on more than one draw |
 | 9 or fewer | The 13 was luck, and time isn't the lever | The lineage sits at 8 to 9, and we need a different kind of idea. P2's 13 still stands on the public board |
+
+**P2's second draw was 9,** so the third row applies.
+- The 13 was luck, and time isn't the lever.
+- The lineage sits at 8 to 9, and we need a different kind of idea.
+- P2's 13 still stands on the public board.
+
+Experiment 04 picks this up.
 
 **Friday's slot, chosen by P3's score.** P3 came in at 8, so the third row applies.
 
@@ -240,8 +253,8 @@ The risk is that a forced early edit anchors the run on a wrong guess.
 | Pacing settings | B | 9 of 58 |
 | Checking toolkit | D, then D3 | 5, then 8 |
 | An issue check in place of pytest | P1 | 7. Confounded by reproduction loops (E3) |
-| 8 minutes | P2 | **13** |
-| 9 minutes | P3 | Pending |
+| 8 minutes | P2 | **13**, then 9 on a byte-for-byte resubmission |
+| 9 minutes | P3 | 8 |
 
 **Built, waiting for a gate or a rebuild:**
 - C, memory: the pinned issue and the state line (ideas 2 and 5 of the original nine);
@@ -329,7 +342,7 @@ Each arm apart from B and D3 is byte for byte B outside the change described.
 | P1 | 2026-11-10 12:19 UTC | `58200528` | [`experiment-03-submit-p1-issue-check`](https://www.kaggle.com/code/bomera/experiment-03-submit-p1-issue-check) v1 | Local, committed and Kaggle all `dac84181a741…` | 0.12 (7 of 58), seen 11-11 |
 | P2 | 2026-11-11 04:26 UTC | `58224845` | [`experiment-03-submit-p2-eight-minutes`](https://www.kaggle.com/code/bomera/experiment-03-submit-p2-eight-minutes) v1 | Committed and Kaggle `d630add91fc9…` | 0.22 (13 of 58), seen 11-12 |
 | P3 | 2026-11-12 06:18 UTC | `58263479` | [`experiment-03-submit-p3-nine-minutes`](https://www.kaggle.com/code/bomera/experiment-03-submit-p3-nine-minutes) v1 | Local and Kaggle `c8b18a6b59d8…` | 0.13 (8 of 58), seen 11-13 |
-| P2, draw 2 | 2026-11-13 08:09 UTC | `58301699` | [`experiment-03-submit-p2-eight-minutes`](https://www.kaggle.com/code/bomera/experiment-03-submit-p2-eight-minutes) v1, the same output as draw 1 | Kaggle output re-downloaded, `d630add91fc9…` | Pending |
+| P2, draw 2 | 2026-11-13 08:09 UTC | `58301699` | [`experiment-03-submit-p2-eight-minutes`](https://www.kaggle.com/code/bomera/experiment-03-submit-p2-eight-minutes) v1, the same output as draw 1 | Kaggle output re-downloaded, `d630add91fc9…` | 0.15 (9 of 58), seen 11-14 |
 
 Earlier submissions came from experiments 01 and 02. Their refs are listed with the experiment that made each one:
 
@@ -350,6 +363,7 @@ Earlier submissions came from experiments 01 and 02. Their refs are listed with 
   It drew 7, but E3 showed a confound: the issue check cost solves through reproduction loops. A gap of 2 is also within noise. So P1 doesn't settle the question about tests.
 - **P2:** above 9 would mean the 7-minute cap costs tasks on the hidden set; 8 or 9 would mean it doesn't. It drew 13 (E9).
 - **P3:** 15 or more, more time pays; 12 to 14, no gain beyond 8; 11 or fewer, doubt on P2's 13; no score, the 12-hour limit (section 3.1). It drew 8, which is the third case.
+- **P2, draw 2:** 12 or more, the 8-minute gain is real; 10 or 11, P2 is a little better than B; 9 or fewer, the 13 was luck and time isn't the lever (section 3.1). It drew 9, which is the third case.
 
 **Timing projection.** Experiment 01's formula for 120 tasks is (start-up + Σ min(agent seconds, cap) × 120 / n + 30 × 120) / 3600 hours.
 - B projected 8.86 h at 7 minutes.
@@ -575,6 +589,11 @@ OOD-45 is mostly small fixes, so it checks that a change doesn't hurt small fixe
 - What is left is luck, or pacing set by the stated budget.
 - By our dev-based noise figures, a gap of 5 between P2 and P3 is unlikely. So either the leaderboard varies more than dev runs do, or the stated budget matters.
 - The 1-in-10 to 1-in-150 estimate above rested on dev noise. It is likely too confident.
+
+**Update, 2026-11-14: P2's second draw, byte for byte, drew 9.**
+- The same zip drew 13 and then 9. The leaderboard's noise, not the extra minute, explains most of the 13.
+- With an SD of about 1.7 to 1.8 tasks per draw, the 13 sits about 2 SD above our mean of 9. That is what you'd expect as the best of eight draws.
+- The answer to "is it luck?" above is now: mostly yes.
 
 #### E10. C8's first GPU run: 6 disguised tasks
 
