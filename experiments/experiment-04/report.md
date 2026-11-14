@@ -26,8 +26,7 @@ So experiment 04 changes two things:
 | **P2, base** | `d630add91fc9` | Experiment 03's P2, byte for byte: B with 8 minutes | The base. It averages 11 over two draws, and nothing shows 8 minutes hurts |
 | **L8, names file** | `aa95e0624722` | P2 plus a names-and-places file before the first edit, one search for the changed names afterwards, whole-function edits, and a finish step that checks the diff against the file. Output guard 4,096 | Goes at the agent's most common mistake (section 2.1) |
 | **C8G, issue kept in view** | `6495d05dd379` | Experiment 03's C8 with the output guard: P2 plus a state line at the start of every thinking step, and the issue repeated at the end of the prompt | Compaction drops the issue (section 2.2) |
-
-| **C8S, dark horse** | `289b0ef847c7` | C8G plus all of L8, with the state line and the names file each shown as a filled-in example rather than described | Our two best-backed ideas together, delivered the way digest section 3.2 says gets followed (section 2.3) |
+| **C8S, dark horse** | `296dbb00bae7` | C8G with its state line shown as a filled-in example rather than described. Rebuilt on 2026-11-14 without L8's parts, because L8 failed the time check | C8G's state line, delivered the way digest section 3.2 says gets followed (section 2.3) |
 
 Each arm is byte for byte P2 outside the change described.
 
@@ -59,21 +58,23 @@ Each arm is byte for byte P2 outside the change described.
 - Experiment 03's six-task test (E10) solved the same 3 tasks as B. The issue arrived, nothing broke, and time per call matched B's apart from one runaway closing message. The guard is the fix experiment 03 proposed for that runaway.
 - **Expect a modest effect.** Runs that never needed a summary solved 63% of tasks, against 36% for runs that did (125691). Most of that gap comes from long runs failing more often anyway (125712), so keeping the issue in view can recover only part of it.
 
-### 2.3 C8S: the two leads together, shown rather than told
+### 2.3 C8S: the state line, shown rather than told
 
-**Why a combination.** One leaderboard draw varies by about 2 tasks, so a dark horse only shows if its gain is large. C8S stacks the two ideas with the best outside evidence:
-- the issue kept in view (C8G);
-- the names step (L8).
+**Rebuilt on 2026-11-14.**
+- **The first build** stacked C8G and all of L8, with the names file also shown as a filled-in example. Its hash was `289b0ef847c7`; it never ran and was never submitted.
+- **Why it changed:** its first condition for a slot was that L8 pass the time check. L8 failed it (section 3.4), so C8S was rebuilt as this section said it would be: C8G with only the template state line.
+- **What differs from C8G:** only the four lines of the state-line paragraph in `prompts/system.md`. Its prompt is 3,227 characters, under the 4,677 limit.
 
 **The delivery, from digest section 3.2:**
-- **The state line is a filled-in example,** not a description: *State. Read: headers.py, test_headers.py. Edited: headers.py. Last check: 2 tests fail. Next: fix the error message.* Templates get used where general rules get ignored (118971). Experiment 03's six-task test hints that C8's described state line was skipped: thinking per call stayed at 618 characters against B's 620.
-- **The names file is also shown filled in,** with NAMES and PLACES labels and one worked example, at the one moment it is due.
+- **The state line is a filled-in example,** not a description: *State. Read: headers.py, test_headers.py. Edited: headers.py. Last check: 2 tests fail. Next: fix the error message.*
+- Templates get used where general rules get ignored (118971).
+- Experiment 03's six-task test hints that C8's described state line was skipped: thinking per call stayed at 618 characters against B's 620. C8G's round-1 run logs the thinking text, so it shows directly how often the described line is written.
 
-Its prompt is 4,313 characters, under the 4,677 limit. Only `prompts/system.md` differs from C8G.
+**It is a smaller swing than first planned.** It changes how one instruction is delivered, so a gain large enough to see in one draw is unlikely. Its slot is a draw of the C8G line with a state line the agent is more likely to follow.
 
-**Before it takes a slot,** both of these must hold:
-- **L8's round-1 run passes the time check** in 3.3, because the names step adds a call to every task. If it fails, C8S is rebuilt without the names parts, keeping only the template state line.
-- **Neither L8's nor C8G's round-1 run breaks,** meaning a patch in at least 16 of 19 tasks and no agent errors other than the caps.
+**Before it takes a slot:**
+- ~~L8's round-1 run passes the time check in 3.3.~~ Failed, hence the rebuild.
+- **Neither L8's nor C8G's round-1 run breaks,** meaning a patch in at least 16 of 19 tasks and no agent errors other than the caps. L8's didn't break: 16 patches, no errors. C8G's run was pushed at 12:08 UTC.
 
 ---
 
@@ -161,17 +162,18 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 
 | | P2 | L8 | C8G |
 | :--- | ---: | ---: | ---: |
-| Kaggle run | v2 | v1 | |
-| Solved, of 19 | **14** | | |
-| Patches | 17 | | |
-| Mean agent time | 244 s | | |
-| Stops at the 28-call cap | 5 | | |
-| Stops at the 8-minute cap | 0 | | |
-| Agent errors | 0 | | |
-| Model time per call | 8.28 s | | |
-| Runaway calls | 0 | | |
-| Kernel wall time, the GPU time used | 85 min (1.42 h) | | |
-| vLLM start-up | 358 s | | |
+| Kaggle run | v2 | v1 | v1 |
+| Solved, of 19 | **14** | **11** | |
+| Patches | 17 | 16 | |
+| Mean agent time | 244 s | 285 s (+17%) | |
+| Stops at the 28-call cap | 5 | 12 | |
+| Stops at the 8-minute cap | 0 | 0 | |
+| Agent errors | 0 | 0 | |
+| Model time per call | 8.28 s | 9.09 s | |
+| Runaway calls | 0 | 0 | |
+| Kernel wall time, the GPU time used | 85 min (1.42 h) | 98 min (1.64 h) | |
+| vLLM start-up | 358 s | 361 s | |
+| Names file before the first edit | | 10 of 19 | |
 
 **P2's run (2026-11-14, 08:12 to about 09:40 UTC).**
 - **Time:** 85 minutes of GPU, under the 1.6 hours planned:
@@ -186,6 +188,25 @@ P2's projected run already came within about 25 minutes of the limit (experiment
   - The +4 bar over two runs is still reachable. Whether to keep the set for round 2 is decided after round 1, because changing it would break the pairing with P2's run.
 - **On these tasks the call cap binds, not the time cap:** 5 of 19 runs stopped at 28 calls, and none at 8 minutes. L8 and C8S add a call to every task, so their call-cap stops are worth watching alongside the time check.
 
+**L8's run (2026-11-14, 10:14 to about 11:55 UTC): it fails the time check and the mechanism check.**
+- **Solves: 11 against P2's 14, net −3.** It lost fastapi_9425, fastapi_9753 and rich_3676, and gained none of P2's five misses. One run's difference has an SD of about 2.6 (section 3.2), so the solves alone don't settle it. The checks below do.
+- **Time check, failed.** Mean agent time was 285 s, 17% above P2's 244 s; the limit is 10%. No run hit the 8-minute cap, so that half passes.
+- **Mechanism check, failed.** `/tmp/names.txt` was written before the first edit in 10 of 19 tasks (53%), against the 75% required. Of the other 9:
+  - in 5, the agent was still reading and searching at call 28, so it reached its first edit at the very end of the budget or not at all;
+  - in 4, it edited without writing the file first, which is 21% of tasks, under the quarter that would call for the template version.
+- **It ran out of calls.** 12 runs stopped at the 28-call cap, against P2's 5. Its first edit came later (median call 15, against P2's 13; at call 20 or later in 8 tasks, against 5).
+  - fastapi_9425 shows it most clearly: P2 edited at call 12 and solved it; L8 searched for all 28 calls and left no patch.
+  - The three lost tasks all ended at the call cap.
+- **Model time per call rose 10%,** from 8.28 s to 9.09 s. Each call wrote more: 308 output tokens against 279, and 763 characters of thinking against 664. Prompts were about the same length, 8,286 tokens against 8,163.
+- **No break:** 16 patches, no agent errors and no runaways.
+- **GPU:** 98 minutes, 1.64 hours.
+
+**What follows from L8:**
+- **C8S is rebuilt without the names parts** (section 2.3), as its first condition said.
+- **L8 doesn't get a round 2 as built.** With the time check failed, it can't be promoted however round 2 goes, so a second run would spend 1.6 hours to learn nothing that changes a decision.
+- **The template fallback isn't worth building as it stands.** The file was skipped in only 4 tasks. Mostly the extra searching and the extra calls crowded it out, and a template would keep the same cost.
+- **The lesson for every arm:** on these tasks the call cap binds, so anything that adds calls or searching before the first edit costs solves. That reopens the call budget (section 5).
+
 ---
 
 ## 4. Plan
@@ -195,8 +216,8 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 1. `sh kaggle/push.sh inputs` creates `bomera/g4dac-experiment-04-inputs`. **Done 2026-11-14.**
 2. `sh kaggle/push.sh check p2-eight-minutes-swing` runs check mode on CPU. Record the result in 3.1. **Passed 2026-11-14: 0 of 19 unfixed, 19 of 19 with the reference patch.**
 3. Confirm the GPU quota. It reset on Friday 13 November at 23:59, and all 30 hours were left on 2026-11-14. **Use it sparingly:** round 1 alone first, about 4.8 hours, and round 2 only after round 1 is read.
-4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`. **P2 pushed 2026-11-14 08:12 UTC as v2 and done in 85 minutes; L8 pushed 10:14 UTC as v1.**
-5. Round 2, the same.
+4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`. **P2 pushed 2026-11-14 08:12 UTC as v2 and done in 85 minutes. L8 pushed 10:14 UTC as v1 and done in 98 minutes; it failed the time check (3.4). C8G pushed 12:08 UTC as v1.**
+5. Round 2, the same, without L8 (3.4).
 6. Read each run against 3.3, here, before the next decision.
 
 ### 4.2 Leaderboard slots
@@ -206,10 +227,10 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Date | Slot | Status |
 | :--- | :--- | :--- |
 | Sat 14 | C8G, unchanged | Submitted, ref `58336412` (appendix C) |
-| Sun 15 | C8S, the dark horse (section 2.3) | Built 2026-11-14. Waiting for its two conditions and your approval |
+| Sun 15 | C8S, rebuilt as C8G with the template state line (section 2.3) | Rebuilt 2026-11-14 after L8 failed the time check. Waiting for C8G's run not to break, and for your approval |
 | Mon 16 onwards | One per day | From the local runs and the dark horses |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
-- **L8 needs its round-1 run first.** It has never run on a GPU, and it adds a call to every task, which matters for the 12-hour limit.
+- **L8 takes no slot.** Its round-1 run failed the time check and lost 3 tasks to P2 (3.4).
 - **Slots no candidate needs** go to more draws of P2 or of the leading arm, so the final pick rests on pooled means.
 - **Read the leaderboard by pooled means only.** One draw is a lead, never a decision.
 
@@ -230,11 +251,12 @@ The private score is the better of our two final submissions (forum topic 752220
 | :--- | :--- | :--- |
 | DH3, minimal prompt | P2's settings with about 10 lines of prompt: fewer tokens per call, and a test of whether our rules matter | The dark horse, for a third arm |
 | Feedback after each step | A line in the tool output such as "if this passed, submit now" doubled correct submissions, 17 to 34 in 100, but didn't raise solves on its own (125536) | Needs a tool wrapper. Pair with L8 if L8 passes |
-| Names step as a fill-in template | L8's names-and-places file written as a template with labelled blanks to fill. Templates get used where general rules get ignored (118971) | The fallback if L8's names file is skipped in more than a quarter of runs |
+| Names step as a fill-in template | L8's names-and-places file written as a template with labelled blanks to fill. Templates get used where general rules get ignored (118971) | Not built. L8's file was skipped in only 4 of 19 tasks; mostly it was crowded out by extra searching and calls, and a template would keep that cost (3.4) |
 | Likely places in the tool output | A short list of likely places to look, shown in the reply after a step, more than doubled how often the agent opened the right function: 103 in 140 against 47. Written as a rule in the prompt, it did nothing (125536) | Low. Finding the place isn't our bottleneck (experiment 03, E1), and exact locations gave no end-to-end gain (125797). Needs a tool wrapper |
 | DH6 as a first action | The first edit by call 4, written as a named action rather than a rule. Rules about timing are ignored (125199) | Low |
 | M3, rollback at the deadline | Restore the last state that compiles if time runs out mid-edit. The tree is graded as it stands when time runs out | Speculative |
 | TPU capacity | Gemma 31B on TPU v5e-8 would roughly double runs per week | Not tried |
+| The call budget, reopened | On the swing set the 28-call cap binds: 4 of P2's 5 misses stopped there, and none hit the time cap. L8 lost 3 tasks by spending calls. Either raise the cap, or spend fewer calls per step, such as reading two files in one command. Experiment 03 set a bigger cap aside because mean time rises toward the 12-hour limit (its section 4.1) | A dark-horse candidate. Needs a local run that passes the time check before any slot |
 
 **Dropped,** with the reasons in experiment 03's report section 4 and the digest's section 2:
 - T1, lighter thinking: time isn't the lever, and a public run at thinking 512 matched its control;
@@ -260,9 +282,9 @@ The private score is the better of our two final submissions (forum topic 752220
 | P2 | `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c` | `bundles/p2-eight-minutes/submission/` |
 | L8 | `aa95e0624722dc3f7c1530f89ff1b738fbb4e75b6b617eab7a6690cb5dc410f3` | `bundles/l8-names/submission/` |
 | C8G | `6495d05dd379a17d54cdebcd72e7b166ae25335bf42a7b4b1509ff45bce2b1b1` | `bundles/c8-memory-guard/submission/` |
-| C8S | `289b0ef847c7c12854bdfa4946c2a72d008f0ad835198915b1b29097eeaf63d9` | `bundles/c8s-show/submission/` |
+| C8S | `296dbb00bae74e6cd5b34f9a3b421f83a2922cd56b0a5a4716dd6b5c2ab5d30b` | `bundles/c8s-show/submission/` |
 
-All four submit notebooks were run locally on 2026-11-14. Each zip validated and matched its hash.
+All four submit notebooks were run locally on 2026-11-14. Each zip validated and matched its hash. C8S was rebuilt the same day (section 2.3); its first build, `289b0ef847c7`, never ran and was never submitted.
 
 **How a submission is made:**
 1. `python3 make_submit_notebook.py ARM` writes `submit-ARM.ipynb`. It refuses to finish unless the zip's SHA-256 matches the hash above.
