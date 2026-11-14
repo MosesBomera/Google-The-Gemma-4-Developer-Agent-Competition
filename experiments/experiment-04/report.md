@@ -141,9 +141,9 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 
 ### 4.1 Steps
 
-1. `sh kaggle/push.sh inputs` creates `bomera/g4dac-experiment-04-inputs`.
-2. `sh kaggle/push.sh check p2-eight-minutes-swing` runs check mode on CPU. Record the result in 3.1.
-3. Confirm the GPU quota. It reset on Friday 13 November at 23:59.
+1. `sh kaggle/push.sh inputs` creates `bomera/g4dac-experiment-04-inputs`. **Done 2026-11-14.**
+2. `sh kaggle/push.sh check p2-eight-minutes-swing` runs check mode on CPU. Record the result in 3.1. **Pushed 2026-11-14 as v1.**
+3. Confirm the GPU quota. It reset on Friday 13 November at 23:59, and all 30 hours were left on 2026-11-14. **Use it sparingly:** round 1 alone first, about 4.8 hours, and round 2 only after round 1 is read.
 4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`.
 5. Round 2, the same.
 6. Read each run against 3.3, here, before the next decision.
@@ -151,6 +151,12 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 ### 4.2 Leaderboard slots
 
 There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots, from 14 November to 2 December.
+
+| Date | Slot | Status |
+| :--- | :--- | :--- |
+| Sat 14 | C8G, unchanged | Submitted, ref `58336412` (appendix C) |
+| Sun 15 | A dark horse: C8G plus ideas from digest section 3.2 | To be built and approved |
+| Mon 16 onwards | One per day | From the local runs and the dark horses |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 needs its round-1 run first.** It has never run on a GPU, and it adds a call to every task, which matters for the 12-hour limit.
 - **Slots no candidate needs** go to more draws of P2 or of the leading arm, so the final pick rests on pooled means.
@@ -225,6 +231,17 @@ All three submit notebooks were run locally on 2026-11-14. Each zip validated an
 
 The scorer-like sandbox, the agent loop and the grading are untouched.
 
-### C. Reference data
+### C. Submission records
+
+| Arm | Submitted | Ref | Notebook | Hash check | Score |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| C8G | 2026-11-14 07:53 UTC | `58336412` | [`experiment-04-submit-c8-memory-guard`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8-memory-guard) v1 | Local and Kaggle output both `6495d05dd379…` | Pending |
+
+**Reading for C8G's first draw, written before the result.** One draw varies by about 2 tasks, and our line sits at about 9.
+- **13 or more:** a lead worth a second draw soon. It isn't proof.
+- **7 to 12:** within the line's normal range. Its local runs decide.
+- **6 or fewer, or no score:** check for a break before any further C8G slot. Look for a timeout against the 12-hour limit, or an error.
+
+### D. Reference data
 
 `reference/repair-record/` holds `map-pass-counts.csv` and `seal-summary.csv` from the Kaggle dataset `jasonkrijgsman/gemma4-repair-record` (writeup 126068, Apache 2.0, licence copied alongside), downloaded 2026-11-14.
