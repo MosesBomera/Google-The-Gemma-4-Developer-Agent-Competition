@@ -155,6 +155,37 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 
 **After round 1 alone,** an arm that breaks something is fixed before round 2. Breaking means a patch in fewer than 16 of 19 tasks, or agent errors other than the caps.
 
+### 3.4 Round 1 results
+
+`tools/summarize_run.py` turns each downloaded run into `runs/NAME/outcomes.csv` and `meta.json`, and prints the numbers below.
+
+| | P2 | L8 | C8G |
+| :--- | ---: | ---: | ---: |
+| Kaggle run | v2 | v1 | |
+| Solved, of 19 | **14** | | |
+| Patches | 17 | | |
+| Mean agent time | 244 s | | |
+| Stops at the 28-call cap | 5 | | |
+| Stops at the 8-minute cap | 0 | | |
+| Agent errors | 0 | | |
+| Model time per call | 8.28 s | | |
+| Runaway calls | 0 | | |
+| Kernel wall time, the GPU time used | 85 min (1.42 h) | | |
+| vLLM start-up | 358 s | | |
+
+**P2's run (2026-11-14, 08:12 to about 09:40 UTC).**
+- **Time:** 85 minutes of GPU, under the 1.6 hours planned:
+  - 6 minutes of vLLM start-up;
+  - 77 minutes of agent time, 95% of it model generation;
+  - about 2 minutes of setup and grading.
+- **The thinking-text logging works.** It caught all 531 calls, at 664 characters per call on average, and 663 KB of logs for the run. Model time per call was 8.28 s, against B's 8.89 s in experiment 03, so the logging costs nothing visible.
+- **It solved far more than planned: 14 of 19, against about 6.5 expected.**
+  - It solved 10 of the 12 tasks the map's agent solved 1 to 4 times in 10, and 4 of the 7 that our older bundles solved 1 to 6 times in 7.
+  - Our line at 8 minutes is much stronger on the map's low band than the map's agent, more so than the dev-30 calibration in 3.1 suggested.
+  - **What this changes:** a new arm can gain at most 5 tasks per run, on the five P2 missed (fastapi_14430, fastapi_14459, fastapi_14485, rich_3777, rich_3782). The set now mostly tests whether an arm keeps P2's 14 and wins some of those five.
+  - The +4 bar over two runs is still reachable. Whether to keep the set for round 2 is decided after round 1, because changing it would break the pairing with P2's run.
+- **On these tasks the call cap binds, not the time cap:** 5 of 19 runs stopped at 28 calls, and none at 8 minutes. L8 and C8S add a call to every task, so their call-cap stops are worth watching alongside the time check.
+
 ---
 
 ## 4. Plan
@@ -164,7 +195,7 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 1. `sh kaggle/push.sh inputs` creates `bomera/g4dac-experiment-04-inputs`. **Done 2026-11-14.**
 2. `sh kaggle/push.sh check p2-eight-minutes-swing` runs check mode on CPU. Record the result in 3.1. **Passed 2026-11-14: 0 of 19 unfixed, 19 of 19 with the reference patch.**
 3. Confirm the GPU quota. It reset on Friday 13 November at 23:59, and all 30 hours were left on 2026-11-14. **Use it sparingly:** round 1 alone first, about 4.8 hours, and round 2 only after round 1 is read.
-4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`. **P2 pushed 2026-11-14 08:12 UTC as v2.**
+4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`. **P2 pushed 2026-11-14 08:12 UTC as v2 and done in 85 minutes; L8 pushed 10:14 UTC as v1.**
 5. Round 2, the same.
 6. Read each run against 3.3, here, before the next decision.
 
