@@ -128,11 +128,11 @@ Same-seed reruns barely agree more than different seeds (67% against 62%, 126068
 
 A real gain of 3 tasks per run would show as about 6 over two summed runs.
 
-**Cost:** about 1.6 GPU hours per run, which is 19 tasks at about 280 s each plus about 6 minutes of vLLM start-up (experiment 03, E10).
+**Cost:** about 1.6 hours of run time per run, which is 19 tasks at about 280 s each plus about 6 minutes of vLLM start-up (experiment 03, E10). Kaggle charges the 4-GPU L4 at double the run time, so each run takes about 3.2 hours of the weekly 30-hour quota. This was confirmed on 2026-11-14: 6 h 57 min of quota were gone after about 3.5 hours of run time.
 
 ### 3.3 How to read it, written before any result
 
-**Round 1:** P2, L8 and C8G each run once on the 19 tasks. **Round 2:** the same again. That is six runs, about 10 GPU hours. Runs go one at a time, each after you confirm the remaining quota.
+**Round 1:** P2, L8 and C8G each run once on the 19 tasks. **Round 2:** the same again. That is six runs, about 10 hours of run time and about 20 hours of quota. Runs go one at a time, each after you confirm the remaining quota.
 
 **Decision, on each arm's two runs summed against P2's two:**
 
@@ -171,12 +171,13 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 | Agent errors | 0 | 0 | |
 | Model time per call | 8.28 s | 9.09 s | |
 | Runaway calls | 0 | 0 | |
-| Kernel wall time, the GPU time used | 85 min (1.42 h) | 98 min (1.64 h) | |
+| Kernel wall time | 85 min (1.42 h) | 98 min (1.64 h) | |
+| Quota charged, double the wall time | 2.8 h | 3.3 h | |
 | vLLM start-up | 358 s | 361 s | |
 | Names file before the first edit | | 10 of 19 | |
 
 **P2's run (2026-11-14, 08:12 to about 09:40 UTC).**
-- **Time:** 85 minutes of GPU, under the 1.6 hours planned:
+- **Time:** 85 minutes of run time, under the 1.6 hours planned, and 2.8 hours of quota:
   - 6 minutes of vLLM start-up;
   - 77 minutes of agent time, 95% of it model generation;
   - about 2 minutes of setup and grading.
@@ -199,11 +200,11 @@ P2's projected run already came within about 25 minutes of the limit (experiment
   - The three lost tasks all ended at the call cap.
 - **Model time per call rose 10%,** from 8.28 s to 9.09 s. Each call wrote more: 308 output tokens against 279, and 763 characters of thinking against 664. Prompts were about the same length, 8,286 tokens against 8,163.
 - **No break:** 16 patches, no agent errors and no runaways.
-- **GPU:** 98 minutes, 1.64 hours.
+- **GPU:** 98 minutes of run time, 3.3 hours of quota.
 
 **What follows from L8:**
 - **C8S is rebuilt without the names parts** (section 2.3), as its first condition said.
-- **L8 doesn't get a round 2 as built.** With the time check failed, it can't be promoted however round 2 goes, so a second run would spend 1.6 hours to learn nothing that changes a decision.
+- **L8 doesn't get a round 2 as built.** With the time check failed, it can't be promoted however round 2 goes, so a second run would spend about 3.3 hours of quota to learn nothing that changes a decision.
 - **The template fallback isn't worth building as it stands.** The file was skipped in only 4 tasks. Mostly the extra searching and the extra calls crowded it out, and a template would keep the same cost.
 - **The lesson for every arm:** on these tasks the call cap binds, so anything that adds calls or searching before the first edit costs solves. That reopens the call budget (section 5).
 
@@ -215,9 +216,9 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 
 1. `sh kaggle/push.sh inputs` creates `bomera/g4dac-experiment-04-inputs`. **Done 2026-11-14.**
 2. `sh kaggle/push.sh check p2-eight-minutes-swing` runs check mode on CPU. Record the result in 3.1. **Passed 2026-11-14: 0 of 19 unfixed, 19 of 19 with the reference patch.**
-3. Confirm the GPU quota. It reset on Friday 13 November at 23:59, and all 30 hours were left on 2026-11-14. **Use it sparingly:** round 1 alone first, about 4.8 hours, and round 2 only after round 1 is read.
+3. Confirm the GPU quota. It reset on Friday 13 November at 23:59, and all 30 hours were left on 2026-11-14. **Use it sparingly:** round 1 alone first, about 9.5 hours of quota, and round 2 only after round 1 is read. The 4-GPU L4 is charged at double the run time (3.2). C8G is the last GPU run on 2026-11-14, by your decision; the quota resets on Friday 20 November at about 23:59 UTC.
 4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`. **P2 pushed 2026-11-14 08:12 UTC as v2 and done in 85 minutes. L8 pushed 10:14 UTC as v1 and done in 98 minutes; it failed the time check (3.4). C8G pushed 12:08 UTC as v1.**
-5. Round 2, the same, without L8 (3.4).
+5. Round 2, under review. L8 is out (3.4), and P2's 14 of 19 leaves an arm only 5 tasks to gain. Proposed: run C8G and P2 again only if C8G's round 1 is +2 or better (16 or more). At 12 to 15, C8G and C8S get leaderboard draws instead; at 11 or fewer, or a break, C8G is dropped and C8S isn't submitted. The quota saved goes to new arms with a bigger possible effect, each run once against P2's run.
 6. Read each run against 3.3, here, before the next decision.
 
 ### 4.2 Leaderboard slots
