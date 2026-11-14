@@ -1,0 +1,230 @@
+# Experiment 04: Report
+
+**Last updated:** 2026-11-14. **Started:** 2026-11-14. **Competition ends:** 2 December 2026, 23:59 UTC.
+
+This is the one report for experiment 04. Sections 1 to 4 are the plan; the appendix keeps the records.
+
+---
+
+## 1. Why a new experiment
+
+Experiment 03 closed on 2026-11-14 (its `report.md`, section 3.1):
+- **The time cap isn't the lever.** P2, at 8 minutes, drew 13 and then 9 with the same zip. P3, at 9 minutes, drew 8.
+- **Our lineage sits at about 9 of 58.** The eight draws of our working bundles (8, 9, 8, 9, 7, 13, 8, 9) fit one mean of about 9, with an SD of 1.8.
+- **The leaderboard can only confirm large gains.** The paper-track writeups put the same-bundle SD at about 1.7 tasks (`docs/paper-track-writeups-digest.md`, section 1). Telling apart two bundles 2 tasks apart would take about 12 draws each, and we get one slot a day.
+
+So experiment 04 changes two things:
+- **A different kind of idea.** It targets what goes wrong after the agent finds the right file, not the time budget.
+- **Decisions come from a local test on tasks the agent sometimes solves** (section 3). Leaderboard slots are for large gains and for pooled means at the final pick.
+
+---
+
+## 2. Arms
+
+| Arm | Hash | What it is | Why |
+| :--- | :--- | :--- | :--- |
+| **P2, base** | `d630add91fc9` | Experiment 03's P2, byte for byte: B with 8 minutes | The base. It averages 11 over two draws, and nothing shows 8 minutes hurts |
+| **L8, names file** | `aa95e0624722` | P2 plus a names-and-places file before the first edit, one search for the changed names afterwards, whole-function edits, and a finish step that checks the diff against the file. Output guard 4,096 | Goes at the agent's most common mistake (section 2.1) |
+| **C8G, issue kept in view** | `6495d05dd379` | Experiment 03's C8 with the output guard: P2 plus a state line at the start of every thinking step, and the issue repeated at the end of the prompt | Compaction drops the issue (section 2.2) |
+
+Each arm is byte for byte P2 outside the change described.
+
+**The output guard** is `max_output_tokens` 4,096 instead of 8,192.
+- **Why it's safe:** our largest normal call wrote 2,121 tokens. Across about 2,000 calls in experiment 03's logs, the only call to reach 8,192 was C8's runaway closing message (experiment 03, E10).
+- **What it does:** it halves what such a runaway can cost.
+- **Why P2 doesn't get it:** P2 stays exactly as it was submitted, so it remains the reference.
+
+### 2.1 L8: write down the exact names before editing
+
+**The evidence** (digest, section 3.1):
+- About half of wrong fixes used a different function name, message or behaviour from the one the hidden tests check, and the issue never said which (124875; 28 of 57 in 124894).
+- In 53% of failed attempts, the agent had already changed a file the reference fix changes (126068).
+- One team had the agent write `/tmp/names.txt` before its first edit. It gained 3 of 37 and lost none (124688). That could be luck, and more of its runs hit the time limit.
+
+**How L8 differs from experiment 03's L:**
+- The change list moves from the thinking into a file, and gains the names part. One run_command writes both parts:
+  - **Names:** every function, class, parameter, attribute and message text the tests could use, spelled as the issue gives it, or as neighbouring code spells similar names.
+  - **Places:** every function, method and file to change, including twins, aliases, other constructors and re-exports.
+- The step is a labelled paragraph of its own, not a bullet in the plan list. An opening line naming one action was followed in 74 of 74 runs, while the same step as item 0 of a list was skipped in 11 of 12 (125536).
+- The finish step shows the status, the diff and the file in one call, and checks the diff against both parts.
+
+**Cost:** one extra call, and some extra writing per task. The time check in section 3.3 covers this.
+
+### 2.2 C8G: keep the issue in view
+
+- Compaction dropped the original issue in 357 of 357 cases (125536).
+- C8 copies the issue into the standing instructions, which compaction keeps.
+- Experiment 03's six-task test (E10) solved the same 3 tasks as B. The issue arrived, nothing broke, and time per call matched B's apart from one runaway closing message. The guard is the fix experiment 03 proposed for that runaway.
+- **Expect a modest effect.** Runs that never needed a summary solved 63% of tasks, against 36% for runs that did (125691). Most of that gap comes from long runs failing more often anyway (125712), so keeping the issue in view can recover only part of it.
+
+---
+
+## 3. The local test
+
+### 3.1 The set: `dev-set-swing-19.txt`
+
+`tools/select_swing_set.py` picks it by a rule fixed before any experiment 04 run. Every public task's numbers, and the reason it is in or out, are in `reference/swing-candidates.csv`.
+
+**Why only these tasks.** A task the agent always solves, or never solves, comes out the same for every bundle. It costs GPU time and doesn't help tell two bundles apart.
+
+**The rule:**
+- **A.** dev-30 tasks that our seven 30-task runs solved 1 to 6 times. That gives 7 tasks.
+- **B.** Other public tasks that the repair record's ten-run map solved 1 to 4 times in 10, unless our sandbox already failed their reference patch. That gives 12 tasks.
+
+**Why the map's lower band.** On the 16 dev-30 tasks that have both measures:
+- the map's 0 of 10 went with our 0 or 1 of 7;
+- its 1 to 2 of 10 went with our 1 to 4 of 7;
+- its 3 to 8 of 10 mostly went with our 6 or 7 of 7.
+
+Our lineage solves more of the easier tasks than the map's agent does.
+
+| Part | Tasks |
+| :--- | :--- |
+| A, our runs | fastapi_9425 (4 of 7), fastapi_9753 (6), requests_7427 (6), rich_3067 (6), rich_3676 (2), rich_3777 (1), rich_3782 (1) |
+| B, the map, already checked in our sandbox | fastapi_14349 (3 of 10), fastapi_14356 (3), fastapi_14459 (2), fastapi_14485 (1) |
+| B, the map, **check mode first** | fastapi_11194 (2), fastapi_12942 (2), fastapi_14303 (2), fastapi_14430 (3), fastapi_14458 (3), rich_3718 (2), rich_3894 (4), rich_4077 (1) |
+
+**Before the first agent run:** check mode, on CPU, must show the no-op patch failing and the reference patch passing on all 19 tasks. Any task that fails is dropped and recorded here, and the set keeps its rule.
+
+**What the set can't do:**
+- It is mostly small single-file fixes, with a median of 7 changed lines, while the hidden set leans toward larger ones (digest, section 3.4).
+- It tests whether an idea helps on borderline tasks. It can't show gains on large fixes.
+- Experiment 03's large-fix set isn't carried over: 30 of its 37 tasks are never solved by the map's agent.
+- **It may not predict the leaderboard.** No team found a local test that does. Four separate copies of the scoring setup, built by three teams, agreed with each other (30 to 41% solved) but not with the leaderboard (16%) (126079). Our own dev scores of 9 to 13 out of 30 all became 7 to 9 out of 58 (experiment 03, section 2). So a local win picks what takes leaderboard slots; it doesn't promise a leaderboard gain.
+
+### 3.2 How much one run varies
+
+The pass rates above give:
+- about 6.5 tasks solved per run, and more for our lineage;
+- an SD of about 1.8 to 2.0 tasks per run.
+
+Same-seed reruns barely agree more than different seeds (67% against 62%, 126068), so pairing by task helps little.
+
+| Runs per arm | SD of the difference from P2 |
+| :--- | ---: |
+| 1 | about 2.6 |
+| 2, summed | about 3.8 |
+
+A real gain of 3 tasks per run would show as about 6 over two summed runs.
+
+**Cost:** about 1.6 GPU hours per run, which is 19 tasks at about 280 s each plus about 6 minutes of vLLM start-up (experiment 03, E10).
+
+### 3.3 How to read it, written before any result
+
+**Round 1:** P2, L8 and C8G each run once on the 19 tasks. **Round 2:** the same again. That is six runs, about 10 GPU hours. Runs go one at a time, each after you confirm the remaining quota.
+
+**Decision, on each arm's two runs summed against P2's two:**
+
+| Net solves over two runs | Decision |
+| :--- | :--- |
+| +4 or more, with the mechanism and time checks passing | **Promote:** it takes leaderboard slots |
+| +1 to +3 | **Undecided:** a third run of the arm and of P2 if quota allows. Otherwise the mechanism checks decide |
+| 0 or less | **Drop** |
+
+The +4 bar has about a 1-in-6 chance of promoting an arm with no real effect, and about a 75% chance of promoting one with a real gain of 3 per run.
+
+**Mechanism checks:**
+- **L8:** `/tmp/names.txt` is written before the first edit in at least 75% of runs. If it isn't, the fix is the template version in section 5, not a drop.
+- **C8G:** every first prompt is longer than P2's by about the issue's length, no call runs to the 4,096 limit, and model time per call is no more than 15% above P2's.
+
+**Time check, for both arms.** This guards the 12-hour limit:
+- mean agent time no more than 10% above P2's on the same tasks;
+- no more than 2 more runs at the 8-minute cap than P2 over the 38 task runs.
+
+P2's projected run already came within about 25 minutes of the limit (experiment 03, section 3.1).
+
+**After round 1 alone,** an arm that breaks something is fixed before round 2. Breaking means a patch in fewer than 16 of 19 tasks, or agent errors other than the caps.
+
+---
+
+## 4. Plan
+
+### 4.1 Steps
+
+1. `sh kaggle/push.sh inputs` creates `bomera/g4dac-experiment-04-inputs`.
+2. `sh kaggle/push.sh check p2-eight-minutes-swing` runs check mode on CPU. Record the result in 3.1.
+3. Confirm the GPU quota. It reset on Friday 13 November at 23:59.
+4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`.
+5. Round 2, the same.
+6. Read each run against 3.3, here, before the next decision.
+
+### 4.2 Leaderboard slots
+
+There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots, from 14 November to 2 December.
+- **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
+- **L8 needs its round-1 run first.** It has never run on a GPU, and it adds a call to every task, which matters for the 12-hour limit.
+- **Slots no candidate needs** go to more draws of P2 or of the leading arm, so the final pick rests on pooled means.
+- **Read the leaderboard by pooled means only.** One draw is a lead, never a decision.
+
+### 4.3 Final selection, by 2 December
+
+The private score is the better of our two final submissions (forum topic 752220).
+- Pick two bundles by pooled leaderboard mean and the local test.
+- Prefer two that fail on different tasks.
+- P2, or whatever beats it, is one of them.
+
+---
+
+## 5. Ideas not yet built
+
+**Carried over from experiment 03.** Each would be built on P2.
+
+| Idea | What it is | Next |
+| :--- | :--- | :--- |
+| DH3, minimal prompt | P2's settings with about 10 lines of prompt: fewer tokens per call, and a test of whether our rules matter | The dark horse, for a third arm |
+| Feedback after each step | A line in the tool output such as "if this passed, submit now" doubled correct submissions, 17 to 34 in 100, but didn't raise solves on its own (125536) | Needs a tool wrapper. Pair with L8 if L8 passes |
+| Names step as a fill-in template | L8's names-and-places file written as a template with labelled blanks to fill. Templates get used where general rules get ignored (118971) | The fallback if L8's names file is skipped in more than a quarter of runs |
+| Likely places in the tool output | A short list of likely places to look, shown in the reply after a step, more than doubled how often the agent opened the right function: 103 in 140 against 47. Written as a rule in the prompt, it did nothing (125536) | Low. Finding the place isn't our bottleneck (experiment 03, E1), and exact locations gave no end-to-end gain (125797). Needs a tool wrapper |
+| DH6 as a first action | The first edit by call 4, written as a named action rather than a rule. Rules about timing are ignored (125199) | Low |
+| M3, rollback at the deadline | Restore the last state that compiles if time runs out mid-edit. The tree is graded as it stands when time runs out | Speculative |
+| TPU capacity | Gemma 31B on TPU v5e-8 would roughly double runs per week | Not tried |
+
+**Dropped,** with the reasons in experiment 03's report section 4 and the digest's section 2:
+- T1, lighter thinking: time isn't the lever, and a public run at thinking 512 matched its control;
+- DH1, Sprint;
+- DH2, DH5 and DH7, multi-agent designs: they tied or lost in every matched public test;
+- DH4, temperature 1.0;
+- M1, an issue-aware first stage;
+- M2, a background test oracle;
+- toolkit v2;
+- P1b;
+- LoRA.
+
+---
+
+## Appendix
+
+### A. Bundles
+
+`python3 build_bundles.py` checks each prompt against our rules and prints these hashes.
+
+| Arm | SHA-256 | Folder |
+| :--- | :--- | :--- |
+| P2 | `d630add91fc9a5624e402762f51dd7bdc642c8157840656242dedf08e265d12c` | `bundles/p2-eight-minutes/submission/` |
+| L8 | `aa95e0624722dc3f7c1530f89ff1b738fbb4e75b6b617eab7a6690cb5dc410f3` | `bundles/l8-names/submission/` |
+| C8G | `6495d05dd379a17d54cdebcd72e7b166ae25335bf42a7b4b1509ff45bce2b1b1` | `bundles/c8-memory-guard/submission/` |
+
+All three submit notebooks were run locally on 2026-11-14. Each zip validated and matched its hash.
+
+**How a submission is made:**
+1. `python3 make_submit_notebook.py ARM` writes `submit-ARM.ipynb`. It refuses to finish unless the zip's SHA-256 matches the hash above.
+2. `sh kaggle/push.sh submit ARM` pushes it. It runs on CPU and uses no GPU quota.
+3. Check the output's hash, then run `kaggle competitions submit gemma-4-developer-agent -k bomera/experiment-04-submit-ARM -v N -f submission.zip -m DESCRIPTION`.
+
+**Run notebooks:**
+- `python3 make_run_notebook.py ARM TASK_LIST` writes `run-ARM-swing.ipynb` for a `dev-set-swing` list, or `run-ARM-ood45.ipynb` for OOD-45.
+- `run-p2-eight-minutes-swing.ipynb`, `run-l8-names-swing.ipynb` and `run-c8-memory-guard-swing.ipynb` are built.
+
+### B. Where the scripts come from
+
+`build_bundles.py`, `make_run_notebook.py`, `make_submit_notebook.py`, `kaggle/push.sh`, `templates/run-notebook.ipynb`, `tools/time_split.py` and `tools/paired_noise.py` are copies of experiment 03's. The changes are:
+- the names now say 04;
+- the arms are this experiment's;
+- the disguised-set parts are removed;
+- a `dev-set-swing` list names its notebook `-swing`.
+
+The scorer-like sandbox, the agent loop and the grading are untouched.
+
+### C. Reference data
+
+`reference/repair-record/` holds `map-pass-counts.csv` and `seal-summary.csv` from the Kaggle dataset `jasonkrijgsman/gemma4-repair-record` (writeup 126068, Apache 2.0, licence copied alongside), downloaded 2026-11-14.

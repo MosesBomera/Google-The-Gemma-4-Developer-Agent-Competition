@@ -1,0 +1,130 @@
+task,repository,status,blocked_reason_class,added_packages,environment_additions,package_set_hash_prefix,sealed_on_shipped_packages
+fastapi_11194,fastapi/fastapi,by_verdicts,,python-multipart==0.0.32;starlette==0.48.0;typing-inspection==0.4.2,,00959912c360,0
+fastapi_11355,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.50.0;typing-inspection==0.4.2,,55521576ace7,0
+fastapi_12942,fastapi/fastapi,strict,,asttokens==3.0.0;dirty-equals==0.9.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.48.0;typing-inspection==0.4.2,,1f9d6ece971d,0
+fastapi_13207,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.50.0;typing-inspection==0.4.2,,55521576ace7,0
+fastapi_13537,fastapi/fastapi,strict,,python-multipart==0.0.32;starlette==0.50.0;typing-inspection==0.4.2,,969d58c6ab89,0
+fastapi_13713,fastapi/fastapi,strict,,dirty-equals==0.9.0;starlette==0.48.0;typing-inspection==0.4.2,,4093219287d9,0
+fastapi_13786,fastapi/fastapi,strict,,dirty-equals==0.9.0;python-multipart==0.0.32;starlette==0.50.0;typing-inspection==0.4.2,,d7b0c794ad91,0
+fastapi_13920,fastapi/fastapi,strict,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_14077,fastapi/fastapi,blocked,tests_pass_without_fix,starlette==0.47.3;typing-inspection==0.4.2,,14c8a4ffd9ec,0
+fastapi_14099,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.48.0;typing-inspection==0.4.2,,b552046bc931,0
+fastapi_14186,fastapi/fastapi,blocked,required_test_skipped,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.48.0;typing-inspection==0.4.2,,b552046bc931,0
+fastapi_14246,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.49.3;typing-inspection==0.4.2,,10e9cb0a6970,0
+fastapi_14258,fastapi/fastapi,strict,,typing-inspection==0.4.2,,e3d56f72b389,0
+fastapi_14262,fastapi/fastapi,by_verdicts,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.49.3;typing-inspection==0.4.2,,10e9cb0a6970,0
+fastapi_14266,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.49.3;typing-inspection==0.4.2,,10e9cb0a6970,0
+fastapi_14297,fastapi/fastapi,blocked,open_environment,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;python-multipart==0.0.32;starlette==0.50.0;typing-inspection==0.4.2,,695f72268979,0
+fastapi_14301,fastapi/fastapi,strict,,starlette==0.49.3;typing-inspection==0.4.2,,a2890cb00621,0
+fastapi_14303,fastapi/fastapi,strict,,dirty-equals==0.9.0;python-multipart==0.0.32;starlette==0.50.0;typing-inspection==0.4.2,,d7b0c794ad91,0
+fastapi_14306,fastapi/fastapi,strict,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_14349,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.49.3;typing-inspection==0.4.2,,10e9cb0a6970,0
+fastapi_14356,fastapi/fastapi,strict,,asttokens==3.0.0;dirty-equals==0.9.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.50.0;typing-inspection==0.4.2,,f6b1740d2e3f,0
+fastapi_14360,fastapi/fastapi,strict,,dirty-equals==0.9.0;starlette==0.50.0;typing-inspection==0.4.2,,36bfe31bc240,0
+fastapi_14361,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.50.0;typing-inspection==0.4.2,,55521576ace7,0
+fastapi_14371,fastapi/fastapi,strict,,asttokens==3.0.0;dirty-equals==0.9.0;executing==2.2.0;inline-snapshot==0.21.1;python-multipart==0.0.32;starlette==0.50.0;typing-inspection==0.4.2,,23cef4b0def9,0
+fastapi_14372,fastapi/fastapi,strict,,typing-inspection==0.4.2,,e3d56f72b389,0
+fastapi_14419,fastapi/fastapi,strict,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_14430,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.50.0;typing-inspection==0.4.2,,55521576ace7,0
+fastapi_14448,fastapi/fastapi,by_verdicts,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_14455,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.50.0;typing-inspection==0.4.2,,55521576ace7,0
+fastapi_14458,fastapi/fastapi,by_verdicts,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_14459,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.50.0;typing-inspection==0.4.2,,55521576ace7,0
+fastapi_14463,fastapi/fastapi,strict,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_14479,fastapi/fastapi,strict,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_14482,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.50.0;typing-inspection==0.4.2,,55521576ace7,0
+fastapi_14485,fastapi/fastapi,by_verdicts,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.50.0;typing-inspection==0.4.2,,55521576ace7,0
+fastapi_14487,fastapi/fastapi,strict,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_14492,fastapi/fastapi,strict,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_14512,fastapi/fastapi,by_verdicts,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.50.0;typing-inspection==0.4.2,,55521576ace7,0
+fastapi_14583,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;python-multipart==0.0.32;starlette==0.50.0;typing-inspection==0.4.2,,695f72268979,0
+fastapi_14605,fastapi/fastapi,by_verdicts,,asttokens==3.0.0;dirty-equals==0.9.0;executing==2.2.0;inline-snapshot==0.21.1;python-multipart==0.0.32;starlette==0.50.0;typing-inspection==0.4.2,,23cef4b0def9,0
+fastapi_14609,fastapi/fastapi,by_verdicts,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.50.0;typing-inspection==0.4.2,,55521576ace7,0
+fastapi_14616,fastapi/fastapi,strict,,python-multipart==0.0.32;starlette==0.50.0;typing-inspection==0.4.2,,969d58c6ab89,0
+fastapi_14786,fastapi/fastapi,strict,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_14791,fastapi/fastapi,strict,,asttokens==3.0.0;dirty-equals==0.9.0;executing==2.2.0;inline-snapshot==0.21.1;python-multipart==0.0.32;starlette==0.50.0;typing-inspection==0.4.2,,23cef4b0def9,0
+fastapi_14794,fastapi/fastapi,strict,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_14851,fastapi/fastapi,strict,,typing-inspection==0.4.2,,e3d56f72b389,0
+fastapi_14873,fastapi/fastapi,blocked,tests_pass_without_fix,typing-inspection==0.4.2,,e3d56f72b389,0
+fastapi_14953,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;python-multipart==0.0.32;typing-inspection==0.4.2,,c80f65f2de2e,0
+fastapi_14962,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;orjson==3.13.0;starlette==0.52.1;typing-inspection==0.4.2;ujson==5.10.0,,adfa7f38ef54,0
+fastapi_14964,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;orjson==3.13.0;typing-inspection==0.4.2;ujson==5.10.0,,6291ea4d3ca1,0
+fastapi_14978,fastapi/fastapi,by_verdicts,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;starlette==0.52.1;typing-inspection==0.4.2,,3ceb993d14fa,0
+fastapi_14986,fastapi/fastapi,strict,,typing-inspection==0.4.2,,e3d56f72b389,0
+fastapi_15023,fastapi/fastapi,strict,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;typing-inspection==0.4.2,,28d716839a8b,0
+fastapi_15030,fastapi/fastapi,by_verdicts,,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;typing-inspection==0.4.2,,28d716839a8b,0
+fastapi_15280,fastapi/fastapi,strict,,typing-inspection==0.4.2,,e3d56f72b389,0
+fastapi_15588,fastapi/fastapi,strict,,typing-inspection==0.4.2,,e3d56f72b389,0
+fastapi_15589,fastapi/fastapi,strict,,typing-inspection==0.4.2,,e3d56f72b389,0
+fastapi_15661,fastapi/fastapi,by_verdicts,,,"{""PYTHONPATH"": ""/workspace""}",06cd3fb8d7f1,1
+fastapi_15745,fastapi/fastapi,blocked,open_environment,asttokens==3.0.0;executing==2.2.0;inline-snapshot==0.21.1;typing-inspection==0.4.2,,28d716839a8b,0
+fastapi_15763,fastapi/fastapi,blocked,open_environment,typing-inspection==0.4.2,,e3d56f72b389,0
+fastapi_15785,fastapi/fastapi,blocked,open_environment,typing-inspection==0.4.2,,e3d56f72b389,0
+fastapi_15800,fastapi/fastapi,strict,,typing-inspection==0.4.2,,e3d56f72b389,0
+fastapi_5077,fastapi/fastapi,strict,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_5624,fastapi/fastapi,strict,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_9425,fastapi/fastapi,strict,,starlette==0.48.0;typing-inspection==0.4.2,,98b4f3f551f7,0
+fastapi_9555,fastapi/fastapi,by_verdicts,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+fastapi_9753,fastapi/fastapi,by_verdicts,,starlette==0.50.0;typing-inspection==0.4.2,,c7fd5609d2a5,0
+httpx_3672,encode/httpx,strict,,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+requests_6589,psf/requests,blocked,requests_no_local_server,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+requests_6592,psf/requests,blocked,requests_no_local_server,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+requests_6629,psf/requests,blocked,requests_no_local_server,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+requests_6644,psf/requests,strict,,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+requests_6757,psf/requests,blocked,requests_no_local_server,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+requests_7205,psf/requests,strict,,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+requests_7309,psf/requests,strict,,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+requests_7315,psf/requests,strict,,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+requests_7328,psf/requests,blocked,requests_no_local_server,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+requests_7427,psf/requests,blocked,requests_strict_diagnostics,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+requests_7433,psf/requests,blocked,requests_no_local_server,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+requests_7502,psf/requests,blocked,requests_no_local_server,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+requests_7505,psf/requests,blocked,requests_no_local_server,,"{""PYTHONPATH"": ""/workspace/src:/workspace""}",06cd3fb8d7f1,0
+rich_2725,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_2943,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3006,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3043,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3052,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3061,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3063,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3064,Textualize/rich,strict,,pygments==2.15.1,,3cfb8ce18233,0
+rich_3067,Textualize/rich,by_verdicts,,,,06cd3fb8d7f1,1
+rich_3105,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3130,Textualize/rich,strict,,pygments==2.15.1,,3cfb8ce18233,0
+rich_3180,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3278,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3296,Textualize/rich,strict,,pygments==2.16.1,,41d71f975301,0
+rich_3454,Textualize/rich,by_verdicts,,,,06cd3fb8d7f1,1
+rich_3468,Textualize/rich,blocked,tests_pass_without_fix,,,06cd3fb8d7f1,0
+rich_3469,Textualize/rich,strict,,pygments==2.17.2,,86946e08b951,0
+rich_3470,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3471,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3472,Textualize/rich,blocked,open_environment,attrs==21.4.0;pygments==2.17.2,,631c8d0f174b,0
+rich_3480,Textualize/rich,by_verdicts,,,,06cd3fb8d7f1,1
+rich_3486,Textualize/rich,blocked,required_test_skipped,,,06cd3fb8d7f1,0
+rich_3506,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3518,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3521,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3535,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3675,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3676,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3718,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3772,Textualize/rich,by_verdicts,,,,06cd3fb8d7f1,1
+rich_3777,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3782,Textualize/rich,strict,,pygments==2.19.1,,9a20618057a4,0
+rich_3882,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3894,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3905,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3930,Textualize/rich,by_verdicts,,,,06cd3fb8d7f1,1
+rich_3934,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3935,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3938,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3942,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3944,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_3953,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_4006,Textualize/rich,by_verdicts,,,,06cd3fb8d7f1,1
+rich_4070,Textualize/rich,strict,,pygments==2.19.2,,ff441d7a43c8,0
+rich_4075,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_4076,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_4077,Textualize/rich,strict,,,,06cd3fb8d7f1,1
+rich_4079,Textualize/rich,strict,,pygments==2.19.2,,ff441d7a43c8,0
