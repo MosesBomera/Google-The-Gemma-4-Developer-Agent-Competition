@@ -74,7 +74,7 @@ Each arm is byte for byte P2 outside the change described.
 
 **Before it takes a slot:**
 - ~~L8's round-1 run passes the time check in 3.3.~~ Failed, hence the rebuild.
-- **Neither L8's nor C8G's round-1 run breaks,** meaning a patch in at least 16 of 19 tasks and no agent errors other than the caps. L8's didn't break: 16 patches, no errors. C8G's run was pushed at 12:08 UTC.
+- **Neither L8's nor C8G's round-1 run breaks,** meaning a patch in at least 16 of 19 tasks and no agent errors other than the caps. L8's didn't break: 16 patches, no errors. C8G's didn't either: 17 patches, and its one error was the 8-minute cap (3.4). **Met on 2026-11-14.**
 
 ---
 
@@ -163,18 +163,19 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 | | P2 | L8 | C8G |
 | :--- | ---: | ---: | ---: |
 | Kaggle run | v2 | v1 | v1 |
-| Solved, of 19 | **14** | **11** | |
-| Patches | 17 | 16 | |
-| Mean agent time | 244 s | 285 s (+17%) | |
-| Stops at the 28-call cap | 5 | 12 | |
-| Stops at the 8-minute cap | 0 | 0 | |
-| Agent errors | 0 | 0 | |
-| Model time per call | 8.28 s | 9.09 s | |
-| Runaway calls | 0 | 0 | |
-| Kernel wall time | 85 min (1.42 h) | 98 min (1.64 h) | |
-| Quota charged, double the wall time | 2.8 h | 3.3 h | |
-| vLLM start-up | 358 s | 361 s | |
+| Solved, of 19 | **14** | **11** | **14** |
+| Patches | 17 | 16 | 17 |
+| Mean agent time | 244 s | 285 s (+17%) | 241 s (−1%) |
+| Stops at the 28-call cap | 5 | 12 | 8 |
+| Stops at the 8-minute cap | 0 | 0 | 2 |
+| Agent errors, leaving out the caps | 0 | 0 | 0 |
+| Model time per call | 8.28 s | 9.09 s | 8.79 s (+6%) |
+| Runaway calls | 0 | 0 | 0 |
+| Kernel wall time | 85 min (1.42 h) | 98 min (1.64 h) | 85 min (1.41 h) |
+| Quota charged, double the wall time | 2.8 h | 3.3 h | 2.8 h |
+| vLLM start-up | 358 s | 361 s | 382 s |
 | Names file before the first edit | | 10 of 19 | |
+| State line written | | | 1 of 484 calls |
 
 **P2's run (2026-11-14, 08:12 to about 09:40 UTC).**
 - **Time:** 85 minutes of run time, under the 1.6 hours planned, and 2.8 hours of quota:
@@ -208,6 +209,28 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 - **The template fallback isn't worth building as it stands.** The file was skipped in only 4 tasks. Mostly the extra searching and the extra calls crowded it out, and a template would keep the same cost.
 - **The lesson for every arm:** on these tasks the call cap binds, so anything that adds calls or searching before the first edit costs solves. That reopens the call budget (section 5).
 
+**C8G's run (2026-11-14, 12:08 to 13:34 UTC): level with P2, with all its checks passing.**
+- **Solves: 14, the same as P2, net 0.**
+  - It won fastapi_14459 and fastapi_14485, two of P2's five misses. It is the first arm to solve any of them.
+  - It lost fastapi_12942 and rich_3676.
+  - With one run each, that swap is within noise.
+- **Mechanism checks pass:**
+  - The issue arrives. Each task's first prompt was 86 to 934 tokens longer than P2's, median 239, about the issue's length.
+  - No call reached the 4,096-token guard.
+  - Model time per call was 8.79 s, 6% above P2's; the limit is 15%.
+- **Time check passes, at the edge:**
+  - Mean agent time was 241 s against P2's 244 s.
+  - 2 runs hit the 8-minute cap against P2's 0. That is the full allowance of 2 more, and the rule counts it over both rounds' 38 task runs.
+  - fastapi_14430 hit the cap with only 14 calls, several of them thinking for 37 to 70 s. fastapi_14459 hit it and still solved.
+- **The state line was ignored.** It appears in 1 of 484 calls. No call has a labelled field (Read:, Edited:, Last check:, Next:) in its first 500 characters, so experiment 03's hint was right. As run, C8G is P2 plus the issue repeated plus the guard. Whether a filled-in example gets the line written is exactly what C8S tests.
+- **No break:** 17 patches. The run's one error is fastapi_14430's 8-minute session timeout, which is the time cap.
+- **GPU:** 85 minutes of run time, 2.8 hours of quota. Round 1 used about 9.0 hours of quota in all.
+
+**What follows from C8G:**
+- **Under the proposed round-2 rule in 4.1,** 14 falls in the 12-to-15 band: no round 2. C8G and C8S get leaderboard draws instead.
+- **C8S's last condition is met:** neither L8's nor C8G's run broke. C8S is ready for Sunday's slot once you approve it.
+- **C8G's first leaderboard draw** (ref `58336412`) was still pending at 13:40 UTC.
+
 ---
 
 ## 4. Plan
@@ -217,8 +240,8 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 1. `sh kaggle/push.sh inputs` creates `bomera/g4dac-experiment-04-inputs`. **Done 2026-11-14.**
 2. `sh kaggle/push.sh check p2-eight-minutes-swing` runs check mode on CPU. Record the result in 3.1. **Passed 2026-11-14: 0 of 19 unfixed, 19 of 19 with the reference patch.**
 3. Confirm the GPU quota. It reset on Friday 13 November at 23:59, and all 30 hours were left on 2026-11-14. **Use it sparingly:** round 1 alone first, about 9.5 hours of quota, and round 2 only after round 1 is read. The 4-GPU L4 is charged at double the run time (3.2). C8G is the last GPU run on 2026-11-14, by your decision; the quota resets on Friday 20 November at about 23:59 UTC.
-4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`. **P2 pushed 2026-11-14 08:12 UTC as v2 and done in 85 minutes. L8 pushed 10:14 UTC as v1 and done in 98 minutes; it failed the time check (3.4). C8G pushed 12:08 UTC as v1.**
-5. Round 2, under review. L8 is out (3.4), and P2's 14 of 19 leaves an arm only 5 tasks to gain. Proposed: run C8G and P2 again only if C8G's round 1 is +2 or better (16 or more). At 12 to 15, C8G and C8S get leaderboard draws instead; at 11 or fewer, or a break, C8G is dropped and C8S isn't submitted. The quota saved goes to new arms with a bigger possible effect, each run once against P2's run.
+4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`. **P2 pushed 2026-11-14 08:12 UTC as v2 and done in 85 minutes. L8 pushed 10:14 UTC as v1 and done in 98 minutes; it failed the time check (3.4). C8G pushed 12:08 UTC as v1 and done in 85 minutes, 14 of 19, level with P2. C8G was the last GPU run on 2026-11-14.**
+5. Round 2, under review. L8 is out (3.4), and P2's 14 of 19 leaves an arm only 5 tasks to gain. Proposed: run C8G and P2 again only if C8G's round 1 is +2 or better (16 or more). At 12 to 15, C8G and C8S get leaderboard draws instead; at 11 or fewer, or a break, C8G is dropped and C8S isn't submitted. The quota saved goes to new arms with a bigger possible effect, each run once against P2's run. **C8G drew 14, so under this rule there is no round 2.**
 6. Read each run against 3.3, here, before the next decision.
 
 ### 4.2 Leaderboard slots
@@ -228,7 +251,7 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Date | Slot | Status |
 | :--- | :--- | :--- |
 | Sat 14 | C8G, unchanged | Submitted, ref `58336412` (appendix C) |
-| Sun 15 | C8S, rebuilt as C8G with the template state line (section 2.3) | Rebuilt 2026-11-14 after L8 failed the time check. Waiting for C8G's run not to break, and for your approval |
+| Sun 15 | C8S, rebuilt as C8G with the template state line (section 2.3) | Rebuilt 2026-11-14 after L8 failed the time check. Both conditions met, zip built on Kaggle with hash `296dbb00bae7`. Waiting for your approval |
 | Mon 16 onwards | One per day | From the local runs and the dark horses |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 takes no slot.** Its round-1 run failed the time check and lost 3 tasks to P2 (3.4).

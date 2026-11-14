@@ -11,6 +11,8 @@ a summary block added), and prints the numbers report.md section 3.3 reads:
 - L8 and C8S: in how many tasks /tmp/names.txt was written before the first edit;
 - C8G and C8S: the share of thinking steps that start with a state line.
 
+The session timeout counts as a stop at the time cap, not as an agent error.
+
 An edit is an edit_file or write_file call, or a run_command whose text holds EDIT APPLIED, the marker
 every bundle's heredoc edit prints.
 """
@@ -26,6 +28,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 CALL_CAP, TIME_CAP_S = 28, 8 * 60
+
+
+def agent_error(run: dict) -> str:
+    """The run's error message, leaving out the 8-minute session timeout, which is the time cap."""
+    msg = (run.get('result') or {}).get('error_message') or ''
+    return '' if 'exceeded session timeout' in msg else msg
 
 
 def main() -> int:
@@ -65,7 +73,7 @@ def main() -> int:
         rows.append({'task': tid, 'resolved': r['resolved'], 'tool_calls': r['tool_calls'],
                      'agent_seconds': round(r['duration_seconds'], 1), 'patch_chars': len(r.get('patch') or ''),
                      'stop': stop, 'first_edit_call': first_edit or '', 'names_file_call': first_names or '',
-                     'agent_error': (r.get('result') or {}).get('error_message') or ''})
+                     'agent_error': agent_error(r)})
 
     dest = HERE / 'runs' / name
     dest.mkdir(parents=True, exist_ok=True)
