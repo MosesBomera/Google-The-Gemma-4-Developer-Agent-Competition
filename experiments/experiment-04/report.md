@@ -250,7 +250,7 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 
 | Date | Slot | Status |
 | :--- | :--- | :--- |
-| Sat 14 | C8G, unchanged | Submitted, ref `58336412` (appendix C) |
+| Sat 14 | C8G, unchanged | Scored 0.12, 7 of 58 (appendix C) |
 | Sun 15 | C8S, rebuilt as C8G with the template state line (section 2.3) | Rebuilt 2026-11-14 after L8 failed the time check. Both conditions met, zip built on Kaggle with hash `296dbb00bae7`. Waiting for your approval |
 | Mon 16 onwards | One per day | From the local runs and the dark horses |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
@@ -334,12 +334,17 @@ The scorer-like sandbox, the agent loop and the grading are untouched.
 
 | Arm | Submitted | Ref | Notebook | Hash check | Score |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| C8G | 2026-11-14 07:53 UTC | `58336412` | [`experiment-04-submit-c8-memory-guard`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8-memory-guard) v1 | Local and Kaggle output both `6495d05dd379…` | Pending |
+| C8G | 2026-11-14 07:53 UTC | `58336412` | [`experiment-04-submit-c8-memory-guard`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8-memory-guard) v1 | Local and Kaggle output both `6495d05dd379…` | **0.12 (7 of 58)**, seen 2026-11-15 |
 
 **Reading for C8G's first draw, written before the result.** One draw varies by about 2 tasks, and our line sits at about 9.
 - **13 or more:** a lead worth a second draw soon. It isn't proof.
 - **7 to 12:** within the line's normal range. Its local runs decide.
 - **6 or fewer, or no score:** check for a break before any further C8G slot. Look for a timeout against the 12-hour limit, or an error.
+
+**The result: 7 of 58, in the normal range, at its low end.**
+- It was scored, so it finished inside the 12-hour limit.
+- Our line's draws are now 8, 9, 8, 9, 7, 13, 8, 9 and 7: a mean of 8.7, with an SD of about 1.8. One draw of 7 is about one SD below that mean, so it doesn't set C8G apart from P2.
+- C8G's local run solved 14 of 19, level with P2 (3.4). The two agree: nothing shows C8G better or worse than P2.
 
 ### D. Reference data
 
