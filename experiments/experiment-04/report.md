@@ -181,22 +181,23 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 
 `tools/summarize_run.py` turns each downloaded run into `runs/NAME/outcomes.csv` and `meta.json`, and prints the numbers below.
 
-| | P2 | L8 | C8G |
-| :--- | ---: | ---: | ---: |
-| Kaggle run | v2 | v1 | v1 |
-| Solved, of 19 | **14** | **11** | **14** |
-| Patches | 17 | 16 | 17 |
-| Mean agent time | 244 s | 285 s (+17%) | 241 s (−1%) |
-| Stops at the 28-call cap | 5 | 12 | 8 |
-| Stops at the 8-minute cap | 0 | 0 | 2 |
-| Agent errors, leaving out the caps | 0 | 0 | 0 |
-| Model time per call | 8.28 s | 9.09 s | 8.79 s (+6%) |
-| Runaway calls | 0 | 0 | 0 |
-| Kernel wall time | 85 min (1.42 h) | 98 min (1.64 h) | 85 min (1.41 h) |
-| Quota charged, double the wall time | 2.8 h | 3.3 h | 2.8 h |
-| vLLM start-up | 358 s | 361 s | 382 s |
-| Names file before the first edit | | 10 of 19 | |
-| State line written | | | 1 of 484 calls |
+| | P2 | L8 | C8G | K36 |
+| :--- | ---: | ---: | ---: | ---: |
+| Kaggle run | v2 | v1 | v1 | v1 |
+| Solved, of 19 | **14** | **11** | **14** | **14** |
+| Patches | 17 | 16 | 17 | 18 |
+| Mean agent time | 244 s | 285 s (+17%) | 241 s (−1%) | 261 s (+7%) |
+| Stops at the call cap (28; 36 for K36) | 5 | 12 | 8 | 5 |
+| Stops at the 8-minute cap | 0 | 0 | 2 | 0 |
+| Agent errors, leaving out the caps | 0 | 0 | 0 | 0 |
+| Model calls | 531 | 567 | 484 | 559 |
+| Model time per call | 8.28 s | 9.09 s | 8.79 s (+6%) | 8.41 s (+2%) |
+| Runaway calls | 0 | 0 | 0 | 1 |
+| Kernel wall time | 85 min (1.42 h) | 98 min (1.64 h) | 85 min (1.41 h) | 91 min (1.51 h) |
+| Quota charged, double the wall time | 2.8 h | 3.3 h | 2.8 h | 3.0 h |
+| vLLM start-up | 358 s | 361 s | 382 s | 345 s |
+| Names file before the first edit | | 10 of 19 | | |
+| State line written | | | 1 of 484 calls | |
 
 **P2's run (2026-11-14, 08:12 to about 09:40 UTC).**
 - **Time:** 85 minutes of run time, under the 1.6 hours planned, and 2.8 hours of quota:
@@ -252,6 +253,28 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 - **C8S's last condition is met:** neither L8's nor C8G's run broke. C8S is ready for Sunday's slot once you approve it.
 - **C8G's first leaderboard draw** (ref `58336412`) was still pending at 13:40 UTC.
 
+**K36's run (2026-11-15, 11:14 to 12:47 UTC): level with P2. By the reading in 2.4, dropped.**
+- **Solves: 14, the same as P2, net 0.**
+  - It won fastapi_14430 and fastapi_14485, two of P2's five misses.
+  - It lost requests_7427 and rich_3676.
+- **Only one of the four changes traces to the extra calls.**
+  - fastapi_14485 is a real rescue. P2 stopped at the 28-call cap; K36 solved it at call 32.
+  - fastapi_14430 was solved at call 18. P2 ended at call 27 unsolved, inside its budget. So that win is run-to-run variation, not the cap.
+  - Both losses ended well inside the budget, at calls 12 and 21. rich_3676 was also lost by L8 and C8G, so it is a coin-flip task.
+- **The hard misses stay missed.** fastapi_14459, rich_3777 and rich_3782 ran to the 36-call cap without a fix, as they had run to 28 in P2. Five runs stopped at the cap, as in P2: these three, plus fastapi_11194 and fastapi_12942, which solved at the cap.
+- **The extra calls were used, mostly on tasks P2 already solved.** 8 tasks went past call 28. Of those, only fastapi_14485 was a P2 miss that turned into a solve.
+- **Time check passes.**
+  - Mean agent time was 261 s, 7% above P2's 244 s; the limit is 10%.
+  - No run hit the 8-minute cap.
+  - At 261 s per task, the scorer's 12-hour limit (about 327 s per task) still has room.
+- **No break:** 18 patches and no agent errors. One runaway call, against P2's 0.
+- **GPU:** 91 minutes of run time, 3.0 hours of quota. About 12 hours of the week's 30 are now used.
+
+**What follows from K36:**
+- **Drop K36 as built.** 14 falls in 2.4's "14 or fewer" row. Raising the cap reached one more task, the one P2 lost at call 28. It did nothing for the three that run out at any budget.
+- **It is safe, though.** If a later arm needs a few more calls, 36 passes the time check with room to spare.
+- **The swing set's open tasks are now down to three hard ones:** fastapi_14459, rich_3777 and rich_3782. Every other task has been solved by some arm in at least one run. A new arm can only show a gain on this set by winning these three or by being steadier on the rest.
+
 ---
 
 ## 4. Plan
@@ -262,7 +285,7 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 2. `sh kaggle/push.sh check p2-eight-minutes-swing` runs check mode on CPU. Record the result in 3.1. **Passed 2026-11-14: 0 of 19 unfixed, 19 of 19 with the reference patch.**
 3. Confirm the GPU quota. It reset on Friday 13 November at 23:59, and all 30 hours were left on 2026-11-14. **Use it sparingly:** round 1 alone first, about 9.5 hours of quota, and round 2 only after round 1 is read. The 4-GPU L4 is charged at double the run time (3.2). C8G is the last GPU run on 2026-11-14, by your decision; the quota resets on Friday 20 November at about 23:59 UTC.
 4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`. **P2 pushed 2026-11-14 08:12 UTC as v2 and done in 85 minutes. L8 pushed 10:14 UTC as v1 and done in 98 minutes; it failed the time check (3.4). C8G pushed 12:08 UTC as v1 and done in 85 minutes, 14 of 19, level with P2. C8G was the last GPU run on 2026-11-14.**
-5. **K36, one run on the swing set:** built 2026-11-15 after round 1, pushed 11:14 UTC as v1 (section 2.4).
+5. **K36, one run on the swing set:** built 2026-11-15 after round 1, pushed 11:14 UTC as v1 (section 2.4). **Done in 91 minutes: 14 of 19, level with P2, time check passing. Dropped by 2.4's reading (3.4).**
 6. Round 2, under review. L8 is out (3.4), and P2's 14 of 19 leaves an arm only 5 tasks to gain. Proposed: run C8G and P2 again only if C8G's round 1 is +2 or better (16 or more). At 12 to 15, C8G and C8S get leaderboard draws instead; at 11 or fewer, or a break, C8G is dropped and C8S isn't submitted. The quota saved goes to new arms with a bigger possible effect, each run once against P2's run. **C8G drew 14, so under this rule there is no round 2.**
 7. Read each run against 3.3, here, before the next decision.
 
@@ -302,7 +325,7 @@ The private score is the better of our two final submissions (forum topic 752220
 | DH6 as a first action | The first edit by call 4, written as a named action rather than a rule. Rules about timing are ignored (125199) | Low |
 | M3, rollback at the deadline | Restore the last state that compiles if time runs out mid-edit. The tree is graded as it stands when time runs out | Speculative |
 | TPU capacity | Gemma 31B on TPU v5e-8 would roughly double runs per week | Not tried |
-| The call budget, reopened | On the swing set the 28-call cap binds: 4 of P2's 5 misses stopped there, and none hit the time cap. L8 lost 3 tasks by spending calls. Either raise the cap, or spend fewer calls per step, such as reading two files in one command. Experiment 03 set a bigger cap aside because mean time rises toward the 12-hour limit (its section 4.1) | **Built as K36** (section 2.4). Running on the swing set |
+| The call budget, reopened | On the swing set the 28-call cap binds: 4 of P2's 5 misses stopped there, and none hit the time cap. L8 lost 3 tasks by spending calls. Either raise the cap, or spend fewer calls per step, such as reading two files in one command. Experiment 03 set a bigger cap aside because mean time rises toward the 12-hour limit (its section 4.1) | **Built as K36** (section 2.4). 14 of 19, level with P2; rescued 1 task that P2 lost at the cap. Dropped (3.4). Fewer calls per step is still untested |
 
 **Dropped,** with the reasons in experiment 03's report section 4 and the digest's section 2:
 - T1, lighter thinking: time isn't the lever, and a public run at thinking 512 matched its control;

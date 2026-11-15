@@ -16,6 +16,7 @@ This continues two earlier digests. [promising-ideas-and-things-not-to-try.md](p
   - The census puts Budget-Fit V5 at 10.0 of 58 over 10 draws.
   - Our nine draws average 8.7.
   - The gap is 1.3 tasks, 1.9 standard errors: suggestive, not proven.
+- **More calls don't help on our swing set.** K36 (P2 with 36 calls instead of 28) solved 14 of 19, the same as P2, and passed the time check. It is dropped (section 4.2).
 - **One new lead touches our own history: D3's toolkit may never have run on the scorer.** A bundle that relies on skill scripts scores 0.00 on the scorer but works locally (758547). D3 installed its toolkit with a skill script. Section 4.1 has a one-slot probe that would settle it.
 - **A deadline to plan around.** Kaggle's metadata lists a notebook publishing deadline of 25 November (759388). It is not yet clear whether that blocks new private notebook versions. Our submissions are made from notebook versions, so the safe course is to push the submit notebook of every bundle we might submit before 24 November.
 - **The small-model prize is still thin at the top.** On the host's small-model board, 2 teams hold 0.12 (7 of 58) and 21 hold 0.10, out of 1,035. We have never entered it.
@@ -95,9 +96,15 @@ This continues two earlier digests. [promising-ideas-and-things-not-to-try.md](p
 
 **If they don't run,** D3's toolkit idea has never been tested on the scorer. The next step would be to deliver the toolkit without skills, for example by having the coder write it in one heredoc call. That costs one call in a regime where calls are short (section 4.2), and it needs a local test first.
 
-### 4.2 K36: more calls (running)
+### 4.2 K36: more calls (run, no gain)
 
-The agent runs out of calls before it runs out of time on our swing set: 4 of P2's 5 misses stopped at 28 calls. Leaderboard single draws with 30 to 40 calls (13, 10 and 9) can't separate the idea from noise. Experiment 04 now runs K36, which is P2 with 36 calls and nothing else changed, on the 19 swing tasks. Its result is in [experiments/experiment-04/report.md](../experiments/experiment-04/report.md), section 3.4.
+The agent runs out of calls before it runs out of time on our swing set: 4 of P2's 5 misses stopped at 28 calls. Leaderboard single draws with 30 to 40 calls (13, 10 and 9) can't separate the idea from noise. So experiment 04 ran K36, which is P2 with 36 calls and nothing else changed, on the 19 swing tasks.
+
+**Result, 2026-11-15:** 14 of 19, the same as P2.
+- Mean agent time rose 7%, and no task hit the 8-minute cap, so 36 calls is safe for the 12-hour limit.
+- Only one solve traces to the extra calls: fastapi_14485, which P2 lost at call 28 and K36 solved at call 32.
+- The three hardest tasks ran out at 36 just as they had at 28.
+- By the reading written before the run, K36 is dropped. Details are in [experiments/experiment-04/report.md](../experiments/experiment-04/report.md), section 3.4.
 
 ### 4.3 The small-model prize ($10,000)
 
