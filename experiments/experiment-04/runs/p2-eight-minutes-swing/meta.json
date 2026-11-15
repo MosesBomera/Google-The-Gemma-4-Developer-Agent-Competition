@@ -73,6 +73,8 @@
   "band": "green"
  },
  "summary": {
+  "call_cap": 28,
+  "time_cap_seconds": 480,
   "kernel_wall_seconds": 5125.4,
   "vllm_startup_seconds": 358.4,
   "tasks": 19,

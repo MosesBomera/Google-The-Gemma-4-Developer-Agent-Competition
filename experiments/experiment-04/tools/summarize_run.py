@@ -5,7 +5,8 @@
 OUTPUT_DIR is what `kaggle kernels output` downloaded: the kernel log plus results/<run>/. The script
 writes runs/NAME/outcomes.csv (one row per task) and runs/NAME/meta.json (the run's own meta.json with
 a summary block added), and prints the numbers report.md section 3.3 reads:
-- solves, patches, mean agent time, stops at the call cap and the time cap;
+- solves, patches, mean agent time, stops at the call cap and the time cap (both read from the run's own
+  submission/eval_config.yaml);
 - the kernel's wall time, which is what the GPU quota counts, and vLLM start-up;
 - model time per call, and calls that ran to the output limit (runaways);
 - L8 and C8S: in how many tasks /tmp/names.txt was written before the first edit;
@@ -27,7 +28,6 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
-CALL_CAP, TIME_CAP_S = 28, 8 * 60
 
 
 def agent_error(run: dict) -> str:
@@ -42,6 +42,9 @@ def main() -> int:
     meta = json.loads((res / 'meta.json').read_text())
     runs = [json.loads(line) for line in (res / 'agent' / 'runs.jsonl').read_text().splitlines()]
     log = json.loads(next(out_dir.glob('*.log')).read_text())
+    cfg = (out_dir / 'submission' / 'eval_config.yaml').read_text()
+    call_cap = int(re.search(r'max_tool_calls:\s*(\d+)', cfg).group(1))
+    time_cap_s = 60 * int(re.search(r'max_time_minutes:\s*(\d+)', cfg).group(1))
     times = [e['time'] for e in log if 'time' in e]
     wall = times[-1] if times else None
 
@@ -69,7 +72,7 @@ def main() -> int:
                 if first_edit is None and (t['name'] in ('edit_file', 'write_file') or (t['name'] == 'run_command' and 'EDIT APPLIED' in args)):
                     first_edit = n_tool
         names_first += first_names is not None and (first_edit is None or first_names < first_edit)
-        stop = 'call_cap' if r['tool_calls'] >= CALL_CAP else 'time_cap' if r['duration_seconds'] >= TIME_CAP_S - 1 else 'ended'
+        stop = 'call_cap' if r['tool_calls'] >= call_cap else 'time_cap' if r['duration_seconds'] >= time_cap_s - 1 else 'ended'
         rows.append({'task': tid, 'resolved': r['resolved'], 'tool_calls': r['tool_calls'],
                      'agent_seconds': round(r['duration_seconds'], 1), 'patch_chars': len(r.get('patch') or ''),
                      'stop': stop, 'first_edit_call': first_edit or '', 'names_file_call': first_names or '',
@@ -83,6 +86,8 @@ def main() -> int:
         w.writerows(rows)
     dur = [r['agent_seconds'] for r in rows]
     summary = {
+        'call_cap': call_cap,
+        'time_cap_seconds': time_cap_s,
         'kernel_wall_seconds': round(wall, 1) if wall else None,
         'vllm_startup_seconds': meta.get('timing', {}).get('vllm_startup_seconds'),
         'tasks': len(rows),

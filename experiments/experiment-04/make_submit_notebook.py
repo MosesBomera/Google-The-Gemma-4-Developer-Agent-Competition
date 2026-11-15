@@ -28,6 +28,7 @@ ARMS = {
     'c8-memory-guard': 'swe_pace_agent',
     'l8-names': 'swe_pace_agent',
     'c8s-show': 'swe_pace_agent',
+    'k36-calls': 'swe_pace_agent',
 }
 
 

@@ -25,6 +25,7 @@ LABELS = {
     'c8-memory-guard': 'C8G (pinned issue and state line, 8 minutes, 4,096-token output guard)',
     'l8-names': 'L8 (names and places file, one propagation search, whole-function edits, output guard)',
     'c8s-show': 'C8S (C8G with the state line shown as a filled-in example)',
+    'k36-calls': 'K36 (P2 with 36 tool calls instead of 28)',
 }
 
 
