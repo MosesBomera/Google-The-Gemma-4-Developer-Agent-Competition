@@ -27,6 +27,7 @@ So experiment 04 changes two things:
 | **L8, names file** | `aa95e0624722` | P2 plus a names-and-places file before the first edit, one search for the changed names afterwards, whole-function edits, and a finish step that checks the diff against the file. Output guard 4,096 | Goes at the agent's most common mistake (section 2.1) |
 | **C8G, issue kept in view** | `6495d05dd379` | Experiment 03's C8 with the output guard: P2 plus a state line at the start of every thinking step, and the issue repeated at the end of the prompt | Compaction drops the issue (section 2.2) |
 | **C8S, dark horse** | `296dbb00bae7` | C8G with its state line shown as a filled-in example rather than described. Rebuilt on 2026-11-14 without L8's parts, because L8 failed the time check | C8G's state line, delivered the way digest section 3.2 says gets followed (section 2.3) |
+| **K36, more calls** | `0c13dbf1b669` | P2 with 36 tool calls instead of 28, and the prompt's budget line saying 36. The pacing marks at calls 10 and 20 stay | On the swing set the call cap binds, not the time cap (section 2.4) |
 
 Each arm is byte for byte P2 outside the change described.
 
@@ -75,6 +76,26 @@ Each arm is byte for byte P2 outside the change described.
 **Before it takes a slot:**
 - ~~L8's round-1 run passes the time check in 3.3.~~ Failed, hence the rebuild.
 - **Neither L8's nor C8G's round-1 run breaks,** meaning a patch in at least 16 of 19 tasks and no agent errors other than the caps. L8's didn't break: 16 patches, no errors. C8G's didn't either: 17 patches, and its one error was the 8-minute cap (3.4). **Met on 2026-11-14.**
+
+### 2.4 K36: more calls
+
+**Built on 2026-11-15, after round 1.**
+- **Why:** on the swing set the agent runs out of calls before it runs out of time. 4 of P2's 5 misses stopped at 28 calls, and none at 8 minutes. L8 lost its 3 tasks by spending calls (3.4).
+- **What changes:** `max_tool_calls` 36 instead of 28, and the prompt's "You have 28 tool calls" says 36. The pacing marks stay as they are: check get_status at calls 10 and 20, and no new exploration after call 20. So the extra calls give room to finish rather than to explore longer. One change, so the run reads cleanly against P2's.
+- **Earlier evidence:**
+  - Experiment 02's D3 used 36 calls, together with its toolkit and at 7 minutes, and drew 8 to 9.
+  - Public single draws with 30 to 40 calls drew 10, 13 and 9 (`docs/forum-and-leaderboard-scan-2026-11-15.md`).
+  - None of these separates more calls from noise, and none ran on top of P2.
+- **The risk is the 12-hour limit.** The scorer allows a mean of about 327 s per task, and more calls lengthen the runs that use them. The time check in 3.3 applies, and so does the call-cap and time-cap count.
+
+**Reading, written before the result:**
+
+| K36 against P2's 14 | Reading |
+| :--- | :--- |
+| 16 or more, with the time check passing | A lead. Run K36 and P2 again before any slot |
+| 15, with the time check passing | Weak. One more run if quota allows |
+| 14 or fewer | No gain on the tasks that hit the call cap. Drop |
+| Time check failing at any score | Not safe for the 12-hour limit as built |
 
 ---
 
@@ -241,8 +262,9 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 2. `sh kaggle/push.sh check p2-eight-minutes-swing` runs check mode on CPU. Record the result in 3.1. **Passed 2026-11-14: 0 of 19 unfixed, 19 of 19 with the reference patch.**
 3. Confirm the GPU quota. It reset on Friday 13 November at 23:59, and all 30 hours were left on 2026-11-14. **Use it sparingly:** round 1 alone first, about 9.5 hours of quota, and round 2 only after round 1 is read. The 4-GPU L4 is charged at double the run time (3.2). C8G is the last GPU run on 2026-11-14, by your decision; the quota resets on Friday 20 November at about 23:59 UTC.
 4. Round 1, one run at a time: `sh kaggle/push.sh run p2-eight-minutes-swing`, then `l8-names-swing`, then `c8-memory-guard-swing`. **P2 pushed 2026-11-14 08:12 UTC as v2 and done in 85 minutes. L8 pushed 10:14 UTC as v1 and done in 98 minutes; it failed the time check (3.4). C8G pushed 12:08 UTC as v1 and done in 85 minutes, 14 of 19, level with P2. C8G was the last GPU run on 2026-11-14.**
-5. Round 2, under review. L8 is out (3.4), and P2's 14 of 19 leaves an arm only 5 tasks to gain. Proposed: run C8G and P2 again only if C8G's round 1 is +2 or better (16 or more). At 12 to 15, C8G and C8S get leaderboard draws instead; at 11 or fewer, or a break, C8G is dropped and C8S isn't submitted. The quota saved goes to new arms with a bigger possible effect, each run once against P2's run. **C8G drew 14, so under this rule there is no round 2.**
-6. Read each run against 3.3, here, before the next decision.
+5. **K36, one run on the swing set:** built 2026-11-15 after round 1, pushed 11:14 UTC as v1 (section 2.4).
+6. Round 2, under review. L8 is out (3.4), and P2's 14 of 19 leaves an arm only 5 tasks to gain. Proposed: run C8G and P2 again only if C8G's round 1 is +2 or better (16 or more). At 12 to 15, C8G and C8S get leaderboard draws instead; at 11 or fewer, or a break, C8G is dropped and C8S isn't submitted. The quota saved goes to new arms with a bigger possible effect, each run once against P2's run. **C8G drew 14, so under this rule there is no round 2.**
+7. Read each run against 3.3, here, before the next decision.
 
 ### 4.2 Leaderboard slots
 
@@ -280,7 +302,7 @@ The private score is the better of our two final submissions (forum topic 752220
 | DH6 as a first action | The first edit by call 4, written as a named action rather than a rule. Rules about timing are ignored (125199) | Low |
 | M3, rollback at the deadline | Restore the last state that compiles if time runs out mid-edit. The tree is graded as it stands when time runs out | Speculative |
 | TPU capacity | Gemma 31B on TPU v5e-8 would roughly double runs per week | Not tried |
-| The call budget, reopened | On the swing set the 28-call cap binds: 4 of P2's 5 misses stopped there, and none hit the time cap. L8 lost 3 tasks by spending calls. Either raise the cap, or spend fewer calls per step, such as reading two files in one command. Experiment 03 set a bigger cap aside because mean time rises toward the 12-hour limit (its section 4.1) | A dark-horse candidate. Needs a local run that passes the time check before any slot |
+| The call budget, reopened | On the swing set the 28-call cap binds: 4 of P2's 5 misses stopped there, and none hit the time cap. L8 lost 3 tasks by spending calls. Either raise the cap, or spend fewer calls per step, such as reading two files in one command. Experiment 03 set a bigger cap aside because mean time rises toward the 12-hour limit (its section 4.1) | **Built as K36** (section 2.4). Running on the swing set |
 
 **Dropped,** with the reasons in experiment 03's report section 4 and the digest's section 2:
 - T1, lighter thinking: time isn't the lever, and a public run at thinking 512 matched its control;
@@ -307,6 +329,7 @@ The private score is the better of our two final submissions (forum topic 752220
 | L8 | `aa95e0624722dc3f7c1530f89ff1b738fbb4e75b6b617eab7a6690cb5dc410f3` | `bundles/l8-names/submission/` |
 | C8G | `6495d05dd379a17d54cdebcd72e7b166ae25335bf42a7b4b1509ff45bce2b1b1` | `bundles/c8-memory-guard/submission/` |
 | C8S | `296dbb00bae74e6cd5b34f9a3b421f83a2922cd56b0a5a4716dd6b5c2ab5d30b` | `bundles/c8s-show/submission/` |
+| K36 | `0c13dbf1b66905a9c1307f734e52d33e9982f376088ff9dba5472f2f57e1f35c` | `bundles/k36-calls/submission/` |
 
 All four submit notebooks were run locally on 2026-11-14. Each zip validated and matched its hash. C8S was rebuilt the same day (section 2.3); its first build, `289b0ef847c7`, never ran and was never submitted.
 
