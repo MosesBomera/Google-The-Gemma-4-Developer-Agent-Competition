@@ -326,11 +326,12 @@ The private score is the better of our two final submissions (forum topic 752220
 | M3, rollback at the deadline | Restore the last state that compiles if time runs out mid-edit. The tree is graded as it stands when time runs out | Speculative |
 | TPU capacity | Gemma 31B on TPU v5e-8 would roughly double runs per week | Not tried |
 | The call budget, reopened | On the swing set the 28-call cap binds: 4 of P2's 5 misses stopped there, and none hit the time cap. L8 lost 3 tasks by spending calls. Either raise the cap, or spend fewer calls per step, such as reading two files in one command. Experiment 03 set a bigger cap aside because mean time rises toward the 12-hour limit (its section 4.1) | **Built as K36** (section 2.4). 14 of 19, level with P2; rescued 1 task that P2 lost at the cap. Dropped (3.4). Fewer calls per step is still untested |
+| S1, P2 inside a sub-agent | A main agent whose only tools are `solve` (P2 unchanged, as an `agent_tool`) and `submit_patch`. The harness doesn't compact a sub-agent, so the solver keeps the issue, the files it read and its reasoning. One outside study: +5 of 112 paired, time-cap stops 71 to 30 (126098). Reviewed in `subagent-review.md` | Low-priority dark horse. Its swing run is a safety check only, because its gain lies on long runs the swing set doesn't have (`subagent-review.md`, section 8) |
 
 **Dropped,** with the reasons in experiment 03's report section 4 and the digest's section 2:
 - T1, lighter thinking: time isn't the lever, and a public run at thinking 512 matched its control;
 - DH1, Sprint;
-- DH2, DH5 and DH7, multi-agent designs: they tied or lost in every matched public test;
+- DH2, DH5 and DH7, designs that split the work between agents: they tied or lost in every matched public test (`subagent-review.md`, section 5.3). The solver-only design, S1, is a separate case;
 - DH4, temperature 1.0;
 - M1, an issue-aware first stage;
 - M2, a background test oracle;
