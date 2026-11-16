@@ -1,6 +1,6 @@
 # Experiment 04: Report
 
-**Last updated:** 2026-11-14. **Started:** 2026-11-14. **Competition ends:** 2 December 2026, 23:59 UTC.
+**Last updated:** 2026-11-16. **Started:** 2026-11-14. **Competition ends:** 2 December 2026, 23:59 UTC.
 
 This is the one report for experiment 04. Sections 1 to 4 are the plan; the appendix keeps the records.
 
@@ -296,7 +296,7 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Date | Slot | Status |
 | :--- | :--- | :--- |
 | Sat 14 | C8G, unchanged | Scored 0.12, 7 of 58 (appendix C) |
-| Sun 15 | C8S, rebuilt as C8G with the template state line (section 2.3) | Rebuilt 2026-11-14 after L8 failed the time check. Submitted 2026-11-15 05:05 UTC, ref `58370043` (appendix C) |
+| Sun 15 | C8S, rebuilt as C8G with the template state line (section 2.3) | Rebuilt 2026-11-14 after L8 failed the time check. Submitted 2026-11-15 05:05 UTC, ref `58370043`. Scored 0.13, 8 of 58 (appendix C) |
 | Mon 16 onwards | One per day | From the local runs and the dark horses |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 takes no slot.** Its round-1 run failed the time check and lost 3 tasks to P2 (3.4).
@@ -382,7 +382,7 @@ The scorer-like sandbox, the agent loop and the grading are untouched.
 | Arm | Submitted | Ref | Notebook | Hash check | Score |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | C8G | 2026-11-14 07:53 UTC | `58336412` | [`experiment-04-submit-c8-memory-guard`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8-memory-guard) v1 | Local and Kaggle output both `6495d05dd379…` | **0.12 (7 of 58)**, seen 2026-11-15 |
-| C8S | 2026-11-15 05:05 UTC | `58370043` | [`experiment-04-submit-c8s-show`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8s-show) v1 | Local and Kaggle output both `296dbb00bae7…` | Pending |
+| C8S | 2026-11-15 05:05 UTC | `58370043` | [`experiment-04-submit-c8s-show`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8s-show) v1 | Local and Kaggle output both `296dbb00bae7…` | **0.13 (8 of 58)**, seen 2026-11-16 |
 
 **Reading for C8G's first draw, written before the result.** One draw varies by about 2 tasks, and our line sits at about 9.
 - **13 or more:** a lead worth a second draw soon. It isn't proof.
@@ -398,6 +398,12 @@ The scorer-like sandbox, the agent loop and the grading are untouched.
 - **13 or more:** a lead. A local C8S run, which logs the thinking, would show whether the state line was actually written.
 - **7 to 12:** within the normal range. One draw can't tell it from C8G or P2.
 - **6 or fewer, or no score:** check for a break before any further C8S slot.
+
+**The result: 8 of 58, in the normal range.**
+- It was scored, so it finished inside the 12-hour limit.
+- Our line's draws are now 8, 9, 8, 9, 7, 13, 8, 9, 7 and 8: a mean of 8.6, with an SD of about 1.7. C8S sits half a task below that mean.
+- C8S has no local run, so whether the filled-in state line was actually written is unknown. Its draw doesn't set it apart from C8G (7) or P2 (13, 9).
+- Neither C8 variant shows a gain on the leaderboard. Keeping the issue in view stays harmless and unproven.
 
 ### D. Reference data
 
