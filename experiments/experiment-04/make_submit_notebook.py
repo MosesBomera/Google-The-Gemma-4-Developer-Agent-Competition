@@ -29,6 +29,7 @@ ARMS = {
     'l8-names': 'swe_pace_agent',
     'c8s-show': 'swe_pace_agent',
     'k36-calls': 'swe_pace_agent',
+    'r1-numbered-reads': 'swe_pace_agent',
 }
 
 

@@ -28,6 +28,7 @@ So experiment 04 changes two things:
 | **C8G, issue kept in view** | `6495d05dd379` | Experiment 03's C8 with the output guard: P2 plus a state line at the start of every thinking step, and the issue repeated at the end of the prompt | Compaction drops the issue (section 2.2) |
 | **C8S, dark horse** | `296dbb00bae7` | C8G with its state line shown as a filled-in example rather than described. Rebuilt on 2026-11-14 without L8's parts, because L8 failed the time check | C8G's state line, delivered the way digest section 3.2 says gets followed (section 2.3) |
 | **K36, more calls** | `0c13dbf1b669` | P2 with 36 tool calls instead of 28, and the prompt's budget line saying 36. The pacing marks at calls 10 and 20 stay | On the swing set the call cap binds, not the time cap (section 2.4) |
+| **R1, numbered reads** | `5c14fa1d5b97` | P2 without `read_file`. The agent reads code through run_command, as numbered line ranges, up to two ranges per call | A quarter of reads miss their range, and repeat reads crowd the runs that hit the call cap (section 2.5) |
 
 Each arm is byte for byte P2 outside the change described.
 
@@ -96,6 +97,67 @@ Each arm is byte for byte P2 outside the change described.
 | 15, with the time check passing | Weak. One more run if quota allows |
 | 14 or fewer | No gain on the tasks that hit the call cap. Drop |
 | Time check failing at any score | Not safe for the 12-hour limit as built |
+
+### 2.5 R1: read code through run_command, with line numbers
+
+**Built on 2026-11-16.** Hash `5c14fa1d5b97`.
+
+**The evidence.** It comes from the traces of P2's, C8G's and K36's swing runs: 57 task runs, counted by `tools/read_waste.py`. A repeat read is one where at least 80% of the requested lines had already been shown in that task.
+
+| | P2 | C8G | K36 |
+| :--- | ---: | ---: | ---: |
+| read_file calls, and their share of counted calls | 145 (31%) | 124 (29%) | 140 (28%) |
+| Reads without a clean range | 41 (28%) | 28 (23%) | 35 (25%) |
+| Reads with a corrupted argument name | 9 | 1 | 3 |
+| Repeat reads before the first compaction | 27 of 109 | 11 of 107 | 10 of 101 |
+| Repeat reads after it | 23 of 36 | 13 of 17 | 17 of 39 |
+| Repeat reads in the tasks that stopped at the call cap | 21 of 64, in 5 tasks | 16 of 81, in 8 tasks | 14 of 74, in 5 tasks |
+
+- **Most reads without a clean range give only the file path,** and the tool returns lines 1 to 150, mostly imports. P2's prompt asks for both line numbers every time, and the rule was skipped in a quarter of reads.
+- **A corrupted argument name is dropped by the tool,** so the read starts at line 1. The name arrives as start_line with a trailing quote. fastapi_14459, which no arm has solved, had 5 of P2's 9.
+- **read_file returns the text without line numbers.** In rich_3676 the agent read six ranges of one file looking for one class definition: "I'm confused. Let me read rich/traceback.py from line 170 to 200 again."
+- **Repeat reads gather in the runs that run out of calls.** In P2's five call-cap runs, 21 of 140 counted calls re-read lines the agent had already been shown.
+
+**What changes.** This is one idea in two edits:
+- `read_file` comes out of the tool list. run_command, edit_file, write_file, get_status and submit_patch stay.
+- The prompt's reading step now says: read code with run_command, number every line with cat -n and cut out only the range you need, at most 60 lines. Choose the range from the line numbers the search showed. One command can print two such ranges, from one file or two.
+- The line saying where read_file works drops read_file.
+- Nothing else changes. The prompt is 2,972 characters, against P2's 2,828.
+
+**Why this form:**
+- **A one-string argument can't lose or corrupt an argument name.** That is the same reason the heredoc replaced edit_file for longer edits (digest, 747923).
+- **Numbered output takes the agent from a search hit straight to the exact lines.**
+- **Two ranges per command** is the "fewer calls per step" idea left open in section 5.
+- **cat -n, not nl:** nl skips blank lines by default, so its numbers wouldn't match the search's.
+- **60 lines, not 80:** run_command cuts output at 5,000 characters, and numbered lines are longer.
+
+**Risks:**
+- **The model may still call read_file.** An undeclared tool returns an error and costs no call, but it does cost a model turn's time.
+- **Some ranges may come out without numbers,** if the agent prints a plain range.
+- **Contexts grow a little.** Numbering adds about 7 characters per line, so compaction may come slightly sooner.
+- **It compiles with the scorer's compiler** (`tools/compile_check.py`, 2026-11-16): one LlmAgent with the five tools.
+
+**Reading, written before the result.** One swing run against P2's 14:
+
+| R1 against P2's 14 | Reading |
+| :--- | :--- |
+| 16 or more, with every check passing | A lead. Run R1 and P2 again |
+| 15, with every check passing | Weak. One more run if quota allows |
+| 14, with the mechanism checks passing | Level. It keeps leaderboard draws as a dark horse, and gets no more GPU runs |
+| 13 or fewer, or a mechanism check failing | Drop |
+| Time check failing at any score | Not safe for the 12-hour limit as built |
+
+**Mechanism checks.** `tools/read_waste.py` is extended to count run_command reads before the run is read.
+- Read calls per task, read_file and run_command range prints together, at least 25% below P2's 7.6.
+- At least 75% of range prints are numbered.
+- Repeat reads no more than half of P2's 50.
+- On average, at most 1 call per task to the removed read_file.
+- Median first-edit call no later than P2's 13.
+- Compactions per task no more than 0.25 above P2's 0.95.
+
+The time check and the no-break check are those in 3.3.
+
+**Its leaderboard draw comes before its local run,** by your decision of 2026-11-16. That puts it on the same footing as C8G's first draw. It compiles with the scorer's compiler, and its one plausible break, calls to the removed read_file, costs time but no calls. The reading for the draw is in appendix C.
 
 ---
 
@@ -288,6 +350,7 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 5. **K36, one run on the swing set:** built 2026-11-15 after round 1, pushed 11:14 UTC as v1 (section 2.4). **Done in 91 minutes: 14 of 19, level with P2, time check passing. Dropped by 2.4's reading (3.4).**
 6. Round 2, under review. L8 is out (3.4), and P2's 14 of 19 leaves an arm only 5 tasks to gain. Proposed: run C8G and P2 again only if C8G's round 1 is +2 or better (16 or more). At 12 to 15, C8G and C8S get leaderboard draws instead; at 11 or fewer, or a break, C8G is dropped and C8S isn't submitted. The quota saved goes to new arms with a bigger possible effect, each run once against P2's run. **C8G drew 14, so under this rule there is no round 2.**
 7. Read each run against 3.3, here, before the next decision.
+8. **R1, built 2026-11-16** (section 2.5). It compiles with the scorer's compiler, and its leaderboard draw is the Mon 16 slot. Its swing run waits for a quota check. The arms after it are in 4.4.
 
 ### 4.2 Leaderboard slots
 
@@ -297,7 +360,8 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | :--- | :--- | :--- |
 | Sat 14 | C8G, unchanged | Scored 0.12, 7 of 58 (appendix C) |
 | Sun 15 | C8S, rebuilt as C8G with the template state line (section 2.3) | Rebuilt 2026-11-14 after L8 failed the time check. Submitted 2026-11-15 05:05 UTC, ref `58370043`. Scored 0.13, 8 of 58 (appendix C) |
-| Mon 16 onwards | One per day | From the local runs and the dark horses |
+| Mon 16 | R1, numbered reads (section 2.5) | Built 2026-11-16. Submitted 08:27 UTC before its local run, ref `58423219` (appendix C) |
+| Tue 17 onwards | One per day | In the order of 4.4, and repeat draws otherwise |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 takes no slot.** Its round-1 run failed the time check and lost 3 tasks to P2 (3.4).
 - **Slots no candidate needs** go to more draws of P2 or of the leading arm, so the final pick rests on pooled means.
@@ -309,6 +373,48 @@ The private score is the better of our two final submissions (forum topic 752220
 - Pick two bundles by pooled leaderboard mean and the local test.
 - Prefer two that fail on different tasks.
 - P2, or whatever beats it, is one of them.
+- Both finals are 31B bundles. The small-model prize is out, by your decision of 2026-11-15.
+
+### 4.4 Next experiments, in order
+
+**Planned 2026-11-15 and 16,** from a review of everything the harness lets a submission change, set against what experiments 00 to 04 have tried. They are for the main prize only.
+
+| # | Arm | Change from P2 | Target | GPU quota | State |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | **R1, numbered reads** | Section 2.5 | Reads that miss their range or repeat, in the runs that run out of calls | One swing run, about 3 h | Built 2026-11-16. Leaderboard draw on Mon 16 |
+| 2 | **S1, conductor** | P2 as an `agent_tool` sub-agent under a two-tool main agent (`subagent-review.md`, section 7) | Repeat reads after compaction, which the sub-agent never undergoes | CPU compile, a 3-task shakedown (0.6 h) and a swing run (3.2 h) | Not built |
+| 3 | **R1 + S1** | S1 with R1's tools and reading step in the solver | The two losses are separate, so the gains may add | About 3.2 h | Only if both pass |
+| 4 | **Skill-script probe** | A copy of D3 whose coder submits an empty patch at once if the toolkit's marker file is missing | Whether skill scripts run on the scorer (forum scan of 2026-11-15, section 4.1). If they don't, D3's toolkit never ran there, and the toolkit route reopens without skills | None. One slot | Not built |
+| 5 | **Sampling filler** | Temperature 1.0 and `top_k` 64 (DH4, revived) | Mixed public results: +3 of 129, +4 of 31, some ties | About 3 h | Only if quota is left over |
+
+**S1 gets a real test, not only a safety check.**
+- `subagent-review.md` section 6 put repeat reads after compaction at about 2% of calls (experiment 02's estimate). On that basis it expected no visible gain on the swing set.
+- The traces in 2.5 measure more. 53 of 92 reads after a first compaction re-read lines the agent had already seen, about 4% of all counted calls. They come late in the runs that stop at the call cap: 13 of P2's 21 call-cap repeat reads come after the compaction.
+- fastapi_14485 shows it. P2 lost it at call 28 after three repeat reads following its compaction. K36 solved it at call 32.
+- So S1's swing run is read against P2's 14 with K36's bands (2.4), on top of the safety checks in `subagent-review.md` section 8.
+
+**S1's build:**
+- The solver's prompt gets P2's environment rules from the harness's first message.
+- Before any GPU run, `tools/compile_check.py` must show the tree: the conductor with `solve` and `submit_patch`, and the solver with P2's six tools.
+- The 3-task shakedown checks that the conductor delegates, and that a stopped solver is called a second time.
+
+**The probe's reading, written before the result:**
+- **0.00:** skill scripts don't run on the scorer.
+- **About 8 to 9:** they do, and D3's leaderboard draws stand as measured.
+- **A score from 1 to 5:** the marker check misfired in some tasks. Read the probe's own local run before concluding anything.
+
+**Set aside after the same review:**
+- **Presence and frequency penalties:** an edit repeats the old text in its new text, so penalising repeated tokens works against correct edits and tool-call syntax.
+- **`stop_sequences`:** they would cut tool calls short, and the output guard already handles runaways.
+- **Removing edit_file or write_file:** edit_file failed 3 of 23 times in P2's swing run, so there is little to win.
+- **`seed`:** it makes draws more repeatable, not better. Same-seed reruns agree barely more than different seeds (126068).
+- **Callbacks:** none are registered for submissions (experiment 02, fact S5).
+- **The 12B model, LoRA, and E4B or E2B.**
+
+**Schedule:**
+- **To Friday 20 November, 23:59 UTC,** about 18 hours of quota remain. That covers R1's swing run, S1's shakedown and swing run, and R1 + S1 if both pass: about 10 hours. The rest goes to a second run of whichever leads. Each run waits for a quota check.
+- **Leaderboard:** R1 on Mon 16, then the probe on the next free slot. S1 and R1 + S1 follow as they pass, and spare slots go to repeat draws of P2 and the leader.
+- **21 to 27 November:** second runs and the final candidates. Every candidate's submit notebook is pushed by 24 November, ahead of the 25 November notebook deadline (forum scan of 2026-11-15, section 4.4).
 
 ---
 
@@ -325,14 +431,14 @@ The private score is the better of our two final submissions (forum topic 752220
 | DH6 as a first action | The first edit by call 4, written as a named action rather than a rule. Rules about timing are ignored (125199) | Low |
 | M3, rollback at the deadline | Restore the last state that compiles if time runs out mid-edit. The tree is graded as it stands when time runs out | Speculative |
 | TPU capacity | Gemma 31B on TPU v5e-8 would roughly double runs per week | Not tried |
-| The call budget, reopened | On the swing set the 28-call cap binds: 4 of P2's 5 misses stopped there, and none hit the time cap. L8 lost 3 tasks by spending calls. Either raise the cap, or spend fewer calls per step, such as reading two files in one command. Experiment 03 set a bigger cap aside because mean time rises toward the 12-hour limit (its section 4.1) | **Built as K36** (section 2.4). 14 of 19, level with P2; rescued 1 task that P2 lost at the cap. Dropped (3.4). Fewer calls per step is still untested |
-| S1, P2 inside a sub-agent | A main agent whose only tools are `solve` (P2 unchanged, as an `agent_tool`) and `submit_patch`. The harness doesn't compact a sub-agent, so the solver keeps the issue, the files it read and its reasoning. One outside study: +5 of 112 paired, time-cap stops 71 to 30 (126098). Reviewed in `subagent-review.md` | Low-priority dark horse. Its swing run is a safety check only, because its gain lies on long runs the swing set doesn't have (`subagent-review.md`, section 8) |
+| The call budget, reopened | On the swing set the 28-call cap binds: 4 of P2's 5 misses stopped there, and none hit the time cap. L8 lost 3 tasks by spending calls. Either raise the cap, or spend fewer calls per step, such as reading two files in one command. Experiment 03 set a bigger cap aside because mean time rises toward the 12-hour limit (its section 4.1) | **Built as K36** (section 2.4). 14 of 19, level with P2; rescued 1 task that P2 lost at the cap. Dropped (3.4). Fewer calls per step is part of R1: two ranges per command (2.5) |
+| S1, P2 inside a sub-agent | A main agent whose only tools are `solve` (P2 unchanged, as an `agent_tool`) and `submit_patch`. The harness doesn't compact a sub-agent, so the solver keeps the issue, the files it read and its reasoning. One outside study: +5 of 112 paired, time-cap stops 71 to 30 (126098). Reviewed in `subagent-review.md` | **Second in 4.4.** The traces show repeat reads after compaction in the runs that hit the call cap, so its swing run is now a real test as well as a safety check (4.4) |
 
 **Dropped,** with the reasons in experiment 03's report section 4 and the digest's section 2:
 - T1, lighter thinking: time isn't the lever, and a public run at thinking 512 matched its control;
 - DH1, Sprint;
 - DH2, DH5 and DH7, designs that split the work between agents: they tied or lost in every matched public test (`subagent-review.md`, section 5.3). The solver-only design, S1, is a separate case;
-- DH4, temperature 1.0;
+- DH4, temperature 1.0, kept only as a filler if quota is left over (4.4);
 - M1, an issue-aware first stage;
 - M2, a background test oracle;
 - toolkit v2;
@@ -354,6 +460,7 @@ The private score is the better of our two final submissions (forum topic 752220
 | C8G | `6495d05dd379a17d54cdebcd72e7b166ae25335bf42a7b4b1509ff45bce2b1b1` | `bundles/c8-memory-guard/submission/` |
 | C8S | `296dbb00bae74e6cd5b34f9a3b421f83a2922cd56b0a5a4716dd6b5c2ab5d30b` | `bundles/c8s-show/submission/` |
 | K36 | `0c13dbf1b66905a9c1307f734e52d33e9982f376088ff9dba5472f2f57e1f35c` | `bundles/k36-calls/submission/` |
+| R1 | `5c14fa1d5b974743bdd1603067e8478a94fa067dec36c93e011ba5085a58b05f` | `bundles/r1-numbered-reads/submission/` |
 
 All four submit notebooks were run locally on 2026-11-14. Each zip validated and matched its hash. C8S was rebuilt the same day (section 2.3); its first build, `289b0ef847c7`, never ran and was never submitted.
 
@@ -364,7 +471,7 @@ All four submit notebooks were run locally on 2026-11-14. Each zip validated and
 
 **Run notebooks:**
 - `python3 make_run_notebook.py ARM TASK_LIST` writes `run-ARM-swing.ipynb` for a `dev-set-swing` list, or `run-ARM-ood45.ipynb` for OOD-45.
-- `run-p2-eight-minutes-swing.ipynb`, `run-l8-names-swing.ipynb` and `run-c8-memory-guard-swing.ipynb` are built.
+- `run-p2-eight-minutes-swing.ipynb`, `run-l8-names-swing.ipynb`, `run-c8-memory-guard-swing.ipynb`, `run-k36-calls-swing.ipynb` and `run-r1-numbered-reads-swing.ipynb` are built. The inputs dataset holds R1's bundle as of 2026-11-16.
 
 ### B. Where the scripts come from
 
@@ -377,12 +484,17 @@ All four submit notebooks were run locally on 2026-11-14. Each zip validated and
 
 The scorer-like sandbox, the agent loop and the grading are untouched.
 
+Two tools are new in experiment 04:
+- **`tools/compile_check.py`** compiles a bundle with the scorer's `adk_submission` 0.2.13, google-adk 1.36.1 and swegemma 0.2.11, and prints the agent tree with each agent's tools. It is ported from experiment 02's `gonogo/compile_d.py`. It runs under `uv run --python 3.12` with the four harness wheels from `metric/gemma-4-developer-agent-wheelhouse`, plus litellm.
+- **`tools/read_waste.py`** counts the reads that give the agent nothing new in a downloaded run's traces (2.5).
+
 ### C. Submission records
 
 | Arm | Submitted | Ref | Notebook | Hash check | Score |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | C8G | 2026-11-14 07:53 UTC | `58336412` | [`experiment-04-submit-c8-memory-guard`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8-memory-guard) v1 | Local and Kaggle output both `6495d05dd379…` | **0.12 (7 of 58)**, seen 2026-11-15 |
 | C8S | 2026-11-15 05:05 UTC | `58370043` | [`experiment-04-submit-c8s-show`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8s-show) v1 | Local and Kaggle output both `296dbb00bae7…` | **0.13 (8 of 58)**, seen 2026-11-16 |
+| R1 | 2026-11-16 08:27 UTC | `58423219` | [`experiment-04-submit-r1-numbered-reads`](https://www.kaggle.com/code/bomera/experiment-04-submit-r1-numbered-reads) v1 | Local and Kaggle output both `5c14fa1d5b97…` | Pending |
 
 **Reading for C8G's first draw, written before the result.** One draw varies by about 2 tasks, and our line sits at about 9.
 - **13 or more:** a lead worth a second draw soon. It isn't proof.
@@ -404,6 +516,11 @@ The scorer-like sandbox, the agent loop and the grading are untouched.
 - Our line's draws are now 8, 9, 8, 9, 7, 13, 8, 9, 7 and 8: a mean of 8.6, with an SD of about 1.7. C8S sits half a task below that mean.
 - C8S has no local run, so whether the filled-in state line was actually written is unknown. Its draw doesn't set it apart from C8G (7) or P2 (13, 9).
 - Neither C8 variant shows a gain on the leaderboard. Keeping the issue in view stays harmless and unproven.
+
+**Reading for R1's first draw, written before the result.** R1 is submitted before its local run (2.5), so the low band looks for a break first.
+- **13 or more:** a lead. Its swing run decides whether it gets more draws.
+- **7 to 12:** within the normal range. Its swing run and mechanism checks decide.
+- **6 or fewer, or no score:** check for a break before any further R1 slot. The likeliest causes are the agent calling the removed read_file over and over, or unnumbered or truncated range prints. Its swing run shows both.
 
 ### D. Reference data
 

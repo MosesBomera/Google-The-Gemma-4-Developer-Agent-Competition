@@ -26,6 +26,7 @@ LABELS = {
     'l8-names': 'L8 (names and places file, one propagation search, whole-function edits, output guard)',
     'c8s-show': 'C8S (C8G with the state line shown as a filled-in example)',
     'k36-calls': 'K36 (P2 with 36 tool calls instead of 28)',
+    'r1-numbered-reads': 'R1 (P2 without read_file: numbered line ranges through run_command)',
 }
 
 
