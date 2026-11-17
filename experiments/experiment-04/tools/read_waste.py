@@ -11,16 +11,34 @@ For each run it prints:
   into before and after the task's first compaction;
 - the same repeat counts for the tasks that stopped at the call cap.
 A read with no usable end line is counted as lines start to start + 150, what the tool returns.
+
+Reads through run_command (R1, section 2.5) count too: each `sed -n 'A,Bp' FILE` or `cat -n FILE | sed -n 'A,Bp'`
+range in a command is one range read, numbered when the file goes through cat -n or nl first. A command
+holding two ranges counts as one read call with two ranges. These are reported separately, with the share
+of range reads that were numbered.
 """
 
 from __future__ import annotations
 
 import collections
 import json
+import re
 import sys
 from pathlib import Path
 
 CLEAN = {'filepath', 'start_line', 'end_line'}
+# cat -n FILE | sed -n 'A,Bp'   or   nl -ba FILE | sed -n 'A,Bp'   (numbered)
+NUMBERED = re.compile(r"(?:cat\s+-n|nl(?:\s+-\w+)*)\s+(\S+)\s*\|\s*sed\s+-n\s+['\"]?(\d+),(\d+)p")
+# sed -n 'A,Bp' FILE   (plain)
+PLAIN = re.compile(r"sed\s+-n\s+['\"]?(\d+),(\d+)p['\"]?\s+(\S+)")
+
+
+def command_ranges(command: str) -> list[tuple[str, int, int, bool]]:
+    """The file ranges a run_command prints: (file, start, end, numbered)."""
+    out = [(m.group(1), int(m.group(2)), int(m.group(3)), True) for m in NUMBERED.finditer(command)]
+    out += [(m.group(3), int(m.group(1)), int(m.group(2)), False) for m in PLAIN.finditer(command)
+            if not m.group(3).startswith('|')]
+    return out
 
 
 def as_int(value, default):
@@ -41,6 +59,26 @@ def task_stats(trace: Path, compactions: Path, cap: int) -> dict:
         for tc in step.get('tool_calls') or []:
             name, args = tc['function_name'], tc.get('arguments') or {}
             calls[name] += 1
+            if name == 'run_command':
+                ranges = command_ranges(args.get('command') or '')
+                if ranges:
+                    st['cmd_reads'] += 1
+                    phase = 'after' if (tc.get('extra') or {}).get('timestamp', 0) > first_c else 'before'
+                    st[f'reads_{phase}'] += 1
+                    repeat = True
+                    for path, start, end, numbered in ranges:
+                        st['cmd_ranges'] += 1
+                        st['cmd_numbered'] += numbered
+                        if end < start:
+                            end = start
+                        lines = set(range(start, end + 1))
+                        old = seen.setdefault(path, set())
+                        repeat &= len(lines & old) >= 0.8 * len(lines)
+                        old |= lines
+                    st['cmd_multi'] += len(ranges) > 1
+                    if repeat:
+                        st[f'repeat_{phase}'] += 1
+                continue
             if name != 'read_file':
                 continue
             st['reads'] += 1
@@ -73,8 +111,13 @@ def main() -> int:
         calls = collections.Counter()
         tot = collections.Counter()
         capped = collections.Counter()
+        n_tasks = n_comp = 0
         for trace in sorted((agent / 'traces').glob('trace_*.json')):
             task = trace.stem[len('trace_'):]
+            n_tasks += 1
+            comp = agent / 'compactions' / f'{task}.jsonl'
+            if comp.exists():
+                n_comp += sum(1 for line in comp.open() if line.strip())
             r = task_stats(trace, agent / 'compactions' / f'{task}.jsonl', cap)
             calls.update(r['calls'])
             tot.update(r['stats'])
@@ -85,11 +128,14 @@ def main() -> int:
         print(f'  tool calls: {dict(calls)}')
         print(f"  reads {tot['reads']}, without a clean range {tot['unclean']}, "
               f"with a corrupted argument name {tot['corrupted_name']}")
-        print(f"  repeat reads: before the first compaction {tot['repeat_before']} of {tot['reads_before']}, "
+        print(f"  run_command reads {tot['cmd_reads']} ({tot['cmd_ranges']} ranges, {tot['cmd_numbered']} numbered, "
+              f"{tot['cmd_multi']} with two or more ranges); all reads per task "
+              f"{(tot['reads'] + tot['cmd_reads']) / max(1, n_tasks):.1f}; compactions per task {n_comp / max(1, n_tasks):.2f}")
+        print(f"  repeat reads (read_file and run_command): before the first compaction {tot['repeat_before']} of {tot['reads_before']}, "
               f"after it {tot['repeat_after']} of {tot['reads_after']}")
         print(f"  tasks at the call cap ({cap}): {capped['tasks']}, repeat reads in them "
               f"{capped['repeat_before']} before and {capped['repeat_after']} after the first compaction, "
-              f"of {capped['reads']} reads")
+              f"of {capped['reads'] + capped['cmd_reads']} reads")
     return 0
 
 

@@ -270,23 +270,23 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 
 `tools/summarize_run.py` turns each downloaded run into `runs/NAME/outcomes.csv` and `meta.json`, and prints the numbers below.
 
-| | P2 | L8 | C8G | K36 |
-| :--- | ---: | ---: | ---: | ---: |
-| Kaggle run | v2 | v1 | v1 | v1 |
-| Solved, of 19 | **14** | **11** | **14** | **14** |
-| Patches | 17 | 16 | 17 | 18 |
-| Mean agent time | 244 s | 285 s (+17%) | 241 s (−1%) | 261 s (+7%) |
-| Stops at the call cap (28; 36 for K36) | 5 | 12 | 8 | 5 |
-| Stops at the 8-minute cap | 0 | 0 | 2 | 0 |
-| Agent errors, leaving out the caps | 0 | 0 | 0 | 0 |
-| Model calls | 531 | 567 | 484 | 559 |
-| Model time per call | 8.28 s | 9.09 s | 8.79 s (+6%) | 8.41 s (+2%) |
-| Runaway calls | 0 | 0 | 0 | 1 |
-| Kernel wall time | 85 min (1.42 h) | 98 min (1.64 h) | 85 min (1.41 h) | 91 min (1.51 h) |
-| Quota charged, double the wall time | 2.8 h | 3.3 h | 2.8 h | 3.0 h |
-| vLLM start-up | 358 s | 361 s | 382 s | 345 s |
-| Names file before the first edit | | 10 of 19 | | |
-| State line written | | | 1 of 484 calls | |
+| | P2 | L8 | C8G | K36 | R1 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Kaggle run | v2 | v1 | v1 | v1 | v1 |
+| Solved, of 19 | **14** | **11** | **14** | **14** | **13** |
+| Patches | 17 | 16 | 17 | 18 | 19 |
+| Mean agent time | 244 s | 285 s (+17%) | 241 s (−1%) | 261 s (+7%) | 277 s (+14%) |
+| Stops at the call cap (28; 36 for K36) | 5 | 12 | 8 | 5 | 7 |
+| Stops at the 8-minute cap | 0 | 0 | 2 | 0 | 2 |
+| Agent errors, leaving out the caps | 0 | 0 | 0 | 0 | 0 |
+| Model calls | 531 | 567 | 484 | 559 | 550 |
+| Model time per call | 8.28 s | 9.09 s | 8.79 s (+6%) | 8.41 s (+2%) | 9.08 s (+10%) |
+| Runaway calls | 0 | 0 | 0 | 1 | 0 |
+| Kernel wall time | 85 min (1.42 h) | 98 min (1.64 h) | 85 min (1.41 h) | 91 min (1.51 h) | 97 min (1.61 h) |
+| Quota charged, double the wall time | 2.8 h | 3.3 h | 2.8 h | 3.0 h | 3.2 h |
+| vLLM start-up | 358 s | 361 s | 382 s | 345 s | 392 s |
+| Names file before the first edit | | 10 of 19 | | | |
+| State line written | | | 1 of 484 calls | | |
 
 **P2's run (2026-11-14, 08:12 to about 09:40 UTC).**
 - **Time:** 85 minutes of run time, under the 1.6 hours planned, and 2.8 hours of quota:
@@ -364,6 +364,35 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 - **It is safe, though.** If a later arm needs a few more calls, 36 passes the time check with room to spare.
 - **The swing set's open tasks are now down to three hard ones:** fastapi_14459, rich_3777 and rich_3782. Every other task has been solved by some arm in at least one run. A new arm can only show a gain on this set by winning these three or by being steadier on the rest.
 
+**R1's run (2026-11-17, 05:38 to about 07:15 UTC): the mechanism worked, but the solves didn't follow, and it fails the time check. By the reading in 2.5, dropped.**
+- **Solves: 13 against P2's 14, net −1.**
+  - It won rich_3777 and fastapi_14485. rich_3777 is one of the three hard tasks, and this is the first time any experiment 04 arm has solved it.
+  - It lost fastapi_9753, rich_3676 and requests_7427.
+  - requests_7427 hit the 8-minute cap at call 26, where P2 had solved it at call 22. rich_3676 is the coin-flip task that L8, C8G and K36 also lost.
+- **Mechanism checks: all pass** (`tools/read_waste.py`, now counting reads made through run_command).
+  - Range reads per task fell 29%, from 7.9 to 5.6. P2's count is its read_file calls plus 5 plain range prints.
+  - 101 of R1's 106 range reads were numbered.
+  - Repeat reads fell from 54 to 25, under half.
+  - The removed read_file was never called.
+  - The median first edit came at call 12.5, against P2's 13.
+  - Compactions per task were 1.00, against 0.95.
+  - Two ranges in one command never happened (0 of 106), so that part of the prompt was ignored.
+- **Time check: failed.**
+  - Mean agent time was 277 s, 14% above P2's 244 s. The limit is 10%.
+  - 2 runs hit the 8-minute cap against P2's 0, which is within the allowance of 2.
+- **Where the time went: each call wrote more, not read more.**
+  - Prompts were shorter, 7,754 tokens per call against 8,163.
+  - Output rose 11%, to 309 tokens against 279, and model time per call rose 10%, to 9.08 s against 8.28 s. L8 showed the same rise.
+- **The calls saved on reading didn't go to finishing.** R1 had 7 stops at the call cap, against P2's 5.
+- **No break:** 19 patches, no agent errors and no runaways.
+- **GPU:** 97 minutes of run time, 3.2 hours of quota. About 14.8 of the week's hours are left, out of the 18 h 01 min before this run.
+
+**What follows from R1:**
+- **Drop R1 as built.** It lands in 2.5's "13 or fewer" row, and it fails the time check. Its leaderboard draw of 8 of 58 agrees.
+- **Wasted reads are not what costs us tasks on this set.** Halving the repeat reads bought no solves.
+- **That also weakens S1's case.** S1's main local target was the repeat reads after compaction, and R1 cut those from 23 to 13 for no gain. S1 still offers what R1 doesn't, keeping the issue and the agent's own reasoning in view. But its expected gain is smaller than 4.4 argued.
+- **What R1 does have:** it is one of only two arms to solve a hard task. K36 had solved fastapi_14485 at call 32, and R1 solved rich_3777. One run can't tell that from chance.
+
 ---
 
 ## 4. Plan
@@ -378,7 +407,7 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 6. Round 2, under review. L8 is out (3.4), and P2's 14 of 19 leaves an arm only 5 tasks to gain. Proposed: run C8G and P2 again only if C8G's round 1 is +2 or better (16 or more). At 12 to 15, C8G and C8S get leaderboard draws instead; at 11 or fewer, or a break, C8G is dropped and C8S isn't submitted. The quota saved goes to new arms with a bigger possible effect, each run once against P2's run. **C8G drew 14, so under this rule there is no round 2.**
 7. Read each run against 3.3, here, before the next decision.
 8. **R1, built 2026-11-16** (section 2.5). It compiles with the scorer's compiler, and its leaderboard draw is the Mon 16 slot. Its swing run waits for a quota check. The arms after it are in 4.4.
-9. **R1's swing run** was pushed on 2026-11-17 at 05:38 UTC as `experiment-04-arm-r1-numbered-reads-swing` v1. You had 18 h 01 min of quota left. R1 is the only GPU run on 2026-11-17, by your decision, so that quota is saved for later in the week. Each hour of run time costs 2 hours of quota. A swing run has taken 85 to 98 minutes so far, about 3 h of quota, but a slower run could cost up to 6 h. S1 is built without GPU and waits for a later day.
+9. **R1's swing run** was pushed on 2026-11-17 at 05:38 UTC as `experiment-04-arm-r1-numbered-reads-swing` v1. You had 18 h 01 min of quota left. R1 is the only GPU run on 2026-11-17, by your decision, so that quota is saved for later in the week. Each hour of run time costs 2 hours of quota. A swing run has taken 85 to 98 minutes so far, about 3 h of quota, but a slower run could cost up to 6 h. S1 is built without GPU and waits for a later day. **Done in 97 minutes, 3.2 h of quota: 13 of 19, time check failed. Dropped (3.4).**
 10. **Q1, the skill-script probe**, was built on 2026-11-17 for the Tue 17 slot (2.6).
 
 ### 4.2 Leaderboard slots
@@ -412,7 +441,7 @@ The private score is the better of our two final submissions (forum topic 752220
 
 | # | Arm | Change from P2 | Target | GPU quota | State |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **R1, numbered reads** | Section 2.5 | Reads that miss their range or repeat, in the runs that run out of calls | One swing run, about 3 h | Built 2026-11-16. Leaderboard draw on Mon 16 |
+| 1 | **R1, numbered reads** | Section 2.5 | Reads that miss their range or repeat, in the runs that run out of calls | One swing run, about 3 h | **Dropped 2026-11-17.** Drew 8 of 58. Its swing run solved 13 of 19, and the time check failed, though its mechanism checks passed (3.4) |
 | 2 | **S1, conductor** | P2 as an `agent_tool` sub-agent under a two-tool main agent (`subagent-review.md`, section 7) | Repeat reads after compaction, which the sub-agent never undergoes | CPU compile, a 3-task shakedown (0.6 h) and a swing run (3.2 h) | Not built |
 | 3 | **R1 + S1** | S1 with R1's tools and reading step in the solver | The two losses are separate, so the gains may add | About 3.2 h | Only if both pass |
 | 4 | **Skill-script probe** | A copy of D3 whose coder submits an empty patch at once if the toolkit's marker file is missing | Whether skill scripts run on the scorer (forum scan of 2026-11-15, section 4.1). If they don't, D3's toolkit never ran there, and the toolkit route reopens without skills | None. One slot | Built 2026-11-17 as Q1 (2.6). Tue 17 slot |
