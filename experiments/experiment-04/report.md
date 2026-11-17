@@ -29,6 +29,7 @@ So experiment 04 changes two things:
 | **C8S, dark horse** | `296dbb00bae7` | C8G with its state line shown as a filled-in example rather than described. Rebuilt on 2026-11-14 without L8's parts, because L8 failed the time check | C8G's state line, delivered the way digest section 3.2 says gets followed (section 2.3) |
 | **K36, more calls** | `0c13dbf1b669` | P2 with 36 tool calls instead of 28, and the prompt's budget line saying 36. The pacing marks at calls 10 and 20 stay | On the swing set the call cap binds, not the time cap (section 2.4) |
 | **R1, numbered reads** | `5c14fa1d5b97` | P2 without `read_file`. The agent reads code through run_command, as numbered line ranges, up to two ranges per call | A quarter of reads miss their range, and repeat reads crowd the runs that hit the call cap (section 2.5) |
+| **Q1, skill-script probe** | `3f352856d7c6` | Experiment 02's D3, except that its installer submits an empty patch when the install doesn't report TOOLKIT READY | Whether D3's toolkit ever installed on the scorer (section 2.6) |
 
 Each arm is byte for byte P2 outside the change described.
 
@@ -158,6 +159,32 @@ Each arm is byte for byte P2 outside the change described.
 The time check and the no-break check are those in 3.3.
 
 **Its leaderboard draw comes before its local run,** by your decision of 2026-11-16. That puts it on the same footing as C8G's first draw. It compiles with the scorer's compiler, and its one plausible break, calls to the removed read_file, costs time but no calls. The reading for the draw is in appendix C.
+
+### 2.6 Q1: do skill scripts run on the scorer?
+
+**Built on 2026-11-17.** Hash `3f352856d7c6`.
+
+**Why ask:**
+- D3 was our best dev result, 13 of 30 against B's 10. On the leaderboard it drew 8, like everything else.
+- D3's toolkit got into the sandbox through a skill script, which a one-call installer agent ran.
+- One team reports that a bundle working only through a skill script scores 0.00 on the scorer, while it works locally (forum scan of 2026-11-15, section 3, topic 758547).
+- If skill scripts don't run there, D3's draws measured its coder without its toolkit, and the toolkit has never been tested on the leaderboard.
+
+**What changes from D3.** Everything else is D3 byte for byte, from experiment 02's `bundles/d3-toolkit/submission/`: 36 calls, 7 minutes, the same coder, toolkit and installer sampling.
+- The installer gets `submit_patch` as its one tool, next to the toolkit skill.
+- The installer's prompt now reads: call the install script once. If its result contains TOOLKIT READY, reply done. Otherwise call submit_patch once, then reply stop.
+
+**Why the installer and not the coder.**
+- **The harness ends the task by itself.** Once submit_patch has run, the next plain-text reply ends the task (`swegemma/harness/agent_runner.py`, around line 855). The graded patch is the one captured at that submit, here an empty one, so the coder never starts.
+- **It doesn't depend on the coder obeying a first-step rule.** Such rules were skipped in 11 of 16 tasks in a public test (747923).
+
+**It compiles with the scorer's compiler** (`tools/compile_check.py`, 2026-11-17). The tree is D3's: a SequentialAgent with the installer, holding the skill toolset and submit_patch, and the coder with its six tools.
+
+**One limit.** If the scorer ran skill scripts somewhere other than the task's sandbox, with its own copy of the repository, the install could report READY while the coder's sandbox lacked the toolkit. That seems unlikely, and the probe wouldn't catch it.
+
+**Its notebook is human-readable.** `make_probe_submit_notebook.py` writes every file, Python included, in its own `%%writefile` cell as plain text. D3's notebook had written its Python files as base64. Run locally under a real Jupyter kernel on 2026-11-17, it reproduced the bundle's hash exactly.
+
+**Reading, written before the result:** in 4.4.
 
 ---
 
@@ -351,6 +378,8 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 6. Round 2, under review. L8 is out (3.4), and P2's 14 of 19 leaves an arm only 5 tasks to gain. Proposed: run C8G and P2 again only if C8G's round 1 is +2 or better (16 or more). At 12 to 15, C8G and C8S get leaderboard draws instead; at 11 or fewer, or a break, C8G is dropped and C8S isn't submitted. The quota saved goes to new arms with a bigger possible effect, each run once against P2's run. **C8G drew 14, so under this rule there is no round 2.**
 7. Read each run against 3.3, here, before the next decision.
 8. **R1, built 2026-11-16** (section 2.5). It compiles with the scorer's compiler, and its leaderboard draw is the Mon 16 slot. Its swing run waits for a quota check. The arms after it are in 4.4.
+9. **R1's swing run** was pushed on 2026-11-17 at 05:38 UTC as `experiment-04-arm-r1-numbered-reads-swing` v1. You had 18 h 01 min of quota left, and the run should take about 3 h. You're spending about 6 h of quota a day until the reset on Friday 20 November. R1 was the one GPU job ready, and the rest of today's share can go to S1's build and its 3-task shakedown.
+10. **Q1, the skill-script probe**, was built on 2026-11-17 for the Tue 17 slot (2.6).
 
 ### 4.2 Leaderboard slots
 
@@ -361,7 +390,8 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Sat 14 | C8G, unchanged | Scored 0.12, 7 of 58 (appendix C) |
 | Sun 15 | C8S, rebuilt as C8G with the template state line (section 2.3) | Rebuilt 2026-11-14 after L8 failed the time check. Submitted 2026-11-15 05:05 UTC, ref `58370043`. Scored 0.13, 8 of 58 (appendix C) |
 | Mon 16 | R1, numbered reads (section 2.5) | Built 2026-11-16. Submitted 08:27 UTC before its local run, ref `58423219`. Scored 0.13, 8 of 58 (appendix C) |
-| Tue 17 onwards | One per day | In the order of 4.4, and repeat draws otherwise |
+| Tue 17 | Q1, the skill-script probe (section 2.6) | Built 2026-11-17. Submitted 05:43 UTC, ref `58457960` (appendix C) |
+| Wed 18 onwards | One per day | In the order of 4.4, BF5's draws, and repeat draws otherwise |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 takes no slot.** Its round-1 run failed the time check and lost 3 tasks to P2 (3.4).
 - **Slots no candidate needs** go to more draws of P2 or of the leading arm, so the final pick rests on pooled means.
@@ -384,8 +414,17 @@ The private score is the better of our two final submissions (forum topic 752220
 | 1 | **R1, numbered reads** | Section 2.5 | Reads that miss their range or repeat, in the runs that run out of calls | One swing run, about 3 h | Built 2026-11-16. Leaderboard draw on Mon 16 |
 | 2 | **S1, conductor** | P2 as an `agent_tool` sub-agent under a two-tool main agent (`subagent-review.md`, section 7) | Repeat reads after compaction, which the sub-agent never undergoes | CPU compile, a 3-task shakedown (0.6 h) and a swing run (3.2 h) | Not built |
 | 3 | **R1 + S1** | S1 with R1's tools and reading step in the solver | The two losses are separate, so the gains may add | About 3.2 h | Only if both pass |
-| 4 | **Skill-script probe** | A copy of D3 whose coder submits an empty patch at once if the toolkit's marker file is missing | Whether skill scripts run on the scorer (forum scan of 2026-11-15, section 4.1). If they don't, D3's toolkit never ran there, and the toolkit route reopens without skills | None. One slot | Not built |
+| 4 | **Skill-script probe** | A copy of D3 whose coder submits an empty patch at once if the toolkit's marker file is missing | Whether skill scripts run on the scorer (forum scan of 2026-11-15, section 4.1). If they don't, D3's toolkit never ran there, and the toolkit route reopens without skills | None. One slot | Built 2026-11-17 as Q1 (2.6). Tue 17 slot |
 | 5 | **Sampling filler** | Temperature 1.0 and `top_k` 64 (DH4, revived) | Mixed public results: +3 of 129, +4 of 31, some ties | About 3 h | Only if quota is left over |
+| 6 | **BF5, the public Budget-Fit V5 files** | Not built on P2. It is the most-run public bundle, byte for byte | A calibration. The census puts it at 10.0 of 58 over 10 draws, and our line at 8.5 over 11, about 2 standard errors lower. If that gap is real, our base is weaker than the public recipe | None at first. One or two leaderboard draws on spare slots | Agreed 2026-11-17. Not built |
+
+**Why BF5 goes to the leaderboard, not the swing set.**
+- P2 already solves 14 of the swing set's 19 tasks, and part A of the set was picked from tasks our own line solves.
+- So a swing run could show BF5 doing worse than P2, but hardly doing better.
+- Leaderboard draws cost no quota, and the census already holds 10 draws to pool ours with.
+- **Its reading, written before any draw.** Our draws are pooled with the census's 10.
+  - If the pooled mean stays near 10, BF5 or its prompt becomes the base for a final, and the arms here move onto it.
+  - If our draws sit near our line's 8.5, the census gap was the census's luck or its timing, and P2 stays the base.
 
 **S1 gets a real test, not only a safety check.**
 - `subagent-review.md` section 6 put repeat reads after compaction at about 2% of calls (experiment 02's estimate). On that basis it expected no visible gain on the swing set.
@@ -461,6 +500,7 @@ The private score is the better of our two final submissions (forum topic 752220
 | C8S | `296dbb00bae74e6cd5b34f9a3b421f83a2922cd56b0a5a4716dd6b5c2ab5d30b` | `bundles/c8s-show/submission/` |
 | K36 | `0c13dbf1b66905a9c1307f734e52d33e9982f376088ff9dba5472f2f57e1f35c` | `bundles/k36-calls/submission/` |
 | R1 | `5c14fa1d5b974743bdd1603067e8478a94fa067dec36c93e011ba5085a58b05f` | `bundles/r1-numbered-reads/submission/` |
+| Q1 | `3f352856d7c6766d72187fb61756c0dca5985ef6e44bb08cbd5055d142dede9a` | `bundles/q1-skill-probe/submission/` |
 
 All four submit notebooks were run locally on 2026-11-14. Each zip validated and matched its hash. C8S was rebuilt the same day (section 2.3); its first build, `289b0ef847c7`, never ran and was never submitted.
 
@@ -487,6 +527,7 @@ The scorer-like sandbox, the agent loop and the grading are untouched.
 Two tools are new in experiment 04:
 - **`tools/compile_check.py`** compiles a bundle with the scorer's `adk_submission` 0.2.13, google-adk 1.36.1 and swegemma 0.2.11, and prints the agent tree with each agent's tools. It is ported from experiment 02's `gonogo/compile_d.py`. It runs under `uv run --python 3.12` with the four harness wheels from `metric/gemma-4-developer-agent-wheelhouse`, plus litellm.
 - **`tools/read_waste.py`** counts the reads that give the agent nothing new in a downloaded run's traces (2.5).
+- **`make_probe_submit_notebook.py`** writes Q1's submit notebook. It is ported from experiment 02's notebook maker, but every file goes in a `%%writefile` cell as readable text, with no base64 (2.6).
 
 ### C. Submission records
 
@@ -495,6 +536,7 @@ Two tools are new in experiment 04:
 | C8G | 2026-11-14 07:53 UTC | `58336412` | [`experiment-04-submit-c8-memory-guard`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8-memory-guard) v1 | Local and Kaggle output both `6495d05dd379…` | **0.12 (7 of 58)**, seen 2026-11-15 |
 | C8S | 2026-11-15 05:05 UTC | `58370043` | [`experiment-04-submit-c8s-show`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8s-show) v1 | Local and Kaggle output both `296dbb00bae7…` | **0.13 (8 of 58)**, seen 2026-11-16 |
 | R1 | 2026-11-16 08:27 UTC | `58423219` | [`experiment-04-submit-r1-numbered-reads`](https://www.kaggle.com/code/bomera/experiment-04-submit-r1-numbered-reads) v1 | Local and Kaggle output both `5c14fa1d5b97…` | **0.13 (8 of 58)**, seen 2026-11-17 |
+| Q1 | 2026-11-17 05:43 UTC | `58457960` | [`experiment-04-submit-q1-skill-probe`](https://www.kaggle.com/code/bomera/experiment-04-submit-q1-skill-probe) v1 | Local (real Jupyter kernel) and Kaggle output both `3f352856d7c6…` | Pending. Reading in 4.4 |
 
 **Reading for C8G's first draw, written before the result.** One draw varies by about 2 tasks, and our line sits at about 9.
 - **13 or more:** a lead worth a second draw soon. It isn't proof.

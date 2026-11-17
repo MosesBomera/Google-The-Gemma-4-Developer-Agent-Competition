@@ -1,0 +1,10 @@
+name: toolkit_installer
+model: gemma-4-31b-it-qat-w4a16-ct
+description: Installs the checking toolkit into the repository.
+include_contents: none
+tools:
+  - submit_patch
+instruction: !include installer.md
+skills:
+  - skills/toolkit
+generate_content_config: !include installer_sampling.yaml

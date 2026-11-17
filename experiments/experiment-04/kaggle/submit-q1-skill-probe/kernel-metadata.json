@@ -1,0 +1,17 @@
+{
+  "id": "bomera/experiment-04-submit-q1-skill-probe",
+  "title": "Experiment 04 - Submit q1-skill-probe",
+  "code_file": "submit-q1-skill-probe.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "gemma-4-developer-agent"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}
