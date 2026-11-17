@@ -360,7 +360,7 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | :--- | :--- | :--- |
 | Sat 14 | C8G, unchanged | Scored 0.12, 7 of 58 (appendix C) |
 | Sun 15 | C8S, rebuilt as C8G with the template state line (section 2.3) | Rebuilt 2026-11-14 after L8 failed the time check. Submitted 2026-11-15 05:05 UTC, ref `58370043`. Scored 0.13, 8 of 58 (appendix C) |
-| Mon 16 | R1, numbered reads (section 2.5) | Built 2026-11-16. Submitted 08:27 UTC before its local run, ref `58423219` (appendix C) |
+| Mon 16 | R1, numbered reads (section 2.5) | Built 2026-11-16. Submitted 08:27 UTC before its local run, ref `58423219`. Scored 0.13, 8 of 58 (appendix C) |
 | Tue 17 onwards | One per day | In the order of 4.4, and repeat draws otherwise |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 takes no slot.** Its round-1 run failed the time check and lost 3 tasks to P2 (3.4).
@@ -494,7 +494,7 @@ Two tools are new in experiment 04:
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | C8G | 2026-11-14 07:53 UTC | `58336412` | [`experiment-04-submit-c8-memory-guard`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8-memory-guard) v1 | Local and Kaggle output both `6495d05dd379…` | **0.12 (7 of 58)**, seen 2026-11-15 |
 | C8S | 2026-11-15 05:05 UTC | `58370043` | [`experiment-04-submit-c8s-show`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8s-show) v1 | Local and Kaggle output both `296dbb00bae7…` | **0.13 (8 of 58)**, seen 2026-11-16 |
-| R1 | 2026-11-16 08:27 UTC | `58423219` | [`experiment-04-submit-r1-numbered-reads`](https://www.kaggle.com/code/bomera/experiment-04-submit-r1-numbered-reads) v1 | Local and Kaggle output both `5c14fa1d5b97…` | Pending |
+| R1 | 2026-11-16 08:27 UTC | `58423219` | [`experiment-04-submit-r1-numbered-reads`](https://www.kaggle.com/code/bomera/experiment-04-submit-r1-numbered-reads) v1 | Local and Kaggle output both `5c14fa1d5b97…` | **0.13 (8 of 58)**, seen 2026-11-17 |
 
 **Reading for C8G's first draw, written before the result.** One draw varies by about 2 tasks, and our line sits at about 9.
 - **13 or more:** a lead worth a second draw soon. It isn't proof.
@@ -521,6 +521,11 @@ Two tools are new in experiment 04:
 - **13 or more:** a lead. Its swing run decides whether it gets more draws.
 - **7 to 12:** within the normal range. Its swing run and mechanism checks decide.
 - **6 or fewer, or no score:** check for a break before any further R1 slot. The likeliest causes are the agent calling the removed read_file over and over, or unnumbered or truncated range prints. Its swing run shows both.
+
+**The result: 8 of 58, in the normal range.**
+- It was scored, so it finished inside the 12-hour limit, and nothing points to a break.
+- Our line's draws are now 8, 9, 8, 9, 7, 13, 8, 9, 7, 8 and 8: a mean of 8.5, with an SD of about 1.7.
+- The last three arms, C8G, C8S and R1, drew 7, 8 and 8. None of them moved the leaderboard. The board can't see a change of 1 or 2 tasks, so R1's swing run and mechanism checks decide (2.5).
 
 ### D. Reference data
 
