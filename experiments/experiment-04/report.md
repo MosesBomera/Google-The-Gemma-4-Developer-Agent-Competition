@@ -378,7 +378,7 @@ P2's projected run already came within about 25 minutes of the limit (experiment
 6. Round 2, under review. L8 is out (3.4), and P2's 14 of 19 leaves an arm only 5 tasks to gain. Proposed: run C8G and P2 again only if C8G's round 1 is +2 or better (16 or more). At 12 to 15, C8G and C8S get leaderboard draws instead; at 11 or fewer, or a break, C8G is dropped and C8S isn't submitted. The quota saved goes to new arms with a bigger possible effect, each run once against P2's run. **C8G drew 14, so under this rule there is no round 2.**
 7. Read each run against 3.3, here, before the next decision.
 8. **R1, built 2026-11-16** (section 2.5). It compiles with the scorer's compiler, and its leaderboard draw is the Mon 16 slot. Its swing run waits for a quota check. The arms after it are in 4.4.
-9. **R1's swing run** was pushed on 2026-11-17 at 05:38 UTC as `experiment-04-arm-r1-numbered-reads-swing` v1. You had 18 h 01 min of quota left, and the run should take about 3 h. You're spending about 6 h of quota a day until the reset on Friday 20 November. R1 was the one GPU job ready, and the rest of today's share can go to S1's build and its 3-task shakedown.
+9. **R1's swing run** was pushed on 2026-11-17 at 05:38 UTC as `experiment-04-arm-r1-numbered-reads-swing` v1. You had 18 h 01 min of quota left. R1 is the only GPU run on 2026-11-17, by your decision, so that quota is saved for later in the week. Each hour of run time costs 2 hours of quota. A swing run has taken 85 to 98 minutes so far, about 3 h of quota, but a slower run could cost up to 6 h. S1 is built without GPU and waits for a later day.
 10. **Q1, the skill-script probe**, was built on 2026-11-17 for the Tue 17 slot (2.6).
 
 ### 4.2 Leaderboard slots
@@ -391,7 +391,8 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Sun 15 | C8S, rebuilt as C8G with the template state line (section 2.3) | Rebuilt 2026-11-14 after L8 failed the time check. Submitted 2026-11-15 05:05 UTC, ref `58370043`. Scored 0.13, 8 of 58 (appendix C) |
 | Mon 16 | R1, numbered reads (section 2.5) | Built 2026-11-16. Submitted 08:27 UTC before its local run, ref `58423219`. Scored 0.13, 8 of 58 (appendix C) |
 | Tue 17 | Q1, the skill-script probe (section 2.6) | Built 2026-11-17. Submitted 05:43 UTC, ref `58457960` (appendix C) |
-| Wed 18 onwards | One per day | In the order of 4.4, BF5's draws, and repeat draws otherwise |
+| Wed 18 | BF5, the public Budget-Fit V5 files (4.4) | Agreed 2026-11-17 |
+| Thu 19 onwards | One per day | In the order of 4.4, BF5's second draw, and repeat draws otherwise |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 takes no slot.** Its round-1 run failed the time check and lost 3 tasks to P2 (3.4).
 - **Slots no candidate needs** go to more draws of P2 or of the leading arm, so the final pick rests on pooled means.
