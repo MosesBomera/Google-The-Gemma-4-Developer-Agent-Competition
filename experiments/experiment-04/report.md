@@ -226,7 +226,7 @@ conductor   tools: solve (agent_tool, skip_summarization false), get_status, sub
 - **Fail:** any of these breaks. S1 is fixed or dropped, and the slot goes to the sampling filler on P2 (4.4).
 - **Solves are not read** from 3 tasks.
 
-The full swing run, read against `subagent-review.md` section 8 with K36's bands, follows on a later day.
+The full swing run, read against `subagent-review.md` section 8 with K36's bands, follows on a later day. **Paused on 2026-11-18 by your decision:** some tasks taking longer is acceptable while the whole run stays inside the 12-hour limit, so the per-task time check isn't a reason to spend 3.2 h of quota now.
 
 **The shakedown's result** (2026-11-18, v1, 17.5 minutes of kernel time, vLLM start-up 363 s, about 0.6 h of quota; records in `runs/s1-conductor-shake/`):
 
