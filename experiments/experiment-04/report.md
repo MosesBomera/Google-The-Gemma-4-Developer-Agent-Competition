@@ -325,6 +325,30 @@ conductor   tools: spec, solve, check (agent_tools), get_status, submit_patch   
 - **No good patch replaced:** where the solver submitted, the graded patch is the solver's last submit.
 - **Solves are noted, not read.**
 
+**The 5-task result** (2026-11-18, v1, 33.4 minutes of kernel time, vLLM start-up 396 s, about 1.1 h of quota; records in `runs/s3-recover-hard/`):
+
+| Task | S3 | S2 | How S3 went |
+| :--- | :--- | :--- | :--- |
+| rich_3782 | lost, call cap, 377 s | lost | Text-written edit_file call at solver call 25; the restart remade that edit at its 4th call and submitted; check OK |
+| fastapi_14430 | **solved**, 25 calls, 218 s | solved | Clean; check OK |
+| fastapi_14459 | **solved**, 27 calls, 375 s | solved | Clean; check OK. Solver context reached 28,428 tokens |
+| rich_3676 | **solved**, call cap, 292 s | solved | Text-written edit_file call at solver call 19; the restart remade that edit at its 2nd call, went on to the next edits and submitted; check OK |
+| rich_3777 | lost, call cap, no patch | lost | 28 calls of searching and reading without an edit; it submitted an empty patch, and the conductor skipped check |
+
+**Against the reading:**
+- **Recovery: works, but not as the first call, as the reading asked.** In both tasks with a text-written call, the solver's earlier text was in the restart's prompt, and the restart remade the same edit properly: at its 2nd call in rich_3676, after a git diff, and at its 4th in rich_3782, after a git diff, a whole-file read and a search. The restart checks the tree before it trusts the text.
+- **Restarts: pass.** One per task, in 2 tasks, each with calls left.
+- **check: passes, and caught nothing.** 4 OK, no GAP, so no false alarm under the stricter rule. Across S2 and S3, check has answered 8 times: one false alarm and no real catch. It costs 5 to 9 s.
+- **No good patch replaced: passes.** The conductor submitted nothing after the solver had.
+- **Solves, noted only:** 3 of 5, the same 3 as S2.
+- **Cost:** the mean task took 293 s, against S2's 317 s and P2's 261 s on these 5. The conductor added 3 to 11 s per task.
+
+**What it shows:**
+- **Text-written calls come from long multi-line edit_file calls.** All 5 cases in S2 and S3 were edit_file with a multi-line new_string, written as `call edit_file{...}` or `call,edit_file{...}`. P2's prompt already says to make longer edits through a heredoc, and the solver didn't follow it here.
+- **The fix holds.** Without recovery, both tasks would have depended on a cold restart re-reading its way back; with it, the edit came back within 2 to 4 calls, and rich_3676 was solved.
+- **The marker strings did no harm.** The restart read the text-written call in its prompt and made the call properly.
+- **rich_3777 is a search failure,** not an agent-structure one: no edit in 28 calls in both runs.
+
 ---
 
 ## 3. The local test
