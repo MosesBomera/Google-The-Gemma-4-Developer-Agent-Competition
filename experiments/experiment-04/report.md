@@ -31,6 +31,7 @@ So experiment 04 changes two things:
 | **R1, numbered reads** | `5c14fa1d5b97` | P2 without `read_file`. The agent reads code through run_command, as numbered line ranges, up to two ranges per call | A quarter of reads miss their range, and repeat reads crowd the runs that hit the call cap (section 2.5) |
 | **Q1, skill-script probe** | `3f352856d7c6` | Experiment 02's D3, except that its installer submits an empty patch when the install doesn't report TOOLKIT READY | Whether D3's toolkit ever installed on the scorer (section 2.6) |
 | **S1, conductor** | `d628c5757621` | A conductor that hands the whole task to P2, run as an `agent_tool` sub-agent called `solve`, then checks get_status and ends the task. `solve` is P2 with three additions and the output guard | The sub-agent is never compacted, so it keeps the issue, what it read and its own reasoning to the end (section 2.7) |
+| **S2, spec and check** | `577b77d93797` | S1 plus two helpers with no tools: `spec` writes what the fix must match before the solver starts, and `check` compares the submitted diff with the issue afterwards. A GAP sends the solver back once | Helpers without tools cost time but no tool calls, so they can go at the wrong-fix-in-the-right-place loss without L8's cost (section 2.8) |
 
 Each arm is byte for byte P2 outside the change described.
 
@@ -244,6 +245,38 @@ Times are the run records' task durations, as in 3.4.
 - **The conductor's cost** is 3 model calls per task, 2.4 to 9.6 s in all.
 - **Time: fails as written on rich_3718,** +114 s against P2's run, and slower than any other arm on that task. The extra time is inside the solver, not the conductor: two long thinking turns of 48 s and 46 s (about 1,650 tokens each), and a `git show` detour. fastapi_14303 was 29 s faster than P2. Over the 3 tasks S1 averaged 188 s against P2's 221 s.
 - **The solves aren't read.** fastapi_14485 was solved by 3 of our 5 other arms.
+
+
+### 2.8 S2: more than one helper
+
+**The idea, from a brainstorm on 2026-11-18.** In S1's setup, handing work to a helper costs no tool call, and a helper with no tools costs no calls at all, only model time. Every multi-agent design we ruled out (`subagent-review.md`, 5.3 and 9) lost because its extra agents spent calls before the first edit; L8 lost 3 tasks that way. Helpers that only read and think avoid that cost.
+
+**Ideas written down:**
+1. **A spec reader before the solver.** It reads the issue and lists the exact names, messages, parameters, behaviour and places the fix must reach. It targets L8's loss, the wrong fix in the right place, without L8's calls. C8G kept the issue in view without a gain, so it may do nothing.
+2. **A checker after the solver.** It compares the submitted diff with the issue and replies OK, or GAP with one concrete mismatch. A GAP sends the solver back once, if 3 or more calls remain. The risk is false alarms spoiling good patches, so it may flag only mismatches with the issue's own words.
+3. **A fresh second solver** when the first stops without submitting. S1 already has it.
+4. **Set aside:** anything that splits the code work (a scout, a planner, a test writer). Each spends calls before the first edit.
+
+**Built on 2026-11-18 as S2,** ideas 1 to 3 together. Hash `577b77d93797`. It compiles with the scorer's compiler:
+
+```
+conductor   tools: spec, solve, check (agent_tools), get_status, submit_patch     output 512
+  spec      no tools; writes session state spec                                   output 1,536, thinking 512
+  solve     S1's solver; its prompt adds {spec?}; writes session state report     output 4,096, thinking 2,048
+  check     no tools; reads {problem_description}, {spec?} and {report?}          output 2,048, thinking 1,024
+```
+
+- **The helpers pass work through session state,** not through the conductor. A helper's `output_key` saves its reply to state. AgentTool forwards that state change to the conductor's session, and the next helper starts with a copy of it (google-adk 1.36.1, `agent_tool.py` and `llm_agent.py`). `{spec?}` renders empty if the spec is missing, instead of failing.
+- **The conductor's steps:** spec, solve, get_status. If nothing was submitted, it runs S1's second solve. If a patch was submitted, it runs check. If check replies GAP and 3 or more calls remain, solve runs once more, with the gap word for word. Then submit_patch and done.
+- **The solver's change from S1:** after submitting, its last reply is one sentence plus the final diff copied from its last git diff, so check can see the patch. Its prompt ends with the spec, under the line: use it, but the issue's own words decide.
+- **The run notebook** now also logs the end of each call's system prompt, so a run shows whether the spec and the report reached the next agent.
+
+**The 5-task test** (`dev-set-hard-5.txt`): the swing tasks our arms rarely solve. rich_3782 was solved by none of 5 runs; fastapi_14430, fastapi_14459, rich_3676 and rich_3777 by one each. It is a mechanism test: are the helpers called, does their work arrive, and what gaps show. **Its reading, written before the result:**
+- **Called:** spec first in all 5 tasks, check in every task with a submitted patch, and the second solve on every GAP with 3 or more calls left.
+- **Arrived:** the spec text in the solver's system prompt, and the diff in check's.
+- **What check says:** for each GAP, whether it names a real difference from the reference patch or a false alarm. For each OK on an unsolved task, what the patch missed.
+- **What it costs:** model seconds in spec and check per task, and whether the second solve changed the patch, for better or worse.
+- **Solves are noted, not read.** Five hard tasks can't show an effect.
 
 ---
 
@@ -592,6 +625,7 @@ The private score is the better of our two final submissions (forum topic 752220
 | R1 | `5c14fa1d5b974743bdd1603067e8478a94fa067dec36c93e011ba5085a58b05f` | `bundles/r1-numbered-reads/submission/` |
 | Q1 | `3f352856d7c6766d72187fb61756c0dca5985ef6e44bb08cbd5055d142dede9a` | `bundles/q1-skill-probe/submission/` |
 | S1 | `d628c575762120866645723123e1561b1928b8f9501ed9f0e05378ad43e5409f` | `bundles/s1-conductor/submission/` |
+| S2 | `577b77d937971ef701b94431292bee93185ad4105f15f1b0925083831f6b4a37` | `bundles/s2-spec-check/submission/` |
 
 All four submit notebooks were run locally on 2026-11-14. Each zip validated and matched its hash. C8S was rebuilt the same day (section 2.3); its first build, `289b0ef847c7`, never ran and was never submitted.
 

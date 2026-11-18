@@ -1,0 +1,6 @@
+name: spec
+description: Reads the issue and writes the exact names, messages, behaviour and places a fix must match. Uses no tools.
+model: gemma-4-31b-it-qat-w4a16-ct
+instruction: !include spec.md
+output_key: spec
+generate_content_config: !include spec_sampling.yaml

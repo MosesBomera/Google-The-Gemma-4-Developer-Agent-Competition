@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 # Prompt rules from experiment 01's section 3: no brackets, double quotes or backticks, no
 # "never do X" phrasing (746502), and no longer than Budget-Fit's prompt. The pinned issue
 # is the only template variable allowed.
-PROMPT_FILES = ['prompts/system.md', 'prompts/conductor.md', 'sub_agents/solve.md']
+PROMPT_FILES = ['prompts/system.md', 'prompts/conductor.md', 'sub_agents/solve.md', 'sub_agents/spec.md', 'sub_agents/check.md']
 BUDGET_FIT_CHARS = 4677
 
 
@@ -39,7 +39,9 @@ def bundle_sha256(src: Path) -> str:
 
 def check_prompt(arm: str, path: Path) -> list[str]:
     text = path.read_text(encoding='utf-8')
-    allowed = text.replace('{problem_description}', '')
+    allowed = text
+    for var in ('{problem_description}', '{spec?}', '{report?}'):   # session state the agents read
+        allowed = allowed.replace(var, '')
     errors = []
     for ch, what in (('{', 'brace'), ('}', 'brace'), ('[', 'bracket'), (']', 'bracket'),
                      ('"', 'double quote'), ('`', 'backtick')):

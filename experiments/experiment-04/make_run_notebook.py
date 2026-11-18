@@ -28,6 +28,7 @@ LABELS = {
     'k36-calls': 'K36 (P2 with 36 tool calls instead of 28)',
     'r1-numbered-reads': 'R1 (P2 without read_file: numbered line ranges through run_command)',
     's1-conductor': 'S1 (a conductor that hands the task to P2 as an agent_tool sub-agent, never compacted)',
+    's2-spec-check': 'S2 (S1 plus two tool-less helpers: spec before the solver, check after it)',
 }
 
 
@@ -74,7 +75,9 @@ def main() -> int:
     # notebook, Kaggle folder and kernel slug
     swing = task_list.startswith('dev-set-swing')   # public tasks the agent sometimes solves: naming only
     shake = task_list.startswith('dev-set-shake')   # a short shakedown before a swing run
-    name = f'{arm}-ood45' if ood45 else f'{arm}-swing' if swing else f'{arm}-shake' if shake else arm
+    hard = task_list.startswith('dev-set-hard')   # the swing tasks our arms rarely solve
+    name = (f'{arm}-ood45' if ood45 else f'{arm}-swing' if swing else f'{arm}-shake' if shake
+            else f'{arm}-hard' if hard else arm)
     sha = bundle_sha256(HERE / 'bundles' / arm / 'submission')
     replacements = [
         ('# Experiment 02: Arm B (pacing), local run', f'# Experiment 04: Arm {LABELS[arm]}, local run'),
@@ -103,6 +106,11 @@ def main() -> int:
         # whether C8G writes its state line and when L8 writes its names file.
         ('                reasoning_chars=len(reasoning),\n',
          '                reasoning_chars=len(reasoning),\n                reasoning=reasoning,\n'),
+        # S2 onwards: keep the end of each call's system prompt, so a run shows whether the session-state
+        # values a helper wrote ({spec?}, {report?}) reached the next agent's instruction.
+        ("        'max_tokens': kwargs.get('max_tokens') or kwargs.get('max_completion_tokens'),\n    }\n",
+         "        'max_tokens': kwargs.get('max_tokens') or kwargs.get('max_completion_tokens'),\n"
+         "        'system_tail': str((messages or [{}])[0].get('content', '') if isinstance((messages or [{}])[0], dict) else '')[-2500:],\n    }\n"),
     ] + (ood45_replacements() if ood45 else [])
     nb = json.loads(TEMPLATE.read_text(encoding='utf-8'))
     sources = [''.join(c['source']) for c in nb['cells']]
