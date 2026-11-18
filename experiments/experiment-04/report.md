@@ -32,6 +32,7 @@ So experiment 04 changes two things:
 | **Q1, skill-script probe** | `3f352856d7c6` | Experiment 02's D3, except that its installer submits an empty patch when the install doesn't report TOOLKIT READY | Whether D3's toolkit ever installed on the scorer (section 2.6) |
 | **S1, conductor** | `d628c5757621` | A conductor that hands the whole task to P2, run as an `agent_tool` sub-agent called `solve`, then checks get_status and ends the task. `solve` is P2 with three additions and the output guard | The sub-agent is never compacted, so it keeps the issue, what it read and its own reasoning to the end (section 2.7) |
 | **S2, spec and check** | `3cf62d5a7bb3` | S1 plus two helpers with no tools: `spec` writes what the fix must match before the solver starts, and `check` compares the submitted diff with the issue afterwards. A GAP sends the solver back once | Helpers without tools cost time but no tool calls, so they can go at the wrong-fix-in-the-right-place loss without L8's cost (section 2.8) |
+| **S3, recovery** | `b24ecaa6baf3` | S2 without spec. The solver sees its own last message, so a restart can remake a tool call it wrote as text; up to 2 restarts; check flags only exact names, messages, parameters and values; the conductor submits only if nothing was submitted | The gaps S2's 5-task run found (section 2.9) |
 
 Each arm is byte for byte P2 outside the change described.
 
@@ -301,6 +302,28 @@ conductor   tools: spec, solve, check (agent_tools), get_status, submit_patch   
 2. **check's GAP can be a false alarm,** and acting on it could break a solved task. Only the call count stopped it here.
 3. **spec adds little:** thin output, no exact messages, rarely names.
 4. **The solver's context reached 27,372 tokens** on fastapi_14430 without compaction, about 4k short of the 32k limit with its 4,096-token output guard.
+
+### 2.9 S3: recover from text tool calls
+
+**Built on 2026-11-18** from S2's gaps (2.8). Hash `b24ecaa6baf3`. It compiles with the scorer's compiler: the conductor with `solve`, `check`, get_status and submit_patch; `solve` with P2's six tools; `check` with none.
+
+**What changes from S2:**
+1. **Recovery.** The solver's prompt now ends with `{report?}`, its own last message from an earlier call, under: if it holds a tool call written out as text instead of made as a real call, make that call properly now, then carry on. When a turn ends on such a call, that text is what `output_key` saved, so the restart sees the exact edit it meant to make instead of re-reading to rebuild it. On the GAP path the same slot shows its submitted diff.
+2. **Up to 2 restarts** when nothing was submitted and 3 or more calls remain, instead of 1.
+3. **A stricter check.** GAP only when the issue states an exact name, message text, parameter or value and the diff uses a different one or leaves it out, quoting both. How much code changes, refactoring, structure, style, tests, documentation and work described only in general terms are OK. It reads the issue and the solver's report; there is no spec now.
+4. **spec is dropped.** Its output was thin (2.8).
+5. **The conductor submits only if nothing was submitted.** In S2 its last submit_patch re-captured the tree, so a GAP fix that stopped half done would have replaced a good submitted patch. Now that patch stands.
+
+**Not changed:** the solver's 4,096-token output guard, though its context reached 27k in S2.
+
+**A risk:** a text-written call carries the model's own tool-call marker strings (`<|tool_call>`, `<|"|>`). In S3 they appear in the solver's system prompt. P2 already sees the same strings in its history after a nudge and carries on, so this is likely harmless, but the run will show it.
+
+**The 5-task test** uses S2's tasks (`dev-set-hard-5.txt`), so the two runs can be set side by side. **Its reading, written before the result:**
+- **Recovery:** in each task whose solver turn ends on a text-written call, the restart's first call is that same call, made properly.
+- **Restarts:** at most 2 per task, each only with 3 or more calls left.
+- **check:** every GAP quotes an exact item from the issue. A GAP on anything else is a false alarm; any false alarm means check is dropped.
+- **No good patch replaced:** where the solver submitted, the graded patch is the solver's last submit.
+- **Solves are noted, not read.**
 
 ---
 
@@ -650,6 +673,7 @@ The private score is the better of our two final submissions (forum topic 752220
 | Q1 | `3f352856d7c6766d72187fb61756c0dca5985ef6e44bb08cbd5055d142dede9a` | `bundles/q1-skill-probe/submission/` |
 | S1 | `d628c575762120866645723123e1561b1928b8f9501ed9f0e05378ad43e5409f` | `bundles/s1-conductor/submission/` |
 | S2 | `3cf62d5a7bb319c1632f83dab955362721521b6f1dcb2dfea7855106b0f10c67` | `bundles/s2-spec-check/submission/` |
+| S3 | `b24ecaa6baf3cfcc1a1ef7e6094325e1816fedc22967468b7e21467589321bed` | `bundles/s3-recover/submission/` |
 
 All four submit notebooks were run locally on 2026-11-14. Each zip validated and matched its hash. C8S was rebuilt the same day (section 2.3); its first build, `289b0ef847c7`, never ran and was never submitted.
 

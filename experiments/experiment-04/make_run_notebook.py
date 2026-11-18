@@ -29,6 +29,7 @@ LABELS = {
     'r1-numbered-reads': 'R1 (P2 without read_file: numbered line ranges through run_command)',
     's1-conductor': 'S1 (a conductor that hands the task to P2 as an agent_tool sub-agent, never compacted)',
     's2-spec-check': 'S2 (S1 plus two tool-less helpers: spec before the solver, check after it)',
+    's3-recover': 'S3 (S2 without spec: the solver sees its own last message to recover a text tool call, two restarts, a stricter check)',
 }
 
 
