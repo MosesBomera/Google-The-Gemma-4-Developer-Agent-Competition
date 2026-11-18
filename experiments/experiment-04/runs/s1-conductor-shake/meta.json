@@ -1,0 +1,78 @@
+{
+ "experiment": "04",
+ "arm": "s1-conductor",
+ "run_name": "s1-conductor-shake-3",
+ "mode": "run",
+ "gpus": 4,
+ "gpu_name": "NVIDIA L4",
+ "python": "3.12.13",
+ "bundle_sha256": "d628c575762120866645723123e1561b1928b8f9501ed9f0e05378ad43e5409f",
+ "task_list": "dev-set-shake-3.txt",
+ "task_ids": [
+  "rich_3718",
+  "fastapi_14303",
+  "fastapi_14485"
+ ],
+ "budgets": {
+  "timeout_seconds": 240,
+  "max_tool_calls": 28,
+  "max_time_minutes": 8,
+  "max_turns": 120
+ },
+ "compaction": {
+  "compaction_interval": 15,
+  "overlap_size": 2,
+  "token_threshold": 14336,
+  "event_retention_size": 5
+ },
+ "context_cache": {
+  "min_tokens": 2048,
+  "ttl_seconds": 1800,
+  "cache_intervals": 10
+ },
+ "verification_timeout_seconds": 300,
+ "versions": {
+  "swegemma": "0.2.11",
+  "adk-submission": "0.2.13",
+  "adk-eval-core": "0.1.0",
+  "google-adk": "1.36.1",
+  "litellm": "1.82.4"
+ },
+ "harness_wheel_sha256": {
+  "adk_eval_core-0.1.0-py3-none-any.whl": "e614e1b2fe8d886a",
+  "adk_submission-0.2.13-py3-none-any.whl": "f156f0bd84580ccb",
+  "google_adk-1.36.1-py3-none-any.whl": "1a2f6868c509e315",
+  "swegemma-0.2.11-py3-none-any.whl": "9ad876581f3acde8",
+  "vllm-0.19.1-cp38-abi3-manylinux_2_31_x86_64.whl": "73c69bafca24fbda"
+ },
+ "check": null,
+ "timing": {
+  "vllm_startup_seconds": 363.4,
+  "agent_seconds_mean": 170.1,
+  "agent_seconds_median": 169.9,
+  "agent_seconds_p95": 185.8,
+  "share_at_cap": 0.0,
+  "patch_rate": 1.0,
+  "projected_hours_120": 6.77,
+  "band": "green"
+ },
+ "summary": {
+  "call_cap": 28,
+  "time_cap_seconds": 480,
+  "kernel_wall_seconds": 1051.6,
+  "vllm_startup_seconds": 363.4,
+  "tasks": 3,
+  "resolved": 3,
+  "patches": 3,
+  "agent_seconds_mean": 187.5,
+  "call_cap_stops": 0,
+  "time_cap_stops": 0,
+  "agent_errors": 0,
+  "model_calls": 83,
+  "model_seconds_per_call": 6.03,
+  "runaway_calls": 0,
+  "names_file_before_first_edit": 0,
+  "thinking_steps": 80,
+  "state_line_steps": 0
+ }
+}

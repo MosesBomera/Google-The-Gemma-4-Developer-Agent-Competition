@@ -228,6 +228,23 @@ conductor   tools: solve (agent_tool, skip_summarization false), get_status, sub
 
 The full swing run, read against `subagent-review.md` section 8 with K36's bands, follows on a later day.
 
+**The shakedown's result** (2026-11-18, v1, 17.5 minutes of kernel time, vLLM start-up 363 s, about 0.6 h of quota; records in `runs/s1-conductor-shake/`):
+
+| Task | S1 | P2 | Range in our other arms |
+| :--- | :--- | :--- | :--- |
+| rich_3718 | solved, 15 calls, 204 s | solved, 14 calls, 90 s | solved by all, 94 to 156 s |
+| fastapi_14303 | solved, 25 calls, 193 s | solved, 25 calls, 222 s | solved by all, 142 to 240 s |
+| fastapi_14485 | **solved, 26 calls, 165 s** | lost at the call cap, 352 s | solved by C8G, K36 and R1, lost by L8 |
+
+Times are the run records' task durations, as in 3.4.
+
+- **Delegation: passes.** The conductor called `solve` first in all 3 tasks. It wrote its own one-line request from the issue rather than the literal Fix the issue, which does no harm.
+- **Clean ending: passes.** In every task the solver submitted, said so, and handed back. The conductor called get_status and replied done, and the task ended. No second `solve` call was needed.
+- **No overflow or error: passes.** The solver's prompt grew to 15,652, 14,086 and 16,103 tokens, past the 14,336-token compaction trigger, without a compaction. So the sub-agent is never compacted, as the code said. There were no agent errors and no runaways.
+- **The conductor's cost** is 3 model calls per task, 2.4 to 9.6 s in all.
+- **Time: fails as written on rich_3718,** +114 s against P2's run, and slower than any other arm on that task. The extra time is inside the solver, not the conductor: two long thinking turns of 48 s and 46 s (about 1,650 tokens each), and a `git show` detour. fastapi_14303 was 29 s faster than P2. Over the 3 tasks S1 averaged 188 s against P2's 221 s.
+- **The solves aren't read.** fastapi_14485 was solved by 3 of our 5 other arms.
+
 ---
 
 ## 3. The local test
