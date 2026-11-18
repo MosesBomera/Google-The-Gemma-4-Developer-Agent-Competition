@@ -318,7 +318,7 @@ conductor   tools: spec, solve, check (agent_tools), get_status, submit_patch   
 
 **A risk:** a text-written call carries the model's own tool-call marker strings (`<|tool_call>`, `<|"|>`). In S3 they appear in the solver's system prompt. P2 already sees the same strings in its history after a nudge and carries on, so this is likely harmless, but the run will show it.
 
-**The 5-task test** uses S2's tasks (`dev-set-hard-5.txt`), so the two runs can be set side by side. **Its reading, written before the result:**
+**The 5-task test** uses S2's tasks (`dev-set-hard-5.txt`), so the two runs can be set side by side. Pushed on 2026-11-18 as `experiment-04-arm-s3-recover-hard` v1, the third GPU run that day by your decision, about 1.2 h of quota. **Its reading, written before the result:**
 - **Recovery:** in each task whose solver turn ends on a text-written call, the restart's first call is that same call, made properly.
 - **Restarts:** at most 2 per task, each only with 3 or more calls left.
 - **check:** every GAP quotes an exact item from the issue. A GAP on anything else is a false alarm; any false alarm means check is dropped.
