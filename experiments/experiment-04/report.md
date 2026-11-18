@@ -480,7 +480,7 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Sun 15 | C8S, rebuilt as C8G with the template state line (section 2.3) | Rebuilt 2026-11-14 after L8 failed the time check. Submitted 2026-11-15 05:05 UTC, ref `58370043`. Scored 0.13, 8 of 58 (appendix C) |
 | Mon 16 | R1, numbered reads (section 2.5) | Built 2026-11-16. Submitted 08:27 UTC before its local run, ref `58423219`. Scored 0.13, 8 of 58 (appendix C) |
 | Tue 17 | Q1, the skill-script probe (section 2.6) | Built 2026-11-17. Submitted 05:43 UTC, ref `58457960`. Scored 0.10, 6 of 58 (appendix C) |
-| Wed 18 | S1, the conductor (section 2.7), if its shakedown passes; otherwise the sampling filler | BF5 was agreed on 2026-11-17, then dropped on 2026-11-18 by your decision: a public notebook's draw doesn't help win |
+| Wed 18 | S1, the conductor (section 2.7) | BF5 was agreed on 2026-11-17, then dropped on 2026-11-18 by your decision: a public notebook's draw doesn't help win. S1's shakedown passed its mechanism checks but failed the time check as written on one task; you chose to submit it. Submitted 06:32 UTC, ref `58498230` (appendix C) |
 | Thu 19 onwards | One per day | In the order of 4.4, and repeat draws of the leader otherwise |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 takes no slot.** Its round-1 run failed the time check and lost 3 tasks to P2 (3.4).
@@ -629,6 +629,7 @@ Two tools are new in experiment 04:
 | C8S | 2026-11-15 05:05 UTC | `58370043` | [`experiment-04-submit-c8s-show`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8s-show) v1 | Local and Kaggle output both `296dbb00bae7…` | **0.13 (8 of 58)**, seen 2026-11-16 |
 | R1 | 2026-11-16 08:27 UTC | `58423219` | [`experiment-04-submit-r1-numbered-reads`](https://www.kaggle.com/code/bomera/experiment-04-submit-r1-numbered-reads) v1 | Local and Kaggle output both `5c14fa1d5b97…` | **0.13 (8 of 58)**, seen 2026-11-17 |
 | Q1 | 2026-11-17 05:43 UTC | `58457960` | [`experiment-04-submit-q1-skill-probe`](https://www.kaggle.com/code/bomera/experiment-04-submit-q1-skill-probe) v1 | Local (real Jupyter kernel) and Kaggle output both `3f352856d7c6…` | **0.10 (6 of 58)**, seen 2026-11-18 |
+| S1 | 2026-11-18 06:32 UTC | `58498230` | [`experiment-04-submit-s1-conductor`](https://www.kaggle.com/code/bomera/experiment-04-submit-s1-conductor) v1 | Local and Kaggle output both `d628c5757621…` | Pending |
 
 **Reading for C8G's first draw, written before the result.** One draw varies by about 2 tasks, and our line sits at about 9.
 - **13 or more:** a lead worth a second draw soon. It isn't proof.
@@ -668,6 +669,11 @@ Two tools are new in experiment 04:
 - 6 lies between the bands. It is about one SD below D3's 8 and our line's mean, so it reads as an ordinary low draw, not a misfire. The probe's local run wasn't made, so a misfire in one or two tasks can't be ruled out, but it wouldn't change the answer.
 - So D3's leaderboard draw of 8 measured its toolkit installed. The toolkit route has had a fair test and stays closed. The forum's 0.00 (topic 758547) had some other cause.
 - Q1 is a probe, so its 6 isn't pooled with our line's draws.
+
+**Reading for S1's first draw, written before the result.** S1 goes in before its swing run, so the low band looks for a break first.
+- **13 or more:** a lead. A second draw comes soon, and its swing run checks the time.
+- **7 to 12:** within the normal range. Its swing run, against `subagent-review.md` section 8, decides whether it gets more draws.
+- **6 or fewer, or no score:** check for a break before any further S1 slot. The likeliest causes are the 12-hour limit, if the solver's long thinking turns repeat across the hidden set, and context overflow in the uncompacted solver on larger fixes.
 
 ### D. Reference data
 
