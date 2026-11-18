@@ -40,7 +40,7 @@ def bundle_sha256(src: Path) -> str:
 def check_prompt(arm: str, path: Path) -> list[str]:
     text = path.read_text(encoding='utf-8')
     allowed = text
-    for var in ('{problem_description}', '{spec?}', '{report?}'):   # session state the agents read
+    for var in ('{problem_description}', '{spec?}', '{report?}', '{check?}'):   # session state the agents read
         allowed = allowed.replace(var, '')
     errors = []
     for ch, what in (('{', 'brace'), ('}', 'brace'), ('[', 'bracket'), (']', 'bracket'),

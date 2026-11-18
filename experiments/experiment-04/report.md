@@ -31,7 +31,7 @@ So experiment 04 changes two things:
 | **R1, numbered reads** | `5c14fa1d5b97` | P2 without `read_file`. The agent reads code through run_command, as numbered line ranges, up to two ranges per call | A quarter of reads miss their range, and repeat reads crowd the runs that hit the call cap (section 2.5) |
 | **Q1, skill-script probe** | `3f352856d7c6` | Experiment 02's D3, except that its installer submits an empty patch when the install doesn't report TOOLKIT READY | Whether D3's toolkit ever installed on the scorer (section 2.6) |
 | **S1, conductor** | `d628c5757621` | A conductor that hands the whole task to P2, run as an `agent_tool` sub-agent called `solve`, then checks get_status and ends the task. `solve` is P2 with three additions and the output guard | The sub-agent is never compacted, so it keeps the issue, what it read and its own reasoning to the end (section 2.7) |
-| **S2, spec and check** | `577b77d93797` | S1 plus two helpers with no tools: `spec` writes what the fix must match before the solver starts, and `check` compares the submitted diff with the issue afterwards. A GAP sends the solver back once | Helpers without tools cost time but no tool calls, so they can go at the wrong-fix-in-the-right-place loss without L8's cost (section 2.8) |
+| **S2, spec and check** | `3cf62d5a7bb3` | S1 plus two helpers with no tools: `spec` writes what the fix must match before the solver starts, and `check` compares the submitted diff with the issue afterwards. A GAP sends the solver back once | Helpers without tools cost time but no tool calls, so they can go at the wrong-fix-in-the-right-place loss without L8's cost (section 2.8) |
 
 Each arm is byte for byte P2 outside the change described.
 
@@ -257,23 +257,23 @@ Times are the run records' task durations, as in 3.4.
 3. **A fresh second solver** when the first stops without submitting. S1 already has it.
 4. **Set aside:** anything that splits the code work (a scout, a planner, a test writer). Each spends calls before the first edit.
 
-**Built on 2026-11-18 as S2,** ideas 1 to 3 together. Hash `577b77d93797`. It compiles with the scorer's compiler:
+**Built on 2026-11-18 as S2,** ideas 1 to 3 together. Hash `3cf62d5a7bb3`. It compiles with the scorer's compiler:
 
 ```
 conductor   tools: spec, solve, check (agent_tools), get_status, submit_patch     output 512
   spec      no tools; writes session state spec                                   output 1,536, thinking 512
-  solve     S1's solver; its prompt adds {spec?}; writes session state report     output 4,096, thinking 2,048
+  solve     S1's solver; its prompt adds {spec?} and {check?}; writes report      output 4,096, thinking 2,048
   check     no tools; reads {problem_description}, {spec?} and {report?}          output 2,048, thinking 1,024
 ```
 
 - **The helpers pass work through session state,** not through the conductor. A helper's `output_key` saves its reply to state. AgentTool forwards that state change to the conductor's session, and the next helper starts with a copy of it (google-adk 1.36.1, `agent_tool.py` and `llm_agent.py`). `{spec?}` renders empty if the spec is missing, instead of failing.
-- **The conductor's steps:** spec, solve, get_status. If nothing was submitted, it runs S1's second solve. If a patch was submitted, it runs check. If check replies GAP and 3 or more calls remain, solve runs once more, with the gap word for word. Then submit_patch and done.
-- **The solver's change from S1:** after submitting, its last reply is one sentence plus the final diff copied from its last git diff, so check can see the patch. Its prompt ends with the spec, under the line: use it, but the issue's own words decide.
+- **The conductor's steps:** spec, solve, get_status. If nothing was submitted, it runs S1's second solve. If a patch was submitted, it runs check. If check replies GAP and 3 or more calls remain, solve runs once more. Then submit_patch and done.
+- **The solver's change from S1:** after submitting, its last reply is one sentence plus the final diff copied from its last git diff, so check can see the patch. Its prompt ends with the spec, under the line: use it, but the issue's own words decide. Then comes `{check?}`, empty until check has run, so on a second call the solver reads the GAP word for word from state. A first build, `577b77d93797`, had the conductor copy the GAP into its request instead; it was changed before any run, on your decision, because copying can paraphrase.
 - **The run notebook** now also logs the end of each call's system prompt, so a run shows whether the spec and the report reached the next agent.
 
-**The 5-task test** (`dev-set-hard-5.txt`): the swing tasks our arms rarely solve. rich_3782 was solved by none of 5 runs; fastapi_14430, fastapi_14459, rich_3676 and rich_3777 by one each. It is a mechanism test: are the helpers called, does their work arrive, and what gaps show. **Its reading, written before the result:**
+**The 5-task test** (`dev-set-hard-5.txt`), pushed on 2026-11-18 as `experiment-04-arm-s2-spec-check-hard` v1, the second GPU run that day by your decision, about 1.5 h of quota: the swing tasks our arms rarely solve. rich_3782 was solved by none of 5 runs; fastapi_14430, fastapi_14459, rich_3676 and rich_3777 by one each. It is a mechanism test: are the helpers called, does their work arrive, and what gaps show. **Its reading, written before the result:**
 - **Called:** spec first in all 5 tasks, check in every task with a submitted patch, and the second solve on every GAP with 3 or more calls left.
-- **Arrived:** the spec text in the solver's system prompt, and the diff in check's.
+- **Arrived:** the spec text in the solver's system prompt, the diff in check's, and on a second solve the GAP in the solver's.
 - **What check says:** for each GAP, whether it names a real difference from the reference patch or a false alarm. For each OK on an unsolved task, what the patch missed.
 - **What it costs:** model seconds in spec and check per task, and whether the second solve changed the patch, for better or worse.
 - **Solves are noted, not read.** Five hard tasks can't show an effect.
@@ -625,7 +625,7 @@ The private score is the better of our two final submissions (forum topic 752220
 | R1 | `5c14fa1d5b974743bdd1603067e8478a94fa067dec36c93e011ba5085a58b05f` | `bundles/r1-numbered-reads/submission/` |
 | Q1 | `3f352856d7c6766d72187fb61756c0dca5985ef6e44bb08cbd5055d142dede9a` | `bundles/q1-skill-probe/submission/` |
 | S1 | `d628c575762120866645723123e1561b1928b8f9501ed9f0e05378ad43e5409f` | `bundles/s1-conductor/submission/` |
-| S2 | `577b77d937971ef701b94431292bee93185ad4105f15f1b0925083831f6b4a37` | `bundles/s2-spec-check/submission/` |
+| S2 | `3cf62d5a7bb319c1632f83dab955362721521b6f1dcb2dfea7855106b0f10c67` | `bundles/s2-spec-check/submission/` |
 
 All four submit notebooks were run locally on 2026-11-14. Each zip validated and matched its hash. C8S was rebuilt the same day (section 2.3); its first build, `289b0ef847c7`, never ran and was never submitted.
 

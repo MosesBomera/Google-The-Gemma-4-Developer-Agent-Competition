@@ -54,3 +54,8 @@ The issue to fix:
 A reader listed what the fix must match. Use it, but the issue's own words decide:
 
 {spec?}
+
+If a checker has already reviewed your submitted patch, its verdict is below. A GAP names
+one mismatch with the issue; fix it if it is real:
+
+{check?}
