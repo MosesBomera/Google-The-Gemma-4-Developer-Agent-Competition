@@ -1,0 +1,6 @@
+task,resolved,tool_calls,agent_seconds,patch_chars,stop,first_edit_call,names_file_call,agent_error
+rich_3782,False,28,360.6,862,call_cap,13,,
+fastapi_14430,True,26,372.3,1198,ended,25,,
+fastapi_14459,True,27,343.8,508,ended,27,,
+rich_3676,True,28,282.5,1859,call_cap,10,,
+rich_3777,False,28,228.0,0,call_cap,,,

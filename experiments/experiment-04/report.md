@@ -278,6 +278,30 @@ conductor   tools: spec, solve, check (agent_tools), get_status, submit_patch   
 - **What it costs:** model seconds in spec and check per task, and whether the second solve changed the patch, for better or worse.
 - **Solves are noted, not read.** Five hard tasks can't show an effect.
 
+**The 5-task result** (2026-11-18, v1, 35.5 minutes of kernel time, vLLM start-up 395 s, about 1.2 h of quota; records in `runs/s2-spec-check-hard/`):
+
+| Task | S2 | Our 5 other runs | How it went |
+| :--- | :--- | :--- | :--- |
+| rich_3782 | lost, call cap, 361 s | 0 of 5 | Solver's turn ended on a tool call written as text; second solve finished and submitted; check said OK |
+| fastapi_14430 | **solved**, 26 calls, 372 s | 1 of 5 | Clean run; check said OK |
+| fastapi_14459 | **solved**, 27 calls, 344 s | 1 of 5 | Clean run; check said GAP, not acted on (1 call left) |
+| rich_3676 | **solved**, call cap, 283 s | 1 of 5 | Solver's turn ended on a tool call written as text; second solve finished and submitted; check said OK |
+| rich_3777 | lost, call cap, no patch | 1 of 5 | No edit in the first solve; its turn ended on a tool call written as text; second solve ran out of calls |
+
+**Against the reading:**
+- **Called: passes.** spec came first in all 5 tasks, solve second, and check after each of the 4 submitted patches. The GAP-driven second solve never ran: its one GAP came with 1 call left.
+- **Arrived: passes.** The spec text was in the solver's system prompt, and the diff was in check's. `{check?}` rendered empty on every solver call, as it should, since no solver ran after a check.
+- **What check said:** 3 OK and 1 GAP. The GAP, on fastapi_14459, was a **false alarm**: it asked for the refactoring that the issue, a pull-request description, mentions. The patch was correct and solved the task. Had a call remained, the solver would have been sent back to change a working patch. On rich_3782 check said OK to a patch that failed.
+- **What spec said:** thin. Behaviour lines that restate the issue in 1 to 3 lines; names only twice (rich_3676, rich_3777); no messages; for rich_3782 just Fix syntax padding. It spent 6 to 16 s per task, mostly thinking.
+- **Cost:** spec 6 to 16 s, check 8 to 29 s, the conductor 8 to 15 s, so 25 to 55 s per task in all. The mean task took 317 s against P2's 261 s on the same 5.
+- **Solves, noted only:** 3 of 5, where each of our other runs solved at most 1 of these.
+
+**Gaps found:**
+1. **A tool call written as text ends the solver.** In 3 of 5 tasks the solver wrote its call as plain text (`<|tool_call>call{edit_file: ...}`), which the server doesn't parse. As a single agent, the harness answers such a turn with a nudge and P2 carries on. As a sub-agent, the turn is final and the solver returns. Only the conductor's one restart saved it, with a fresh context that had to re-read its files. It cost rich_3777 everything and very nearly rich_3676. S1's 3 easy tasks had none. This is the risk `subagent-review.md` section 8 named; 3 in 5 tasks is over its limit of 2 in 19.
+2. **check's GAP can be a false alarm,** and acting on it could break a solved task. Only the call count stopped it here.
+3. **spec adds little:** thin output, no exact messages, rarely names.
+4. **The solver's context reached 27,372 tokens** on fastapi_14430 without compaction, about 4k short of the 32k limit with its 4,096-token output guard.
+
 ---
 
 ## 3. The local test
