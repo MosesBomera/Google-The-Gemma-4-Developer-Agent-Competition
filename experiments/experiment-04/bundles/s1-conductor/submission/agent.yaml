@@ -1,0 +1,10 @@
+name: conductor
+model: gemma-4-31b-it-qat-w4a16-ct
+instruction: !include prompts/conductor.md
+tools:
+  - agent_tool:
+      config_path: sub_agents/solve.yaml
+      skip_summarization: false
+  - get_status
+  - submit_patch
+generate_content_config: !include configs/conductor.yaml

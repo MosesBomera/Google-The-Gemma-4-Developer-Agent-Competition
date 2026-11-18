@@ -27,6 +27,7 @@ LABELS = {
     'c8s-show': 'C8S (C8G with the state line shown as a filled-in example)',
     'k36-calls': 'K36 (P2 with 36 tool calls instead of 28)',
     'r1-numbered-reads': 'R1 (P2 without read_file: numbered line ranges through run_command)',
+    's1-conductor': 'S1 (a conductor that hands the task to P2 as an agent_tool sub-agent, never compacted)',
 }
 
 
@@ -72,7 +73,8 @@ def main() -> int:
     ood45 = task_list.startswith('dev-set-ood45')
     # notebook, Kaggle folder and kernel slug
     swing = task_list.startswith('dev-set-swing')   # public tasks the agent sometimes solves: naming only
-    name = f'{arm}-ood45' if ood45 else f'{arm}-swing' if swing else arm
+    shake = task_list.startswith('dev-set-shake')   # a short shakedown before a swing run
+    name = f'{arm}-ood45' if ood45 else f'{arm}-swing' if swing else f'{arm}-shake' if shake else arm
     sha = bundle_sha256(HERE / 'bundles' / arm / 'submission')
     replacements = [
         ('# Experiment 02: Arm B (pacing), local run', f'# Experiment 04: Arm {LABELS[arm]}, local run'),

@@ -1,0 +1,12 @@
+name: solve
+description: Fixes the issue in the repository at /workspace with its own tools, submits the patch, and returns a short report.
+model: gemma-4-31b-it-qat-w4a16-ct
+instruction: !include solve.md
+tools:
+  - run_command
+  - read_file
+  - edit_file
+  - write_file
+  - get_status
+  - submit_patch
+generate_content_config: !include sampling.yaml

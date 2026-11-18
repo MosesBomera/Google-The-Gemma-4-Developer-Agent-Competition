@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 # Prompt rules from experiment 01's section 3: no brackets, double quotes or backticks, no
 # "never do X" phrasing (746502), and no longer than Budget-Fit's prompt. The pinned issue
 # is the only template variable allowed.
-PROMPT_FILES = ['prompts/system.md']
+PROMPT_FILES = ['prompts/system.md', 'prompts/conductor.md', 'sub_agents/solve.md']
 BUDGET_FIT_CHARS = 4677
 
 
@@ -63,7 +63,7 @@ def main() -> int:
             continue
         for rel in PROMPT_FILES:
             if (sub / rel).is_file():
-                errors += check_prompt(arm_dir.name, sub / rel)
+                errors += check_prompt(f'{arm_dir.name}/{rel}', sub / rel)
         print(f'{arm_dir.name}: {bundle_sha256(sub)}')
     for e in errors:
         print('ERROR', e)

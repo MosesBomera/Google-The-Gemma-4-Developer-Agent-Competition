@@ -30,7 +30,10 @@ ARMS = {
     'c8s-show': 'swe_pace_agent',
     'k36-calls': 'swe_pace_agent',
     'r1-numbered-reads': 'swe_pace_agent',
+    's1-conductor': 'solve',
 }
+# arms whose root agent hands the task to the coder through an agent_tool (S1, report.md section 2.7)
+CONDUCTORS = {'s1-conductor': ('conductor', 'sub_agents/solve.yaml')}
 
 
 def md(text: str) -> dict:
@@ -44,7 +47,7 @@ def code(text: str) -> dict:
 
 def file_cell(rel: str, data: bytes) -> dict:
     text = data.decode('utf-8')
-    assert Path(rel).suffix in PLAIN, f'{rel}: only YAML and Markdown files are expected in a single-agent arm'
+    assert Path(rel).suffix in PLAIN, f'{rel}: only YAML and Markdown files are expected in this arm'
     assert '"""' not in text and '\\' not in text and text.endswith('\n'), f'{rel}: cannot be written as a plain string'
     return code(f'write({rel!r}, """\\\n{text}""")')
 
@@ -106,8 +109,19 @@ def load_yaml(path, root):
         return yaml.load(f, Loader=Loader)
 
 
+def check_gen(gen):
+    assert not FORBIDDEN_GEN_FIELDS & set(gen), f'Forbidden generation fields: {FORBIDDEN_GEN_FIELDS & set(gen)}'
+    if 'max_output_tokens' in gen:
+        assert 1 <= gen['max_output_tokens'] <= 32768, 'max_output_tokens must be 1 to 32768'
+    budget = (gen.get('thinking_config') or {}).get('thinking_budget')
+    if budget is not None:
+        assert 0 <= budget <= 32768, 'thinking_budget must be 0 to 32768'
+        if 'max_output_tokens' in gen:
+            assert budget < gen['max_output_tokens'], 'thinking_budget must leave room for the tool call'
+
+
 def check_directory(root):
-    """Check an unpacked single-agent submission directory against the competition rules."""
+    """Check an unpacked submission directory against the competition rules and the arm's shape."""
     paths = list(root.rglob('*'))
     for path in paths:
         assert not path.is_symlink(), f'Symlinks are not permitted: {path.relative_to(root)}'
@@ -120,6 +134,22 @@ def check_directory(root):
 
     agent = load_yaml(root / 'agent.yaml', root)
     assert isinstance(agent, dict), 'agent.yaml must be a mapping'
+    conductor = None
+    if CONDUCTOR is not None:
+        # The root is the conductor: harness tools plus exactly one agent_tool, the coder.
+        conductor, agent = agent, None
+        name, coder_path = CONDUCTOR
+        assert conductor.get('name') == name, f"The root agent must be {name}, found {conductor.get('name')}"
+        assert conductor.get('model') == EXPECTED_MODEL, f'The conductor must use {EXPECTED_MODEL}'
+        assert not conductor.get('sub_agents') and not conductor.get('skills'), 'The conductor has no sub-agents or skills'
+        refs = [t['agent_tool'] for t in conductor.get('tools') or [] if isinstance(t, dict)]
+        assert len(refs) == 1 and refs[0].get('config_path') == coder_path, f'The conductor must hold one agent_tool, {coder_path}'
+        assert refs[0].get('skip_summarization') is False, 'skip_summarization must be false'
+        tools = {t for t in conductor['tools'] if isinstance(t, str)}
+        assert tools <= HARNESS_TOOLS and 'submit_patch' in tools, f'Conductor tools: {sorted(tools)}'
+        check_gen(conductor.get('generate_content_config') or {})
+        agent = load_yaml(root / coder_path, root)
+        assert isinstance(agent, dict), f'{coder_path} must be a mapping'
     assert agent.get('name') == CODER_NAME, f"The agent must be {CODER_NAME}, found {agent.get('name')}"
     assert not agent.get('sub_agents') and not agent.get('agent_class'), 'A single-agent arm has no sub-agents'
     assert agent.get('model') == EXPECTED_MODEL, f'The agent must use {EXPECTED_MODEL}'
@@ -127,15 +157,7 @@ def check_directory(root):
     tools = {t for t in agent.get('tools') or [] if isinstance(t, str)}
     assert tools <= HARNESS_TOOLS, f'Unknown tools: {sorted(tools - HARNESS_TOOLS)}'
     assert not agent.get('skills'), 'A single-agent arm has no skills'
-    gen = agent.get('generate_content_config') or {}
-    assert not FORBIDDEN_GEN_FIELDS & set(gen), f'Forbidden generation fields: {FORBIDDEN_GEN_FIELDS & set(gen)}'
-    if 'max_output_tokens' in gen:
-        assert 1 <= gen['max_output_tokens'] <= 32768, 'max_output_tokens must be 1 to 32768'
-    budget = (gen.get('thinking_config') or {}).get('thinking_budget')
-    if budget is not None:
-        assert 0 <= budget <= 32768, 'thinking_budget must be 0 to 32768'
-        if 'max_output_tokens' in gen:
-            assert budget < gen['max_output_tokens'], 'thinking_budget must leave room for the tool call'
+    check_gen(agent.get('generate_content_config') or {})
 
     budgets = {}
     for name in ('eval_config.yaml', 'eval_config.yml'):
@@ -147,7 +169,7 @@ def check_directory(root):
     assert f"{budgets['max_tool_calls']} tool calls" in text and f"{budgets['max_time_minutes']} minutes" in text, \\
         f"The prompt must state {budgets['max_tool_calls']} tool calls and {budgets['max_time_minutes']} minutes"
     assert '```' not in text, 'The prompt contains a code fence'
-    return agent, budgets
+    return agent, budgets, conductor
 
 
 def build_zip(src, dest):
@@ -161,7 +183,7 @@ def build_zip(src, dest):
             zf.writestr(info, path.read_bytes())
 
 
-agent, budgets = check_directory(SRC_DIR)
+agent, budgets, conductor = check_directory(SRC_DIR)
 
 WORKING_DIR.mkdir(parents=True, exist_ok=True)
 build_zip(SRC_DIR, ZIP_PATH)
@@ -182,6 +204,9 @@ print(f'sha256 {sha}')
 print(f'Description tag: exp04 {ARM} sha256:{sha[:12]}')
 for name in names:
     print(f'  {name}')
+if conductor is not None:
+    print(f"\\nRoot agent {conductor['name']}: tools {conductor.get('tools')}")
+    print(f"  sampling {conductor.get('generate_content_config')}, prompt {len(conductor['instruction'])} characters")
 print(f"\\nAgent {agent['name']}: tools {agent.get('tools')}")
 print(f"  sampling {agent.get('generate_content_config')}, prompt {len(agent['instruction'])} characters")
 print(f'\\nBudgets: {budgets}')
@@ -192,6 +217,7 @@ print(f'Output folder now holds: {sorted(p.name for p in WORKING_DIR.iterdir())}
 def main() -> int:
     arm = sys.argv[1]
     coder_name = ARMS[arm]
+    conductor = CONDUCTORS.get(arm)
     src = HERE / 'bundles' / arm / 'submission'
     sha = bundle_sha256(src)
     files = sorted(p for p in src.rglob('*') if p.is_file())
@@ -209,15 +235,20 @@ Every submission file is written out in the cells below, copied byte for byte fr
         code(SETUP),
     ]
     cells += [file_cell(p.relative_to(src).as_posix(), p.read_bytes()) for p in files]
+    if conductor:
+        shape = (f'- the root agent, `{conductor[0]}`, holds harness tools and exactly one `agent_tool`, `{conductor[1]}`, '
+                 f'with `skip_summarization` false;\n- that agent, `{coder_name}`, is one LLM agent with no sub-agents and no skills;')
+    else:
+        shape = f'- it is one LLM agent, `{coder_name}`, with no sub-agents and no skills;'
     cells += [
         md(f'''
 ## Validate and package
 
-The checks follow the submission rules in the competition's `HARNESS_README.md`. Then come the single-agent arm's own rules:
-- it is one LLM agent, `{coder_name}`, with no sub-agents and no skills;
+The checks follow the submission rules in the competition's `HARNESS_README.md`. Then come the arm's own rules:
+{shape}
 - its prompt states `max_tool_calls` calls and `max_time_minutes` minutes, and has no code fence.
 '''),
-        code(f'ARM = {arm!r}\nEXPECTED_SHA256 = {sha!r}\nCODER_NAME = {coder_name!r}\n' + VALIDATE),
+        code(f'ARM = {arm!r}\nEXPECTED_SHA256 = {sha!r}\nCODER_NAME = {coder_name!r}\nCONDUCTOR = {conductor!r}\n' + VALIDATE),
     ]
     nb = {'cells': cells, 'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'},
                                        'language_info': {'name': 'python'}},
