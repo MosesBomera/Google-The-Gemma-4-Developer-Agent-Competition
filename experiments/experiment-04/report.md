@@ -585,7 +585,8 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Mon 16 | R1, numbered reads (section 2.5) | Built 2026-11-16. Submitted 08:27 UTC before its local run, ref `58423219`. Scored 0.13, 8 of 58 (appendix C) |
 | Tue 17 | Q1, the skill-script probe (section 2.6) | Built 2026-11-17. Submitted 05:43 UTC, ref `58457960`. Scored 0.10, 6 of 58 (appendix C) |
 | Wed 18 | S1, the conductor (section 2.7) | BF5 was agreed on 2026-11-17, then dropped on 2026-11-18 by your decision: a public notebook's draw doesn't help win. S1's shakedown passed its mechanism checks but failed the time check as written on one task; you chose to submit it. Submitted 06:32 UTC, ref `58498230` (appendix C) |
-| Thu 19 onwards | One per day | In the order of 4.4, and repeat draws of the leader otherwise |
+| Thu 19 | S3, recovery (section 2.9), as tested on 2026-11-18 | Agreed 2026-11-18. Submit notebook `experiment-04-submit-s3-recover` v1 pushed the same day |
+| Fri 20 onwards | One per day | In the order of 4.4, and repeat draws of the leader otherwise |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 takes no slot.** Its round-1 run failed the time check and lost 3 tasks to P2 (3.4).
 - **Slots no candidate needs** go to more draws of P2 or of the leading arm, so the final pick rests on pooled means.
@@ -724,7 +725,7 @@ The scorer-like sandbox, the agent loop and the grading are untouched.
 Two tools are new in experiment 04:
 - **`tools/compile_check.py`** compiles a bundle with the scorer's `adk_submission` 0.2.13, google-adk 1.36.1 and swegemma 0.2.11, and prints the agent tree with each agent's tools. It is ported from experiment 02's `gonogo/compile_d.py`. It runs under `uv run --python 3.12` with the four harness wheels from `metric/gemma-4-developer-agent-wheelhouse`, plus litellm.
 - **`tools/read_waste.py`** counts the reads that give the agent nothing new in a downloaded run's traces (2.5).
-- **`make_submit_notebook.py`** gained a conductor branch on 2026-11-18 for S1: the root must hold harness tools and exactly one `agent_tool`, and the single-agent checks then apply to that sub-agent. `build_bundles.py` now checks `prompts/conductor.md` and `sub_agents/solve.md` against the prompt rules too. `make_run_notebook.py` names a `dev-set-shake` list's notebook `-shake`.
+- **`make_submit_notebook.py`** gained a conductor branch on 2026-11-18 for S1, extended the same day for S3 to a list of helpers, each of which must have no tools, sub-agents or skills: the root must hold harness tools and exactly one `agent_tool`, and the single-agent checks then apply to that sub-agent. `build_bundles.py` now checks `prompts/conductor.md` and `sub_agents/solve.md` against the prompt rules too. `make_run_notebook.py` names a `dev-set-shake` list's notebook `-shake`.
 - **`make_probe_submit_notebook.py`** writes Q1's submit notebook. It is ported from experiment 02's notebook maker, but every file goes in a `%%writefile` cell as readable text, with no base64 (2.6).
 
 ### C. Submission records

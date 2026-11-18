@@ -31,9 +31,14 @@ ARMS = {
     'k36-calls': 'swe_pace_agent',
     'r1-numbered-reads': 'swe_pace_agent',
     's1-conductor': 'solve',
+    's3-recover': 'solve',
 }
-# arms whose root agent hands the task to the coder through an agent_tool (S1, report.md section 2.7)
-CONDUCTORS = {'s1-conductor': ('conductor', 'sub_agents/solve.yaml')}
+# arms whose root agent hands the task to the coder through an agent_tool (S1, report.md section 2.7):
+# (root name, the coder's config, the configs of any other helpers, which must have no tools; S3, section 2.9)
+CONDUCTORS = {
+    's1-conductor': ('conductor', 'sub_agents/solve.yaml', ()),
+    's3-recover': ('conductor', 'sub_agents/solve.yaml', ('sub_agents/check.yaml',)),
+}
 
 
 def md(text: str) -> dict:
@@ -136,15 +141,23 @@ def check_directory(root):
     assert isinstance(agent, dict), 'agent.yaml must be a mapping'
     conductor = None
     if CONDUCTOR is not None:
-        # The root is the conductor: harness tools plus exactly one agent_tool, the coder.
+        # The root is the conductor: harness tools plus the agent_tools listed for this arm, the coder
+        # and any helpers. Helpers other than the coder have no tools, so they cost no tool calls.
         conductor, agent = agent, None
-        name, coder_path = CONDUCTOR
+        name, coder_path, helper_paths = CONDUCTOR
         assert conductor.get('name') == name, f"The root agent must be {name}, found {conductor.get('name')}"
         assert conductor.get('model') == EXPECTED_MODEL, f'The conductor must use {EXPECTED_MODEL}'
         assert not conductor.get('sub_agents') and not conductor.get('skills'), 'The conductor has no sub-agents or skills'
         refs = [t['agent_tool'] for t in conductor.get('tools') or [] if isinstance(t, dict)]
-        assert len(refs) == 1 and refs[0].get('config_path') == coder_path, f'The conductor must hold one agent_tool, {coder_path}'
-        assert refs[0].get('skip_summarization') is False, 'skip_summarization must be false'
+        expected = sorted([coder_path, *helper_paths])
+        assert sorted(r.get('config_path') for r in refs) == expected, f'The conductor must hold exactly these agent_tools: {expected}'
+        assert all(r.get('skip_summarization') is False for r in refs), 'skip_summarization must be false'
+        for helper_path in helper_paths:
+            helper = load_yaml(root / helper_path, root)
+            assert isinstance(helper, dict) and helper.get('model') == EXPECTED_MODEL, f'{helper_path} must use {EXPECTED_MODEL}'
+            assert not helper.get('tools') and not helper.get('sub_agents') and not helper.get('skills'), f'{helper_path} must have no tools, sub-agents or skills'
+            assert isinstance(helper.get('instruction'), str) and helper['instruction'].strip(), f'{helper_path} has no instruction'
+            check_gen(helper.get('generate_content_config') or {})
         tools = {t for t in conductor['tools'] if isinstance(t, str)}
         assert tools <= HARNESS_TOOLS and 'submit_patch' in tools, f'Conductor tools: {sorted(tools)}'
         check_gen(conductor.get('generate_content_config') or {})
@@ -236,8 +249,11 @@ Every submission file is written out in the cells below, copied byte for byte fr
     ]
     cells += [file_cell(p.relative_to(src).as_posix(), p.read_bytes()) for p in files]
     if conductor:
-        shape = (f'- the root agent, `{conductor[0]}`, holds harness tools and exactly one `agent_tool`, `{conductor[1]}`, '
-                 f'with `skip_summarization` false;\n- that agent, `{coder_name}`, is one LLM agent with no sub-agents and no skills;')
+        helpers = ''.join(f', `{h}`' for h in conductor[2])
+        shape = (f'- the root agent, `{conductor[0]}`, holds harness tools and exactly these `agent_tool`s: `{conductor[1]}`{helpers}, '
+                 f'each with `skip_summarization` false;\n'
+                 + (f'- each helper other than the coder has no tools, sub-agents or skills;\n' if conductor[2] else '')
+                 + f'- the coder, `{coder_name}`, is one LLM agent with no sub-agents and no skills;')
     else:
         shape = f'- it is one LLM agent, `{coder_name}`, with no sub-agents and no skills;'
     cells += [
