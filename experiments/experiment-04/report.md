@@ -795,6 +795,17 @@ Two tools are new in experiment 04:
 - **6 or 7:** unclear. No further slot goes to the team setup until overflow is ruled out locally.
 - **5 or fewer, or no score:** the loss comes from what S1 and S3 share, most likely overflow. The team setup gets no more slots as built.
 
+**Fixes for running out of room, and which band calls for each.** Measured on the 13 uncompacted solver runs of S1, S2 and S3:
+- **What fills the context:** it grows 430 to 915 tokens per tool call. On fastapi_14459 (28,428 tokens) the tool outputs were about 12.5k tokens and the solver's own replies about 11k, of which about 7.5k was thinking. The sizes only add up if earlier thinking is sent back with each turn; this is inferred, not yet checked in the code.
+- **Fix 1, reply limit 3,072:** lower the solver's `max_output_tokens` from 4,096 to 3,072. The ceiling rises to 29,696 tokens. Of 863 solver replies across all our runs the longest was 2,512 tokens, so none would have been cut. Behaviour shouldn't change, so it needs no GPU run.
+- **Fix 2, old thinking left out:** `include_thoughts: false` for the solver. It could save about a quarter of the context on long tasks. First check in the ADK and LiteLLM code that the setting keeps thinking out of the history with this server (no GPU). Then one hard-task run to check the solver doesn't get worse without its earlier thinking.
+- **Fix 3, hand-off restart:** after about 22 calls without a submit, the solver writes a note (files, lines, cause, planned edit) and stops, and the conductor restarts it from the note. It guarantees room, but first edits come at calls 18 to 23, so it would cut into solves and spend calls on re-reading. Held back.
+
+**What follows each band of S3's draw:**
+- **8 or more:** build S4, which is S3 plus fix 1, and plus fix 2 if its code check and hard-task run pass. S4 gets the next slot.
+- **6 or 7:** check whether the solver overflows before any slot: run S3 plus fix 1 on the hard tasks with the largest contexts and look for refused requests. Fix 2 follows only if room is still short.
+- **5 or fewer, or no score:** no more slots for the team setup as built. Overflow becomes the likeliest shared cause, so fixes 1 and 2 decide whether the design comes back at all, and only after a local run shows no refused requests.
+
 ### D. Reference data
 
 `reference/repair-record/` holds `map-pass-counts.csv` and `seal-summary.csv` from the Kaggle dataset `jasonkrijgsman/gemma4-repair-record` (writeup 126068, Apache 2.0, licence copied alongside), downloaded 2026-11-14.
