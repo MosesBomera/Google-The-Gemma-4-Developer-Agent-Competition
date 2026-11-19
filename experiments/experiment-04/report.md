@@ -584,7 +584,7 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Sun 15 | C8S, rebuilt as C8G with the template state line (section 2.3) | Rebuilt 2026-11-14 after L8 failed the time check. Submitted 2026-11-15 05:05 UTC, ref `58370043`. Scored 0.13, 8 of 58 (appendix C) |
 | Mon 16 | R1, numbered reads (section 2.5) | Built 2026-11-16. Submitted 08:27 UTC before its local run, ref `58423219`. Scored 0.13, 8 of 58 (appendix C) |
 | Tue 17 | Q1, the skill-script probe (section 2.6) | Built 2026-11-17. Submitted 05:43 UTC, ref `58457960`. Scored 0.10, 6 of 58 (appendix C) |
-| Wed 18 | S1, the conductor (section 2.7) | BF5 was agreed on 2026-11-17, then dropped on 2026-11-18 by your decision: a public notebook's draw doesn't help win. S1's shakedown passed its mechanism checks but failed the time check as written on one task; you chose to submit it. Submitted 06:32 UTC, ref `58498230` (appendix C) |
+| Wed 18 | S1, the conductor (section 2.7) | BF5 was agreed on 2026-11-17, then dropped on 2026-11-18 by your decision: a public notebook's draw doesn't help win. S1's shakedown passed its mechanism checks but failed the time check as written on one task; you chose to submit it. Submitted 06:32 UTC, ref `58498230`. Scored 0.08, 5 of 58, on 2026-11-19 after about 26 h of scoring (appendix C) |
 | Thu 19 | S3, recovery (section 2.9), as tested on 2026-11-18 | Agreed 2026-11-18. Submit notebook `experiment-04-submit-s3-recover` v1 pushed the same day. Submit refused at 04:45 UTC: Kaggle allows one pending submission per team, and S1 was still scoring. You submit it by hand from the notebook's v1 output once S1 scores |
 | Fri 20 onwards | One per day | In the order of 4.4, and repeat draws of the leader otherwise |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
@@ -736,7 +736,7 @@ Two tools are new in experiment 04:
 | C8S | 2026-11-15 05:05 UTC | `58370043` | [`experiment-04-submit-c8s-show`](https://www.kaggle.com/code/bomera/experiment-04-submit-c8s-show) v1 | Local and Kaggle output both `296dbb00bae7…` | **0.13 (8 of 58)**, seen 2026-11-16 |
 | R1 | 2026-11-16 08:27 UTC | `58423219` | [`experiment-04-submit-r1-numbered-reads`](https://www.kaggle.com/code/bomera/experiment-04-submit-r1-numbered-reads) v1 | Local and Kaggle output both `5c14fa1d5b97…` | **0.13 (8 of 58)**, seen 2026-11-17 |
 | Q1 | 2026-11-17 05:43 UTC | `58457960` | [`experiment-04-submit-q1-skill-probe`](https://www.kaggle.com/code/bomera/experiment-04-submit-q1-skill-probe) v1 | Local (real Jupyter kernel) and Kaggle output both `3f352856d7c6…` | **0.10 (6 of 58)**, seen 2026-11-18 |
-| S1 | 2026-11-18 06:32 UTC | `58498230` | [`experiment-04-submit-s1-conductor`](https://www.kaggle.com/code/bomera/experiment-04-submit-s1-conductor) v1 | Local and Kaggle output both `d628c5757621…` | Pending |
+| S1 | 2026-11-18 06:32 UTC | `58498230` | [`experiment-04-submit-s1-conductor`](https://www.kaggle.com/code/bomera/experiment-04-submit-s1-conductor) v1 | Local and Kaggle output both `d628c5757621…` | **0.08 (5 of 58)**, seen 2026-11-19 |
 
 **Reading for C8G's first draw, written before the result.** One draw varies by about 2 tasks, and our line sits at about 9.
 - **13 or more:** a lead worth a second draw soon. It isn't proof.
@@ -781,6 +781,18 @@ Two tools are new in experiment 04:
 - **13 or more:** a lead. A second draw comes soon, and its swing run checks the time.
 - **7 to 12:** within the normal range. Its swing run, against `subagent-review.md` section 8, decides whether it gets more draws.
 - **6 or fewer, or no score:** check for a break before any further S1 slot. The likeliest causes are the 12-hour limit, if the solver's long thinking turns repeat across the hidden set, and context overflow in the uncompacted solver on larger fixes.
+
+**The result: 5 of 58, in the low band.**
+- It was scored, so it finished inside the 12-hour limit. The time cause is ruled out.
+- It is the lowest draw of any working bundle: about 2 SD below our line's mean of 8.5 (SD 1.7). Q1's 6 shows low draws happen, but 5 points to a real loss more than to noise.
+- Two causes fit, and the leaderboard can't tell them apart:
+  - **Tool calls written as text.** They end the solver's turn when it runs as a helper. P2, running alone, is nudged and carries on. S1 has one restart, only with 3 or more calls left, and the restart doesn't see the earlier message. S2's hard tasks had this in 3 of 5. S3 fixes it: up to 2 restarts that see the last message, and both of S3's cases were recovered.
+  - **Context overflow.** The solver is never compacted. The server runs a 32,768-token context, and every request reserves `max_output_tokens` 4,096, so a prompt past 28,672 tokens is refused. S3 reached 28,428 on fastapi_14459. A refused request ends the run, and only a patch already submitted counts. S3 shares this cause.
+
+**Reading for S3's first draw, written before the result.** S3 differs from S1 only in the recovery and the check, so its draw tests the first cause.
+- **8 or more:** recovery repairs the loss, and the team setup holds up on the hidden set. Overflow stays a risk to fix before the finals.
+- **6 or 7:** unclear. No further slot goes to the team setup until overflow is ruled out locally.
+- **5 or fewer, or no score:** the loss comes from what S1 and S3 share, most likely overflow. The team setup gets no more slots as built.
 
 ### D. Reference data
 
