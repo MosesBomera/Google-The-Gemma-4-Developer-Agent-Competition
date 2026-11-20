@@ -612,7 +612,7 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Tue 17 | Q1, the skill-script probe (section 2.6) | Built 2026-11-17. Submitted 05:43 UTC, ref `58457960`. Scored 0.10, 6 of 58 (appendix C) |
 | Wed 18 | S1, the conductor (section 2.7) | BF5 was agreed on 2026-11-17, then dropped on 2026-11-18 by your decision: a public notebook's draw doesn't help win. S1's shakedown passed its mechanism checks but failed the time check as written on one task; you chose to submit it. Submitted 06:32 UTC, ref `58498230`. Scored 0.08, 5 of 58, on 2026-11-19 after about 26 h of scoring (appendix C) |
 | Thu 19 | S3, recovery (section 2.9), as tested on 2026-11-18 | Agreed 2026-11-18. Submit notebook `experiment-04-submit-s3-recover` v1 pushed the same day. Submit refused at 04:45 UTC: Kaggle allows one pending submission per team, and S1 was still scoring. Submitted 05:10 UTC once S1 had scored, ref `58542571`. Scored 0.08, 5 of 58 (appendix C) |
-| Fri 20 | S4 if S3 draws 8 or more; otherwise T1 after its swing run (appendix C, S3's reading) | Waits for S3's score: Kaggle allows one pending submission. S4's submit notebook v1 pushed and checked 2026-11-20 |
+| Fri 20 | S4 (section 2.10) | S3 drew 5, so S3's reading gave the team setup no more slots as built; you chose S4 for this slot anyway. Submitted 05:32 UTC, ref `58597531` (appendix C) |
 | Sat 21 onwards | One per day, until 2 December | In the order of 4.4, and repeat draws of the leader otherwise |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 takes no slot.** Its round-1 run failed the time check and lost 3 tasks to P2 (3.4).
@@ -767,6 +767,7 @@ Two tools are new in experiment 04:
 | Q1 | 2026-11-17 05:43 UTC | `58457960` | [`experiment-04-submit-q1-skill-probe`](https://www.kaggle.com/code/bomera/experiment-04-submit-q1-skill-probe) v1 | Local (real Jupyter kernel) and Kaggle output both `3f352856d7c6…` | **0.10 (6 of 58)**, seen 2026-11-18 |
 | S1 | 2026-11-18 06:32 UTC | `58498230` | [`experiment-04-submit-s1-conductor`](https://www.kaggle.com/code/bomera/experiment-04-submit-s1-conductor) v1 | Local and Kaggle output both `d628c5757621…` | **0.08 (5 of 58)**, seen 2026-11-19 |
 | S3 | 2026-11-19 05:10 UTC | `58542571` | [`experiment-04-submit-s3-recover`](https://www.kaggle.com/code/bomera/experiment-04-submit-s3-recover) v1 | Local and Kaggle output both `b24ecaa6baf3…` | **0.08 (5 of 58)**, seen 2026-11-20 |
+| S4 | 2026-11-20 05:32 UTC | `58597531` | [`experiment-04-submit-s4-room`](https://www.kaggle.com/code/bomera/experiment-04-submit-s4-room) v1 | Local and Kaggle output both `5e08ea55a1c9…` | Pending |
 
 **Reading for C8G's first draw, written before the result.** One draw varies by about 2 tasks, and our line sits at about 9.
 - **13 or more:** a lead worth a second draw soon. It isn't proof.
@@ -842,6 +843,11 @@ Two tools are new in experiment 04:
 - **Overflow isn't shown either:** no local run was refused, though S3 came within 244 tokens.
 - **What the local runs miss:** we can't see the scorer's logs. If the model runs slower there, or the hidden tasks are longer, the conductor's extra turns and the solver's long thinking would push more tasks past 8 minutes before the edit lands. Run A (section 2.10) measures how close S4 comes to the cap on 19 tasks.
 - **As read before the result:** the team setup gets no more slots as built. S4's local result can't bring it back by itself, since S3's local result (3 of 5 hard tasks) didn't predict its draw.
+
+**Reading for S4's first draw, written before the result.** S4 changes only the solver's room, and no local run ever ran out of room, so the expectation is S3's 5.
+- **8 or more:** room was the hidden-set loss after all, so S1 and S3 lost tasks to overflow that the local runs never showed. A second S4 draw comes next.
+- **6 or 7:** not clearly different from S1's and S3's 5. No more team-setup slots without new evidence.
+- **5 or fewer:** the loss isn't room. The team setup is closed for the leaderboard.
 
 ### D. Reference data
 
