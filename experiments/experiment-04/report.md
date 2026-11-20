@@ -393,6 +393,16 @@ Built on 2026-11-20, while S3's draw was still being scored (appendix C).
 - **9 or fewer:** clearly weaker locally. Running this test before S1's slot would have warned us.
 - **Also read:** time-cap stops, repeated identical calls (S4's loop measure), refused requests, and how often a restart or check fired.
 
+**Run C's result: 15 of 19, against P2's 14** (`runs/s3-cap3072-swing/`). Kernel 87 min (about 2.9 h of quota), vLLM start-up 365 s.
+- **Per task against P2:** run C gains fastapi_14430, fastapi_14485 and rich_3777, and loses fastapi_9425 and rich_4077; both runs fail fastapi_14459 and rich_3782. Net +1, within one run's noise.
+- **Time:** no time-cap stops; mean 250 s against P2's 244 s. The longest, fastapi_14459, took 491 s and ended at the call cap. If every call were 1.5 times slower, 4 tasks would pass 8 minutes in both runs; at 2 times, 10 against P2's 9. On these numbers, scorer speed would hurt both designs about equally.
+- **Calls:** 648 model calls against P2's 531, at 6.9 s each against 8.3 s, because the conductor's steps are short. 9 stops at the call cap against P2's 5.
+- **Room:** the largest prompt was 22,577 tokens, below S3's own 28,672 ceiling. No request was refused, and only 1 reply hit the output limit. So locally fix 1 had nothing to fix, and S3 itself would likely have scored about the same here.
+- **No loops:** at most 5 identical calls in a task (fastapi_14459), against S4's 62 in a row.
+- **Restarts and check:** a restart fired in 4 tasks, and 2 of those were solved (fastapi_12942, fastapi_14349). The check replied OK in all 19 tasks, including the 4 failures, so it never changed an outcome. It costs one conductor step and 3 to 25 s per task.
+- **Reading:** 13 or more, so the team setup holds up locally. Its two leaderboard draws of 5 come from something this test doesn't reproduce: scorer speed (although the numbers above say it would hurt P2 equally), overflow on larger hidden-task contexts, or the hidden tasks themselves. The local test can't judge this design. This is the strongest case so far that the swing set doesn't predict the leaderboard: our best local result belongs to a design that drew 5 twice.
+- **Against appendix C's rule for S3 at 5 or fewer:** the rule said fix 1 or 2 must come first, and the design comes back only after a local run with no refused requests. Run C meets that: fix 1 alone, no refused requests, no loops. Its bundle (`2cac737e13f7`) is therefore the clean leaderboard test of the overflow explanation. 8 or more means room was the loss on the hidden set. 5 or fewer means overflow wasn't the cause, and the team setup is closed for good. S4's draw can't answer this, because fix 2's loops (run A, 7 of 19) cloud it.
+
 **S4's submit notebook** is pushed as `experiment-04-submit-s4-room` v1 (no GPU). Its Kaggle output matches the bundle hash, so it can be submitted from any machine once S3 has scored.
 
 ---
