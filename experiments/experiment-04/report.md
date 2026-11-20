@@ -611,7 +611,7 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Mon 16 | R1, numbered reads (section 2.5) | Built 2026-11-16. Submitted 08:27 UTC before its local run, ref `58423219`. Scored 0.13, 8 of 58 (appendix C) |
 | Tue 17 | Q1, the skill-script probe (section 2.6) | Built 2026-11-17. Submitted 05:43 UTC, ref `58457960`. Scored 0.10, 6 of 58 (appendix C) |
 | Wed 18 | S1, the conductor (section 2.7) | BF5 was agreed on 2026-11-17, then dropped on 2026-11-18 by your decision: a public notebook's draw doesn't help win. S1's shakedown passed its mechanism checks but failed the time check as written on one task; you chose to submit it. Submitted 06:32 UTC, ref `58498230`. Scored 0.08, 5 of 58, on 2026-11-19 after about 26 h of scoring (appendix C) |
-| Thu 19 | S3, recovery (section 2.9), as tested on 2026-11-18 | Agreed 2026-11-18. Submit notebook `experiment-04-submit-s3-recover` v1 pushed the same day. Submit refused at 04:45 UTC: Kaggle allows one pending submission per team, and S1 was still scoring. Submitted 05:10 UTC once S1 had scored, ref `58542571` (appendix C) |
+| Thu 19 | S3, recovery (section 2.9), as tested on 2026-11-18 | Agreed 2026-11-18. Submit notebook `experiment-04-submit-s3-recover` v1 pushed the same day. Submit refused at 04:45 UTC: Kaggle allows one pending submission per team, and S1 was still scoring. Submitted 05:10 UTC once S1 had scored, ref `58542571`. Scored 0.08, 5 of 58 (appendix C) |
 | Fri 20 | S4 if S3 draws 8 or more; otherwise T1 after its swing run (appendix C, S3's reading) | Waits for S3's score: Kaggle allows one pending submission. S4's submit notebook v1 pushed and checked 2026-11-20 |
 | Sat 21 onwards | One per day, until 2 December | In the order of 4.4, and repeat draws of the leader otherwise |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
@@ -766,7 +766,7 @@ Two tools are new in experiment 04:
 | R1 | 2026-11-16 08:27 UTC | `58423219` | [`experiment-04-submit-r1-numbered-reads`](https://www.kaggle.com/code/bomera/experiment-04-submit-r1-numbered-reads) v1 | Local and Kaggle output both `5c14fa1d5b97…` | **0.13 (8 of 58)**, seen 2026-11-17 |
 | Q1 | 2026-11-17 05:43 UTC | `58457960` | [`experiment-04-submit-q1-skill-probe`](https://www.kaggle.com/code/bomera/experiment-04-submit-q1-skill-probe) v1 | Local (real Jupyter kernel) and Kaggle output both `3f352856d7c6…` | **0.10 (6 of 58)**, seen 2026-11-18 |
 | S1 | 2026-11-18 06:32 UTC | `58498230` | [`experiment-04-submit-s1-conductor`](https://www.kaggle.com/code/bomera/experiment-04-submit-s1-conductor) v1 | Local and Kaggle output both `d628c5757621…` | **0.08 (5 of 58)**, seen 2026-11-19 |
-| S3 | 2026-11-19 05:10 UTC | `58542571` | [`experiment-04-submit-s3-recover`](https://www.kaggle.com/code/bomera/experiment-04-submit-s3-recover) v1 | Local and Kaggle output both `b24ecaa6baf3…` | Pending |
+| S3 | 2026-11-19 05:10 UTC | `58542571` | [`experiment-04-submit-s3-recover`](https://www.kaggle.com/code/bomera/experiment-04-submit-s3-recover) v1 | Local and Kaggle output both `b24ecaa6baf3…` | **0.08 (5 of 58)**, seen 2026-11-20 |
 
 **Reading for C8G's first draw, written before the result.** One draw varies by about 2 tasks, and our line sits at about 9.
 - **13 or more:** a lead worth a second draw soon. It isn't proof.
@@ -834,6 +834,14 @@ Two tools are new in experiment 04:
 - **8 or more:** build S4, which is S3 plus fix 1, and plus fix 2 if its code check and hard-task run pass. S4 gets the next slot.
 - **6 or 7:** check whether the solver overflows before any slot: run S3 plus fix 1 on the hard tasks with the largest contexts and look for refused requests. Fix 2 follows only if room is still short.
 - **5 or fewer, or no score:** no more slots for the team setup as built. Overflow becomes the likeliest shared cause, so fixes 1 and 2 decide whether the design comes back at all, and only after a local run shows no refused requests.
+
+**The result: 5 of 58, the same as S1.**
+- Two draws of 5 against our line's mean of 8.5 (SD 1.7) are unlikely to both be bad luck. The team setup loses about 3 to 4 tasks per draw on the hidden set, and recovery didn't change that, so the loss comes from something S1 and S3 share.
+- **Patches not being submitted can't explain it alone.** When a run ends without submit_patch, including at the 8-minute time-out, the harness grades the edits on disk (`swegemma/harness/agent_runner.py`, the fallback after the run). A task is lost only if the fix wasn't on disk yet.
+- **Locally the team setup never came near the cap.** Across S1's 3 tasks and S2's and S3's 5 hard tasks, the longest took 377 s of the 480, every task stopped at the call cap or ended normally, and the only empty patch was rich_3777, which made no edit in either run.
+- **Overflow isn't shown either:** no local run was refused, though S3 came within 244 tokens.
+- **What the local runs miss:** we can't see the scorer's logs. If the model runs slower there, or the hidden tasks are longer, the conductor's extra turns and the solver's long thinking would push more tasks past 8 minutes before the edit lands. Run A (section 2.10) measures how close S4 comes to the cap on 19 tasks.
+- **As read before the result:** the team setup gets no more slots as built. S4's local result can't bring it back by itself, since S3's local result (3 of 5 hard tasks) didn't predict its draw.
 
 ### D. Reference data
 
