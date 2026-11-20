@@ -385,6 +385,14 @@ Built on 2026-11-20, while S3's draw was still being scored (appendix C).
 - **Reading:** fix 2 fails. The solver needs its own reasoning to notice that it is repeating itself. Fix 1 alone is harmless. S4's leaderboard draw (ref `58597531`) is expected to be low for this reason as well as S3's.
 - **For your timing idea:** time ran out in 4 of S4's tasks, but because of these loops and long thinking turns, which S4 adds. In S1's and S3's local runs no task came near the cap.
 
+**Run C: S3 with fix 1 only** (`bundles/s3-cap3072/`, hash `2cac737e13f7`), the solver at `max_output_tokens` 3,072 with its earlier thinking kept; everything else S3 byte for byte. Pushed 16:15 UTC on 2026-11-20 as `experiment-04-arm-s3-cap3072-swing` v1, about 3.5 h of quota, chosen over T1's run. S1 and S3 were never run on all 19 tasks, so this is the team setup's first full local test.
+
+**Run C's reading, written before the result,** against P2's 14 of 19:
+- **13 or more:** the team setup holds up locally, so its two leaderboard draws of 5 come from something the local test doesn't reproduce, such as scorer speed or the hidden tasks. The local test can't judge this design.
+- **10 to 12:** weaker locally too, which explains part of the leaderboard loss.
+- **9 or fewer:** clearly weaker locally. Running this test before S1's slot would have warned us.
+- **Also read:** time-cap stops, repeated identical calls (S4's loop measure), refused requests, and how often a restart or check fired.
+
 **S4's submit notebook** is pushed as `experiment-04-submit-s4-room` v1 (no GPU). Its Kaggle output matches the bundle hash, so it can be submitted from any machine once S3 has scored.
 
 ---
@@ -740,6 +748,7 @@ The private score is the better of our two final submissions (forum topic 752220
 | S3 | `b24ecaa6baf3cfcc1a1ef7e6094325e1816fedc22967468b7e21467589321bed` | `bundles/s3-recover/submission/` |
 | S4 | `5e08ea55a1c972272cd73dac72ece8f8727516149dd07444d3da5562a26a54ec` | `bundles/s4-room/submission/` |
 | T1 | `4ed166c0d0bb6416c68e1a64b9d1472dc7f54775ac38edec8d666a6cb97362a2` | `bundles/t1-temperature/submission/` |
+| S3, fix 1 only | `2cac737e13f7cb6c27c4c960ea12af9511372dd8a749f18d678488349a0c40c9` | `bundles/s3-cap3072/submission/` |
 
 All four submit notebooks were run locally on 2026-11-14. Each zip validated and matched its hash. C8S was rebuilt the same day (section 2.3); its first build, `289b0ef847c7`, never ran and was never submitted.
 
