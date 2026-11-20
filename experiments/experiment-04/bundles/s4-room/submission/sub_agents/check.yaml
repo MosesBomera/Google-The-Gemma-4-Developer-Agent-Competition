@@ -1,0 +1,6 @@
+name: check
+description: Compares the submitted diff with the exact names, messages, parameters and values the issue states, and replies OK or GAP. Uses no tools.
+model: gemma-4-31b-it-qat-w4a16-ct
+instruction: !include check.md
+output_key: check
+generate_content_config: !include check_sampling.yaml

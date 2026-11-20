@@ -30,6 +30,8 @@ LABELS = {
     's1-conductor': 'S1 (a conductor that hands the task to P2 as an agent_tool sub-agent, never compacted)',
     's2-spec-check': 'S2 (S1 plus two tool-less helpers: spec before the solver, check after it)',
     's3-recover': 'S3 (S2 without spec: the solver sees its own last message to recover a text tool call, two restarts, a stricter check)',
+    's4-room': 'S4 (S3 with the solver at max_output_tokens 3,072 and its earlier thinking left out of its history, for context room)',
+    't1-temperature': 'T1 (P2 with temperature 1.0 and top_k 64)',
 }
 
 

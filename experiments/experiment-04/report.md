@@ -33,6 +33,8 @@ So experiment 04 changes two things:
 | **S1, conductor** | `d628c5757621` | A conductor that hands the whole task to P2, run as an `agent_tool` sub-agent called `solve`, then checks get_status and ends the task. `solve` is P2 with three additions and the output guard | The sub-agent is never compacted, so it keeps the issue, what it read and its own reasoning to the end (section 2.7) |
 | **S2, spec and check** | `3cf62d5a7bb3` | S1 plus two helpers with no tools: `spec` writes what the fix must match before the solver starts, and `check` compares the submitted diff with the issue afterwards. A GAP sends the solver back once | Helpers without tools cost time but no tool calls, so they can go at the wrong-fix-in-the-right-place loss without L8's cost (section 2.8) |
 | **S3, recovery** | `b24ecaa6baf3` | S2 without spec. The solver sees its own last message, so a restart can remake a tool call it wrote as text; up to 2 restarts; check flags only exact names, messages, parameters and values; the conductor submits only if nothing was submitted | The gaps S2's 5-task run found (section 2.9) |
+| **S4, room** | `5e08ea55a1c9` | S3 with two changes to the solver's sampling: `max_output_tokens` 3,072 instead of 4,096, and `include_thoughts: false`, so its earlier thinking is left out of its history | The uncompacted solver came within 244 tokens of the 32k context (section 2.10) |
+| **T1, sampling** | `4ed166c0d0bb` | P2 with temperature 1.0 and `top_k` 64 (4.4, number 5) | The last untested idea on the list; the fallback if S3 draws 7 or less (section 2.10) |
 
 Each arm is byte for byte P2 outside the change described.
 
@@ -349,6 +351,30 @@ conductor   tools: spec, solve, check (agent_tools), get_status, submit_patch   
 - **The marker strings did no harm.** The restart read the text-written call in its prompt and made the call properly.
 - **rich_3777 is a search failure,** not an agent-structure one: no edit in 28 calls in both runs.
 
+### 2.10 S4 and T1
+
+Built on 2026-11-20, while S3's draw was still being scored (appendix C).
+
+**S4 is S3 with room for the solver** (the fixes are set out under S3's reading in appendix C):
+- **Fix 1:** the solver's `max_output_tokens` goes from 4,096 to 3,072. Every request reserves this much of the 32,768-token context, so the prompt ceiling rises from 28,672 to 29,696. Of 863 solver replies across all our runs, the longest was 2,512 tokens.
+- **Fix 2:** `include_thoughts: false` for the solver. By default the harness keeps the earlier thinking and sends it back with every call (`adk_submission/resolvers/generation.py`, `install_litellm_reasoning_patch`). With `false`, thought parts are removed before they enter the history, and the model still thinks within its 2,048 budget, since a positive budget keeps thinking on. On our runs that is about 20 to 28% of the context.
+- **Everything else is S3 byte for byte,** including the conductor, check and the restarts. It compiles with the scorer's compiler, with the solver at 3,072 tokens and `include_thoughts: false`.
+
+**T1 is P2 with temperature 1.0 and `top_k` 64.** ADK forwards `top_k` to the server, and the scorer puts no limit on sampling fields. The compiled config shows `top_k` as 64.0, because the config type stores it as a float; the T1 run will show whether the server accepts it.
+
+**The runs, about 6.5 h of the week's last 11 h of quota, which reset at midnight UTC on 2026-11-20:**
+- **Run A:** S4 on the 19-task swing set, pushed 04:33 UTC as `experiment-04-arm-s4-room-swing` v1. The swing set already holds all five hard tasks. rich_3782 stays in, so the run compares with P2's 14 of 19 and every other arm's swing score.
+- **Run B:** T1 on the swing set, after A.
+- **Spare, about 4.5 h:** one more swing run chosen after A. S4 with fix 1 alone if fix 2 seems to hurt; otherwise a second S4 draw.
+
+**Run A's reading, written before the result:**
+- **Fixes working:** the solver's prompts carry no earlier thinking; on the tasks shared with S3's hard run the context grows about a quarter more slowly per call; no refused requests.
+- **Against P2's 14 of 19:** 15 or more a gain, 13 or 14 level, 12 or fewer a loss.
+- **Time check:** no more tasks near the 8-minute cap than in P2's runs.
+- **If fix 2 hurts,** shown by lost solves or repeat reads from a lost plan, the spare run tests fix 1 alone.
+
+**S4's submit notebook** is pushed as `experiment-04-submit-s4-room` v1 (no GPU). Its Kaggle output matches the bundle hash, so it can be submitted from any machine once S3 has scored.
+
 ---
 
 ## 3. The local test
@@ -586,7 +612,8 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Tue 17 | Q1, the skill-script probe (section 2.6) | Built 2026-11-17. Submitted 05:43 UTC, ref `58457960`. Scored 0.10, 6 of 58 (appendix C) |
 | Wed 18 | S1, the conductor (section 2.7) | BF5 was agreed on 2026-11-17, then dropped on 2026-11-18 by your decision: a public notebook's draw doesn't help win. S1's shakedown passed its mechanism checks but failed the time check as written on one task; you chose to submit it. Submitted 06:32 UTC, ref `58498230`. Scored 0.08, 5 of 58, on 2026-11-19 after about 26 h of scoring (appendix C) |
 | Thu 19 | S3, recovery (section 2.9), as tested on 2026-11-18 | Agreed 2026-11-18. Submit notebook `experiment-04-submit-s3-recover` v1 pushed the same day. Submit refused at 04:45 UTC: Kaggle allows one pending submission per team, and S1 was still scoring. Submitted 05:10 UTC once S1 had scored, ref `58542571` (appendix C) |
-| Fri 20 onwards | One per day | In the order of 4.4, and repeat draws of the leader otherwise |
+| Fri 20 | S4 if S3 draws 8 or more; otherwise T1 after its swing run (appendix C, S3's reading) | Waits for S3's score: Kaggle allows one pending submission. S4's submit notebook v1 pushed and checked 2026-11-20 |
+| Sat 21 onwards | One per day, until 2 December | In the order of 4.4, and repeat draws of the leader otherwise |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 takes no slot.** Its round-1 run failed the time check and lost 3 tasks to P2 (3.4).
 - **Slots no candidate needs** go to more draws of P2 or of the leading arm, so the final pick rests on pooled means.
@@ -699,6 +726,8 @@ The private score is the better of our two final submissions (forum topic 752220
 | S1 | `d628c575762120866645723123e1561b1928b8f9501ed9f0e05378ad43e5409f` | `bundles/s1-conductor/submission/` |
 | S2 | `3cf62d5a7bb319c1632f83dab955362721521b6f1dcb2dfea7855106b0f10c67` | `bundles/s2-spec-check/submission/` |
 | S3 | `b24ecaa6baf3cfcc1a1ef7e6094325e1816fedc22967468b7e21467589321bed` | `bundles/s3-recover/submission/` |
+| S4 | `5e08ea55a1c972272cd73dac72ece8f8727516149dd07444d3da5562a26a54ec` | `bundles/s4-room/submission/` |
+| T1 | `4ed166c0d0bb6416c68e1a64b9d1472dc7f54775ac38edec8d666a6cb97362a2` | `bundles/t1-temperature/submission/` |
 
 All four submit notebooks were run locally on 2026-11-14. Each zip validated and matched its hash. C8S was rebuilt the same day (section 2.3); its first build, `289b0ef847c7`, never ran and was never submitted.
 

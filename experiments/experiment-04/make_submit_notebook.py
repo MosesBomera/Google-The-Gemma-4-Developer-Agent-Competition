@@ -32,12 +32,15 @@ ARMS = {
     'r1-numbered-reads': 'swe_pace_agent',
     's1-conductor': 'solve',
     's3-recover': 'solve',
+    's4-room': 'solve',
+    't1-temperature': 'swe_pace_agent',
 }
 # arms whose root agent hands the task to the coder through an agent_tool (S1, report.md section 2.7):
 # (root name, the coder's config, the configs of any other helpers, which must have no tools; S3, section 2.9)
 CONDUCTORS = {
     's1-conductor': ('conductor', 'sub_agents/solve.yaml', ()),
     's3-recover': ('conductor', 'sub_agents/solve.yaml', ('sub_agents/check.yaml',)),
+    's4-room': ('conductor', 'sub_agents/solve.yaml', ('sub_agents/check.yaml',)),
 }
 
 
