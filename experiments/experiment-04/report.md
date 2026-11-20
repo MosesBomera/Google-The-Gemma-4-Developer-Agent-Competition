@@ -373,6 +373,18 @@ Built on 2026-11-20, while S3's draw was still being scored (appendix C).
 - **Time check:** no more tasks near the 8-minute cap than in P2's runs.
 - **If fix 2 hurts,** shown by lost solves or repeat reads from a lost plan, the spare run tests fix 1 alone.
 
+**Run A's result** (2026-11-20, v1, 116 minutes of kernel time, vLLM start-up 359 s, about 3.9 h of quota; records in `runs/s4-room-swing/`): **7 of 19, a clear loss against P2's 14.**
+- **Time:** 4 tasks stopped at the 8-minute cap (P2: 0), and the mean agent time was 340 s (P2: 244 s). Model time per call rose to 9.6 s (P2: 8.3 s).
+- **Fix 2 shrinks the context as planned:** it grew 277 to 912 tokens per solver call, mostly 300 to 600, against S3's 557 to 915. No request was refused. fastapi_14349 peaked at 29,043 tokens, which S3's ceiling would have refused, so fix 1 was needed there.
+- **But without its earlier thinking the solver loops.** 6 of 19 tasks repeated the same call with the same arguments 3 or more times in a row:
+  - fastapi_14485 made 66 write_file calls, 62 of them in a row, each missing the file path and each refused with the same error, until the time ran out;
+  - fastapi_14430 repeated one call 13 times, and fastapi_14349 read the same first 150 lines of one file 18 times;
+  - fastapi_14458, fastapi_14356 and rich_4077 repeated calls 3 or 4 times.
+  - The errors and the earlier results stay in the history; only the reasoning about them is gone, so the solver sees its own bare calls and repeats them.
+- **Or it thinks much longer:** requests_7427 made only 9 calls in 496 s, 49 s each, about 5,500 characters of thinking per call, as if working the problem out again from scratch every turn.
+- **Reading:** fix 2 fails. The solver needs its own reasoning to notice that it is repeating itself. Fix 1 alone is harmless. S4's leaderboard draw (ref `58597531`) is expected to be low for this reason as well as S3's.
+- **For your timing idea:** time ran out in 4 of S4's tasks, but because of these loops and long thinking turns, which S4 adds. In S1's and S3's local runs no task came near the cap.
+
 **S4's submit notebook** is pushed as `experiment-04-submit-s4-room` v1 (no GPU). Its Kaggle output matches the bundle hash, so it can be submitted from any machine once S3 has scored.
 
 ---
