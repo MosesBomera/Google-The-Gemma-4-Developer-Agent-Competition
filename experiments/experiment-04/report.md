@@ -403,6 +403,14 @@ Built on 2026-11-20, while S3's draw was still being scored (appendix C).
 - **Reading:** 13 or more, so the team setup holds up locally. Its two leaderboard draws of 5 come from something this test doesn't reproduce: scorer speed (although the numbers above say it would hurt P2 equally), overflow on larger hidden-task contexts, or the hidden tasks themselves. The local test can't judge this design. This is the strongest case so far that the swing set doesn't predict the leaderboard: our best local result belongs to a design that drew 5 twice.
 - **Against appendix C's rule for S3 at 5 or fewer:** the rule said fix 1 or 2 must come first, and the design comes back only after a local run with no refused requests. Run C meets that: fix 1 alone, no refused requests, no loops. Its bundle (`2cac737e13f7`) is therefore the clean leaderboard test of the overflow explanation. 8 or more means room was the loss on the hidden set. 5 or fewer means overflow wasn't the cause, and the team setup is closed for good. S4's draw can't answer this, because fix 2's loops (run A, 7 of 19) cloud it.
 
+**Run B: T1 on the swing set** (`bundles/t1-temperature/`, hash `4ed166c0d0bb`). Pushed 18:06 UTC on 2026-11-20, running at once, with the quota left before the reset (about 85 min, about 2.9 h of quota), as `experiment-04-arm-t1-temperature-swing` v1. Chosen over a second unchanged P2 run: that would measure run-to-run noise but decide nothing, while this run decides whether T1 can have a slot at all. Local scores don't predict draws (run C), so this run can rule T1 out but can't earn it a slot.
+
+**Run B's reading, written before the result,** against P2's 14 of 19:
+- **13 or more:** no local objection. T1 may take a later slot, after run C's bundle and our own ideas.
+- **11 or 12:** weaker. Run C's bundle and our own ideas come first.
+- **10 or fewer:** high temperature hurts. Drop T1, with no slot.
+- **Also read:** the server accepts `top_k` (no agent errors); repeated identical calls and tool calls that failed to parse, the specific risk at temperature 1.0; time-cap stops.
+
 **S4's submit notebook** is pushed as `experiment-04-submit-s4-room` v1 (no GPU). Its Kaggle output matches the bundle hash, so it can be submitted from any machine once S3 has scored.
 
 ---
