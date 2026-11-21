@@ -383,6 +383,7 @@ Built on 2026-11-20, while S3's draw was still being scored (appendix C).
   - The errors and the earlier results stay in the history; only the reasoning about them is gone, so the solver sees its own bare calls and repeats them.
 - **Or it thinks much longer:** requests_7427 made only 9 calls in 496 s, 49 s each, about 5,500 characters of thinking per call, as if working the problem out again from scratch every turn.
 - **Reading:** fix 2 fails. The solver needs its own reasoning to notice that it is repeating itself. Fix 1 alone is harmless. S4's leaderboard draw (ref `58597531`) is expected to be low for this reason as well as S3's.
+- **S4's result: Notebook Timeout, no score** (seen 2026-11-21). The whole scoring run passed the 12-hour limit. Run A's own time check had already flagged this, after S4 was submitted: projected 12.08 h for 120 tasks, band red, with 26% of tasks at the 8-minute cap. Every other arm projects 8.8 to 10.4 h. The loops fix 2 causes cost time as well as solves.
 - **For your timing idea:** time ran out in 4 of S4's tasks, but because of these loops and long thinking turns, which S4 adds. In S1's and S3's local runs no task came near the cap.
 
 **Run C: S3 with fix 1 only** (`bundles/s3-cap3072/`, hash `2cac737e13f7`), the solver at `max_output_tokens` 3,072 with its earlier thinking kept; everything else S3 byte for byte. Pushed 16:15 UTC on 2026-11-20 as `experiment-04-arm-s3-cap3072-swing` v1, about 3.5 h of quota, chosen over T1's run. S1 and S3 were never run on all 19 tasks, so this is the team setup's first full local test.
@@ -659,8 +660,8 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Tue 17 | Q1, the skill-script probe (section 2.6) | Built 2026-11-17. Submitted 05:43 UTC, ref `58457960`. Scored 0.10, 6 of 58 (appendix C) |
 | Wed 18 | S1, the conductor (section 2.7) | BF5 was agreed on 2026-11-17, then dropped on 2026-11-18 by your decision: a public notebook's draw doesn't help win. S1's shakedown passed its mechanism checks but failed the time check as written on one task; you chose to submit it. Submitted 06:32 UTC, ref `58498230`. Scored 0.08, 5 of 58, on 2026-11-19 after about 26 h of scoring (appendix C) |
 | Thu 19 | S3, recovery (section 2.9), as tested on 2026-11-18 | Agreed 2026-11-18. Submit notebook `experiment-04-submit-s3-recover` v1 pushed the same day. Submit refused at 04:45 UTC: Kaggle allows one pending submission per team, and S1 was still scoring. Submitted 05:10 UTC once S1 had scored, ref `58542571`. Scored 0.08, 5 of 58 (appendix C) |
-| Fri 20 | S4 (section 2.10) | S3 drew 5, so S3's reading gave the team setup no more slots as built; you chose S4 for this slot anyway. Submitted 05:32 UTC, ref `58597531` (appendix C) |
-| Sat 21 | Run C's bundle, S3 with fix 1 only (`2cac737e13f7`, section 2.10) | The clean leaderboard test of overflow for the team setup. Submit notebook `experiment-04-submit-s3-cap3072` v1; waits for S4 (ref `58597531`, still pending at 00:13 UTC) to score |
+| Fri 20 | S4 (section 2.10) | S3 drew 5, so S3's reading gave the team setup no more slots as built; you chose S4 for this slot anyway. Submitted 05:32 UTC, ref `58597531` (appendix C). **Notebook Timeout, no score**: fix 2's loops, which run A's time check flagged red (12.08 h) |
+| Sat 21 | Run C's bundle, S3 with fix 1 only (`2cac737e13f7`, section 2.10) | The clean leaderboard test of overflow for the team setup. Submit notebook `experiment-04-submit-s3-cap3072` v1; S4 finished (timed out) by 05:04 UTC, so the slot is open. Run C's time check is green: 9.04 h projected, against P2's 8.91 |
 | Sun 22 onwards | One per day, until 2 December | In the order of 4.4, and repeat draws of the leader otherwise |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 takes no slot.** Its round-1 run failed the time check and lost 3 tasks to P2 (3.4).
@@ -816,7 +817,7 @@ Two tools are new in experiment 04:
 | Q1 | 2026-11-17 05:43 UTC | `58457960` | [`experiment-04-submit-q1-skill-probe`](https://www.kaggle.com/code/bomera/experiment-04-submit-q1-skill-probe) v1 | Local (real Jupyter kernel) and Kaggle output both `3f352856d7c6…` | **0.10 (6 of 58)**, seen 2026-11-18 |
 | S1 | 2026-11-18 06:32 UTC | `58498230` | [`experiment-04-submit-s1-conductor`](https://www.kaggle.com/code/bomera/experiment-04-submit-s1-conductor) v1 | Local and Kaggle output both `d628c5757621…` | **0.08 (5 of 58)**, seen 2026-11-19 |
 | S3 | 2026-11-19 05:10 UTC | `58542571` | [`experiment-04-submit-s3-recover`](https://www.kaggle.com/code/bomera/experiment-04-submit-s3-recover) v1 | Local and Kaggle output both `b24ecaa6baf3…` | **0.08 (5 of 58)**, seen 2026-11-20 |
-| S4 | 2026-11-20 05:32 UTC | `58597531` | [`experiment-04-submit-s4-room`](https://www.kaggle.com/code/bomera/experiment-04-submit-s4-room) v1 | Local and Kaggle output both `5e08ea55a1c9…` | Pending |
+| S4 | 2026-11-20 05:32 UTC | `58597531` | [`experiment-04-submit-s4-room`](https://www.kaggle.com/code/bomera/experiment-04-submit-s4-room) v1 | Local and Kaggle output both `5e08ea55a1c9…` | Notebook Timeout, no score |
 
 **Reading for C8G's first draw, written before the result.** One draw varies by about 2 tasks, and our line sits at about 9.
 - **13 or more:** a lead worth a second draw soon. It isn't proof.
