@@ -411,6 +411,13 @@ Built on 2026-11-20, while S3's draw was still being scored (appendix C).
 - **10 or fewer:** high temperature hurts. Drop T1, with no slot.
 - **Also read:** the server accepts `top_k` (no agent errors); repeated identical calls and tool calls that failed to parse, the specific risk at temperature 1.0; time-cap stops.
 
+**Run B's result: 11 of 19, against P2's 14** (`runs/t1-temperature-swing/`). Kernel 96 min (about 3.2 h of quota), vLLM start-up 396 s.
+- **Per task against P2:** T1 loses fastapi_12942, fastapi_9753, requests_7427 and rich_3676, and gains rich_3777. Net −3.
+- **The server takes `top_k`:** no agent errors, and no tool call failed to parse; every model call ended in a tool call or a normal stop.
+- **No loops:** at most 6 identical calls in a task (fastapi_14356), against S4's 62 in a row.
+- **Time:** no time-cap stops; mean 275 s against P2's 244 s. 11 stops at the call cap against P2's 5: the sampled runs wander more and reach the call cap before finishing.
+- **Reading:** 11 or 12, weaker. Run C's bundle and our own ideas come first; T1 gets no slot ahead of them. It isn't broken, just spread thinner over the same 28 calls.
+
 **S4's submit notebook** is pushed as `experiment-04-submit-s4-room` v1 (no GPU). Its Kaggle output matches the bundle hash, so it can be submitted from any machine once S3 has scored.
 
 ---
