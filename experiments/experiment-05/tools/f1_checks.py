@@ -4,7 +4,8 @@
 
 AGENT_DIR is results/<run>/agent from `kaggle kernels output`. With TASK_LIST, only those tasks are counted,
 so F1's 20-task run can be read on the 19 tasks it shares with P2's run. Run it on both runs and compare.
-get_status and submit_patch are free calls and are left out of every count, as in experiment 04.
+F2 adds: refused writes to /tmp, heredoc probes, probes before the first edit, and edits whose own
+call or next call runs pytest. get_status and submit_patch are free calls and are left out of every count, as in experiment 04.
 """
 
 from __future__ import annotations
@@ -47,8 +48,9 @@ def main() -> int:
     c = dict(tasks=len(runs), solved=0, map_first=0, map_tests_nonempty=0, looked_at_tests=0,
              tests_after_edit=0, edits=0, edits_chained=0, grep_then_read=0, python_c=0,
              root_scratch_patches=0, text_tool_calls=0, unknown_tool_calls=0, model_calls=0,
-             call_cap_stops=0, time_cap_stops=0)
-    first_edits, agent_s, cap_tasks, unknown = [], [], [], set()
+             call_cap_stops=0, time_cap_stops=0, tmp_write_refused=0, heredoc_probes=0,
+             edits_checked_next=0)
+    first_edits, agent_s, cap_tasks, unknown, probes_before = [], [], [], set(), []
     for tid, r in sorted(runs.items()):
         c['solved'] += bool(r['resolved'])
         steps = json.load(open(os.path.join(d, 'traces', f'trace_{tid}.json')))['steps']
@@ -75,8 +77,16 @@ def main() -> int:
         if fe:
             first_edits.append(fe)
             c['tests_after_edit'] += any(re.search(r'\bpytest\b', cmd) for _, _, cmd, _ in calls[fe - 1:])
+        probe = lambda n, cmd, o: n == 'run_command' and bool(re.search(r'python3? (-c|- <<)', cmd)) and not is_edit(n, cmd, o)
+        probes_before.append(sum(probe(n, cmd, o) for n, a, cmd, o in calls[:(fe or len(calls) + 1) - 1]))
         for i, (n, a, cmd, o) in enumerate(calls):
+            if n == 'write_file' and 'Path traversal' in o:
+                c['tmp_write_refused'] += 1
+            if probe(n, cmd, o) and '- <<' in cmd:
+                c['heredoc_probes'] += 1
             if is_edit(n, cmd, o):
+                nxt = calls[i + 1][2] if i + 1 < len(calls) else ''
+                c['edits_checked_next'] += bool(re.search(r'\bpytest\b', cmd + nxt))
                 c['edits'] += 1
                 c['edits_chained'] += ('EDIT APPLIED' in cmd and bool(re.search(r'\bpytest\b', cmd)))
             if n == 'run_command' and re.search(r'python3? -c', cmd) and not is_edit(n, cmd, o):   # probes, not edits
@@ -104,6 +114,7 @@ def main() -> int:
     for k, v in c.items():
         print(f'{k:22} {v}')
     print(f"{'median_first_edit':22} {st.median(first_edits) if first_edits else None}")
+    print(f"{'median_probes_before_first_edit':22} {st.median(probes_before) if probes_before else None}")
     print(f"{'mean_agent_seconds':22} {round(st.mean(agent_s), 1) if agent_s else None}")
     print(f"{'call_cap_tasks':22} {', '.join(cap_tasks) or 'none'}")
     print(f"{'unknown_tool_names':22} {sorted(unknown) or 'none'}")

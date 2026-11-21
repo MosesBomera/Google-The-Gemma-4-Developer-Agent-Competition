@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-21. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
 
-This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
+This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
 
 ---
 
@@ -256,6 +256,69 @@ Edits are counted only when they succeeded. The first version of `f1_checks.py` 
 - Drop the /tmp instruction for probe scripts; say probes run inline in a heredoc, and that `write_file` refuses /tmp.
 - Remove "For a one-line change, edit_file is fine", the line that let every edit bypass the chained check, or keep `edit_file` and attach the check instead: after any edit, one call with the import check and the module's tests.
 - Cap probing: at most two probe calls before the first edit.
+
+---
+
+## 3A. F2: F1 with the delivery fixed
+
+F1's map half was taken up; its edit half was not (3.9). By 3.7's rule a failing check means fix the delivery, so F2 is F1 with three changes to `prompts/system.md` and nothing else. Bundle `bundles/f2-map-check/`, hash `8f16ec49595c`; `agent.yaml`, tools and sampling are byte-identical to F1's and P2's. Prompt 3,935 characters, inside the 4,677 limit.
+
+### 3A.1 The three changes
+
+| F1 failure | F1's line | F2's line |
+| :--- | :--- | :--- |
+| 17 refused `write_file` calls to /tmp | Write one script in /tmp ... Scratch files and probe scripts go in /tmp | A probe runs inline in one call, a `python3 - <<'EOF'` heredoc. Write no probe or scratch files: write_file refuses /tmp and every path outside /workspace |
+| 48 heredoc probes; both lost tasks probed for 7 to 9 calls | none | Before your first edit, make at most two probe calls |
+| 0 chained edits; tests after an edit in 2 tasks; 43 `edit_file` edits | Edit and check in one call (heredoc edit chained with the tests); For a one-line change, edit_file is fine | Edit with edit_file. Right after every edit, one check call: the import check and the module's tests. The heredoc edit is kept only as the fallback when edit_file fails twice or reports a missing argument |
+
+Also: TEST_FILE must be a test file the map's tests section listed (fastapi_9425 named a test file that doesn't exist). If the map listed none, the check ends in `python3 -m pytest -q --continue-on-collection-errors -k NAME tests`.
+
+The edit change goes with the model's habit instead of against it: F1 showed the model edits with `edit_file` whatever the prompt offers, so F2 asks for the check as the next call rather than inside the edit.
+
+### 3A.2 Tested before the run
+
+On a copy of the renamed requests snapshot (fetchkit_7427), with the uv environment of 3.6:
+
+| Case | Result |
+| :--- | :--- |
+| Check call after an edit, tests pass | 207 passed, exit 0 |
+| Check call after an edit that breaks the import | SyntaxError from the import check, pytest not run, exit 1 |
+| Fallback `-k` check with `-x` (first draft) | **Broken**: stopped on a collection error in an unrelated test file, no tests run. Dropped `-x`, added `--continue-on-collection-errors` |
+| Fallback `-k` check as shipped | 26 passed, 587 deselected, 2 collection errors reported and passed over |
+| Inline probe, no file | Both labelled lines printed, nothing written |
+| Fallback heredoc edit | EDIT APPLIED, the one file changed |
+
+Prompt rules pass (`build_bundles.py`); the scorer's compiler validates and compiles it (`tools/compile_check.py`, one LlmAgent, six tools).
+
+### 3A.3 The run (checks and reading agreed 2026-11-21)
+
+Same set and comparison as F1: `dev-set-swing-20.txt`, read on the 19 shared tasks against P2's 14 and F1's 14. About 3.5 h of quota; 26.5 h left after F1.
+
+`tools/f1_checks.py` now also counts refused writes to /tmp, heredoc probes, probes before the first edit, and edits whose own call or next call runs pytest. Only successful edits count as edits.
+
+| Check | P2 | F1 | F2 must show |
+| :--- | :--- | :--- | :--- |
+| First counted call is the map command | 0 | 18 of 19 | At least 16 |
+| Edits followed by a check call | 8 of 44 | 2 of 26 | At least half |
+| Tasks that run the module's tests after an edit | 9 | 2 | More than 9 |
+| Refused writes to /tmp | 3 | 17 | At most 3 |
+| Probes, `python3 -c` plus heredoc | 27 | 60 | Fewer than P2 |
+| Median first successful edit | Call 13 | Call 16 | No later than 13 |
+| Call-cap stops | 5 | 6 | No more than 5 |
+| Text-written calls; unknown tool names | 1; none | 0; none | At most 3; none |
+| Time | 234 s | 281 s | Within 10% of P2 (by `f1_checks.py`, same 19) |
+
+Reading against P2's 14: the table in 3.7 applies unchanged. A pass on the checks at 14 makes F2 the candidate for a leaderboard draw, because F2's case rests on unseen repositories, which the swing set can't show.
+
+### 3A.4 Build and run log
+
+| Step | Result |
+| :--- | :--- |
+| Bundle | `bundles/f2-map-check/`, `8f16ec49595c` |
+| Run notebook (`python3 make_run_notebook.py f2-map-check dev-set-swing-20.txt`) | `run-f2-map-check-swing.ipynb`, pinned to `8f16ec49595c` |
+| Inputs dataset | `bomera/g4dac-experiment-05-inputs`, new version with F2, 2026-11-21 |
+| Check mode, CPU | `bomera/experiment-05-arm-f2-map-check-swing` v1, 2026-11-21: **passed**. No-op patch resolved 0 of 20, reference patch 20 of 20 (httpx_3672 included); bundle `8f16ec49595c` confirmed on Kaggle. No GPU quota |
+| GPU run, L4×4 (`sh kaggle/push.sh run f2-map-check-swing`) | Pushed 2026-11-21 |
 
 ---
 
