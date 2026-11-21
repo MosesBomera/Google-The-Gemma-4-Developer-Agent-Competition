@@ -1,0 +1,389 @@
+# Experiment 05: Report
+
+**Last updated:** 2026-11-21. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
+
+This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
+
+---
+
+## 1. Why a new experiment
+
+Experiment 04 ran eleven arms against P2. None moved the leaderboard, and the team setup (S1, S3) lost about 3 to 4 tasks per draw there while matching or beating P2 locally. An independent review on 2026-11-21 went over experiment 04's report, our submissions, the leaderboard, the forum, the harness code and the traces. Its findings:
+
+- **Our 0.22 is where a team like ours is expected to land, not a wall.** On the 6,302-team board, best score rises with submission count: teams at 0.24 average 24.6 submissions, at 0.22 22.9, at 0.20 19.0. No team has a genuine 15 of 58. The top teams' configs most likely average about 10 of 58; P2 averages 11 over two draws, our line 8.5.
+- **The 0.29 was an exploit.** Kaggle patched a metric bug and rescored (Ryan Holbrook, topic 760126).
+- **Every decision so far was made on fastapi, rich and requests.** The hidden set comes from private repositories. Whether the model has seen the public repositories or tasks in training is not known (section 2, item C).
+- **The team setup's solver never sees the harness's first message**, so it has no tree, repo name or hints. Another team reports the same leaderboard pattern for `agent_tool` designs (topic 760126).
+- **P2 barely uses the repository's own tests,** although in all 129 public tasks the hidden test goes into a test file that already exists, and the harness's tree never lists test files.
+- **P2 spends its calls in pairs that one command could do:** grep then read, edit then check, probe after probe (section 4).
+
+Experiment 05 aims at **habits that carry over to a repository the agent doesn't know**: finding the code and its tests from the issue alone, and spending fewer calls per step.
+
+---
+
+## 2. To go through first
+
+These come from the review of 2026-11-21. Each is to be discussed and decided before quota or slots are spent on it.
+
+| # | Item | What the review found | Decision |
+| :--- | :--- | :--- | :--- |
+| A | **Reading the leaderboard** | The board shows each team's best draw. The share of teams at 0.22 or better rises from 1% (5 to 9 submissions) to 20% (40 or more). Private scores of all past submissions are already fixed, from the same scoring run. Ties go to the earlier submission (Holbrook, topic 760126) | Open: P2's 0.22 submission (ref `58224845`, 2026-11-11) as one final? |
+| B | **Why the team setup loses on the leaderboard** | `agent_tool` gives the sub-agent only the conductor's `request` string and a copy of session state (google-adk 1.36.1, `agent_tool.py` lines 218 to 259). State holds only `problem_description` and `hints` (`swegemma/harness/agent_runner.py`, lines 676 to 681). The tree and repo name are only in the first message. S3's `solve.md` has no `{hints?}`. In the first 8 calls of run C, against P2's swing run: broad `/workspace` greps 17 against 3, `ls`/`find` 10 against 1, "No such file" 7 against 2 | Open. Prediction made before the result: run C's draw (ref `58651464`) lands near 5, because fix 1 doesn't touch this. 8 or more would refute it |
+| C | **Which local set judges the ideas** | Candidates were swing-19 (P2 14 of 19, already run), disguised-30 (dev-30 with every name changed; experiment 03's B scored the same as on the originals) and OOD-45 (44 fixes from 17 other repos, merged after Gemma 4's release, never run). **No set is known to be unseen:** nothing documents what Gemma 4 trained on. The public tasks date from 2023-07 to 2026-06 (50 of them from 2026). OOD-45's fixes post-date the release, but its repositories' older code is public | **Decided 2026-11-21: swing-19 plus httpx_3672, 20 tasks** (3.7). It reuses P2's existing run, so F1 needs one run. Whether the model has seen the public code stays an open question, not an assumption |
+| D | **Hidden-set task types missing from the public set** | The harness's own instruction 1 says to "identify all requested script paths, CLI subcommands, or Python modules". None of the 129 public patches creates a file. P2's prompt says "make your best minimal fix" by call 10 and "remove anything stray in /workspace" | Open: a zero-call prompt line for issues that ask for a new module, script or command |
+| E | **Thinking budget** | Our line uses 2,048 since experiment 02's B. The public configs averaging about 10 of 58 mostly use 4,096. Never isolated on top of P2. Weak case: experiment 01, at 4,096 and 7 minutes, drew 8 and 9 | Open |
+| F | **Levers that aren't available** | The tree's format is fixed in the harness (`build_workspace_tree_command`, called with defaults). Compaction is harness configuration (`EvalConfig.events_compaction_config`), not settable by a submission | Closed, for the record |
+| G | **The slots left** | About 11 daily slots to 2 December. The board can't separate bundles 1 to 2 tasks apart in that many draws | Open: which bundles get them, and which two are the finals |
+| H | **The graph tools** | Looked at on 2026-11-21, kept out of F1 by your decision; to be gone through separately | Open |
+
+**Two corrections from the review.**
+- **File paths are not memory.** The review first said P2's first commands name exact files "from memory". Every path P2 named (`fastapi/openapi/utils.py`, `rich/traceback.py`, `src/requests`, and the rest) is in the tree the harness gave it.
+- **"The model has seen the public tasks" is an assumption.** Nothing in the competition's documents says so. Experiment 03's renamed set scored the same as the originals, which if anything argues against memory helping.
+
+### 2.1 Facts about the harness's tree
+
+From `swegemma/harness/agent_runner.py` (swegemma 0.2.11):
+- **Always present.** It is built for every task (line 597) and added to the first message when not empty (line 468). The pipeline's exit code is `sort`'s, which effectively never fails.
+- **Built as** `find . -mindepth 1 -maxdepth 3`, hidden files and caches left out, sorted shallowest first, cut at 200 lines.
+- **Test folders are never listed.** `docs`, `docs_src`, `tests`, `test_data`, `examples`, `benchmarks`, `assets`, `imgs`, `questions`, `site`, `g3doc` and `google3` are pruned below their own name. So `./tests` appears with nothing under it.
+- **Deep repositories lose files first.** Sorting shallowest first means depth-3 entries are the first cut. On P2's 19 swing tasks the tree was 45 to 156 lines, 885 to 3,111 characters, so nothing was cut. We can't see the hidden repositories' sizes.
+- **Not configurable** by a submission.
+- **No file-finding tool exists.** The nine tools are `run_command`, `read_file`, `write_file`, `edit_file`, `submit_patch`, `get_status`, `get_code_neighbors`, `search_similar_code` and `get_code_subgraph`. Finding files means a `run_command`.
+
+---
+
+## 3. F1: the first command, plus fewer calls per step
+
+**Decided 2026-11-21: one arm.** F1 is P2 with one first command that maps the code and its tests (idea 1), and four `run_command` habits from P2's traces (section 4). Nothing else changes: the same model, sampling, budgets (28 calls, 8 minutes) and tools.
+
+### 3.1 Idea 1: one combined first command
+
+P2's first call becomes one `run_command`, filled in with three to five exact names from the issue:
+
+```bash
+P='NAME1|NAME2|NAME3'
+echo '## files by hits'; grep -rIcE $P --include='*.py' . | grep -v ':0$' | sort -t: -k2 -nr | head -10
+echo '## source'; grep -rInE $P --include='*.py' . | grep -vE '(^|/)tests?/' | cut -c1-140 | head -12
+echo '## tests'; grep -rInE $P --include='test_*.py' . | cut -c1-140 | head -10
+```
+
+`$P` is unquoted, so the prompt has no double quotes (3.4); each name must be a single word without spaces.
+
+- **files by hits:** source and test files ranked by how often they use the names.
+- **source:** where the names appear in library code, with line numbers, so the next call can read the right range.
+- **tests:** existing test lines that use the names. They show how the project already calls this code, and the hidden test goes into one of these files.
+
+It replaces P2's first call, so it adds no calls. Each section ends in `head`, so the command's exit code is 0 and the harness doesn't report "found nothing" as an error.
+
+### 3.2 Why it should help P2
+
+From P2's swing run (19 tasks, 464 counted calls; `tools/call_mix.py`):
+
+| P2's shortcoming | Count | Section that targets it |
+| :--- | :--- | :--- |
+| First grep ranks files by hits, as the prompt asks | 0 of 19 | files by hits |
+| Looks at the existing tests at all | 4 of 19 | tests. The harness's tree hides test files, so the agent never sees their names |
+| Runs pytest after editing, as the prompt asks | 9 of 19 | tests: the module's test file is named in the output |
+| Search and read calls | 291 of 464 (63%) | source: line numbers lead straight to one read |
+| Greps aimed at a single file | 76 of 131 | One repo-wide search with several names |
+| Greps that found nothing, often a guessed name (`get_request_body`, `get_query_params`) | 16 | Names taken from the issue, searched together |
+
+**The case for the tests section.** In all 129 public tasks the hidden test is added to an existing test file. The dataset says the hidden set was made by the same pipeline: commits that change code and its tests together. fastapi_14430 shows what skipping them costs: P2 changed `field_annotation_is_sequence` in `fastapi/_compat/shared.py`, while the reference fix changed `serialize_sequence_value` in `fastapi/_compat/v2.py`. The existing `tests/test_compat.py` already held `test_serialize_sequence_value_with_optional_list`, which names that function. P2 never opened it.
+
+**Why the three hard misses look the way they do.** fastapi_14459, rich_3777 and rich_3782 alternate one grep and one narrow read for nearly all 28 calls. rich_3777 read overlapping ranges around `console.py:930` four times and never edited.
+
+### 3.3 The first command, tried on renamed repositories
+
+Run with `tools/first_command_check.sh` on five disguised-30 snapshots (experiment 03), where the project's names are changed, with names taken only from the issue text:
+
+| Task | P2 on the swing set | What the command showed | Characters |
+| :--- | :--- | :--- | ---: |
+| tessel_3777 (rich_3777) | Lost: 28 calls, never edited | Top file `tests/test_console.py`, where the hidden test goes. Its existing tests show the sibling feature's wiring: `Console(file=FakeFile(), _environ={"TTY_COMPATIBLE": "1"})`. The one source line, `console.py:951`, is where the new variable belongs | 1,052 |
+| fetchkit_7427 | Solved | `utils.py:810 should_bypass_proxies`, plus the `no_proxy` test class in `tests/test_utils.py`, where the hidden test goes | 1,999 |
+| quickserve_9425 | Solved | `utils.py:253 get_typed_annotation`, the exact function the fix changes. No tests matched | 991 |
+| tessel_3782 | Lost | Noise: `padding` hits 10 files, with `table.py` ranked above `syntax.py` | 1,922 |
+| tessel_3676 | Solved | Nothing useful: `__notes__` and `notes` only hit an emoji table | 221 |
+
+Every output fits well under `run_command`'s 5,000-character limit. Rerun with the quote-free form of 3.1: the same files and lines, 166 to 1,944 characters.
+
+**Where it won't help.** The command is only as good as the names. Distinctive identifiers (env vars, function or parameter names) land on the right code and its tests; vague issues ("Notes", "Syntax padding") give noise or nothing. So the prompt carries one fallback line: if a section is empty or full of unrelated hits, run the command once more with the class or module names the issue implies.
+
+### 3.4 What changes in P2's prompt
+
+F1's full prompt is in appendix C. Against P2's, step by step:
+
+| Step | P2 | F1 | Section |
+| :--- | :--- | :--- | :--- |
+| Call 1 | `grep -rn X pkg \| head -20`, source only | The map command of 3.1, as a labelled step with the fallback line | 3.1 |
+| Reading a definition | grep, then `read_file` | `grep -n -A 40 "def NAME" FILE \| head -60`, the definition with its body in one call; `read_file` with both line numbers for other code | 4.1 |
+| Later searches | Often one guessed name in one file | One repo-wide grep for several names, ending in `\| head -20` | 4.4 |
+| Probing behaviour | One-line `python3 -c` per question | One script in `/tmp` that answers every question, a labelled line each, run in the same command | 4.3 |
+| Edit and check | Three calls asked for: edit, import check, module tests | One `run_command`: heredoc edit, then import check, then the module's tests (3.6) | 4.2 |
+| Scratch files | "remove anything stray in /workspace" | Scratch files and probe scripts go in `/tmp`, not in `/workspace` | 4.5 |
+
+**What goes:** the "also look at the existing tests" clause (the map's tests section replaces it), the separate import-check and pytest steps, and "remove anything stray".
+
+**Unchanged:** the opening budget lines, "by call 10 you must have edited", "after call 20, no new exploration", the working-tree line, "The fix" section apart from the scratch-file line, and the finish line.
+
+**Length and rules:** 3,635 characters, against P2's 2,828 and the 4,677 limit. It passes every check in `build_bundles.py`:
+- no braces, which ADK would read as session-state variables;
+- no brackets, which the model can copy as an array argument and hang vLLM's parser (753973);
+- no double quotes or backticks (746336, 756051). The map expands `$P` unquoted, and the edit template uses single quotes and `'''` delimiters, which also leave `"""` docstrings in the old and new text intact;
+- no "never";
+- no line starting with `python3`.
+
+**The one rule F1 breaks on purpose: literal commands.** Experiment 01 adopted "describe commands in prose, no literal examples" because, on replays, literal shell examples raised malformed tool names such as `call:grep` from 5% to 31% of calls at failure points (745143). Our own experiment 02 hit the same thing: D's prompt showed commands starting with `python3`, the model wrote `python3` as a tool name, and D lost 40 calls to restarts. F1's map and edit commands only work as literal text, so F1 uses D2's measured fix instead, which cut those restarts from 40 to 2:
+- every command is introduced inline as "run_command with the command …", so no line starts with a command name (`grep`, `cd`, `python3`);
+- the prompt says there is no tool named `python3`, `grep` or `cd`.
+
+The risk is read directly in the run (3.7). P2's baseline on its swing run: 1 text-written tool call in 531 model calls, and no unknown tool names.
+
+### 3.5 Held back from F1
+
+- **`tests/test_issue_check.py`** (4.6): a check the agent writes as a test inside `tests/`, which the harness strips from the patch. Worked on fetchkit_7427 (it failed before the fix, like a hidden test). Held back by your decision: it costs calls, the probe script covers most of it, and experiment 03's P1 (a check written from the issue) drew 7 in one draw. It can be tested on its own if F1 works.
+- **The graph tools** (item H).
+- **More tool calls.** If F1 helps but tasks still stop at the 28-call cap, a higher cap is the next test. Experiment 04's K36 showed 36 calls fit inside the 12-hour limit (mean agent time +7%). F1's run records every call-cap stop for this (3.7).
+
+### 3.6 The templates, tested
+
+`tools/template_check.sh` runs every template the way the agent would type it, on a throwaway copy of the renamed requests snapshot (fetchkit_7427), in a uv environment with pytest and the project's dependencies. The untouched snapshot passes 207 tests. Results on 2026-11-21:
+
+| Case | Result |
+| :--- | :--- |
+| Edit applies | EDIT APPLIED, then 207 passed |
+| Same edit again, new text containing the old | ALREADY APPLIED, then the tests |
+| Same edit again, new text not containing the old | EDIT APPLIED, then ALREADY APPLIED |
+| Old text missing | NOT FOUND, exit code 1, no import check or tests run |
+| Edit breaks behaviour | The failing test and its assertion come back in the same call |
+| Edit breaks the import | SyntaxError, and pytest doesn't run |
+| Definition read | The function with its body and line numbers, in one call |
+| Probe script | Reproduced the task's real bug in one call: `notfetchkit.com` bypassed for `no_proxy=fetchkit.com` |
+
+All cases were rerun on 2026-11-21 with the quote-free forms the prompt uses (single quotes, `'''` delimiters, unquoted `$P`), with the same results. An old text containing `"""` was not tested separately.
+
+**A flaw found and fixed by this check.** The first version tested `s.count(old) == 1` before "already applied", the same order as P2's heredoc rule. When the new text contains the old (extending a line, adding lines after it), a repeated call applied the edit a second time and duplicated code. F1's template tests "already applied" first: the new text is present, and every occurrence of the old text sits inside it (`s.count(old) == s.count(new) * new.count(old)`).
+
+### 3.7 The run
+
+- **The set:** experiment 04's `dev-set-swing-19.txt` plus httpx_3672, 20 tasks, copied into this folder (experiments are self-contained).
+- **The comparison:** F1's run against P2's existing swing run (`bomera/experiment-04-arm-p2-eight-minutes-swing` v2, 14 of 19, records in `experiments/experiment-04/runs/p2-eight-minutes-swing/`), on the 19 shared tasks. Same-seed reruns barely agree more than different seeds (126068), so comparing against an earlier run loses little.
+- **httpx_3672 is a no-loss check.** Our earlier bundles solved it 7 of 7; it has the largest fix of the 20 (7 files, 79 lines). P2 isn't rerun on it.
+- **Cost:** one run of about 85 to 100 minutes, about 3 h of quota. 30 h were available on 2026-11-21, after the reset of 2026-11-20 at about 23:59 UTC.
+- **Before the GPU run:** a CPU check-mode run of the 20 tasks in this experiment's notebook (no-op patch fails, reference patch passes). No GPU quota.
+
+**Mechanism checks, read before the solves** (agreed 2026-11-21):
+
+| Check | P2 on the 19 | F1 must show |
+| :--- | :--- | :--- |
+| First counted call is the map command | 0 | At least 16 of 20 |
+| Tasks whose map shows a non-empty tests section | n/a | Recorded |
+| Tasks that look at tests | 4 of 19 | More than P2 |
+| Tasks that run the module's tests after an edit | 9 of 19 | More than P2 |
+| Edits made through the edit-and-check command | 0 of 14 heredoc edits chained | At least half of edits |
+| grep immediately followed by `read_file` | 74 | Fewer than P2 |
+| `python3 -c` probes (edits made through `python3 -c` not counted) | 27 | Fewer than P2 |
+| Root-level scratch files in patches | 4 | At most 1 |
+| Text-written tool calls, and calls to unknown tools such as `call:grep` (the literal-command risk, 3.4) | 1 text-written in 531 model calls; no unknown names | At most 3 text-written; no unknown tool names |
+| Median first edit | Call 13 | No later than P2 |
+| **Call-cap stops, with which tasks** | 5 | Recorded for the call-cap follow-up (3.5); no more than P2 |
+
+**Time check:** experiment 04's: mean agent time no more than 10% above P2's 244 s, and no more than 2 more 8-minute stops than P2's 0. Both runs' times come from `tools/summarize_run.py`, the script behind the 244 s.
+
+The mechanism checks are read with `tools/f1_checks.py` on both runs, F1's restricted to the 19 shared tasks. On P2's run it reproduces the P2 column above.
+
+**Reading, against P2's 14 of 19** (agreed 2026-11-21):
+
+| F1 on the 19 | Reading |
+| :--- | :--- |
+| 16 or more, checks passing | A lead. A leaderboard draw, and a second F1 run if quota allows |
+| 15, checks passing | Weak. The mechanism checks decide whether it gets a draw |
+| 14 | Level. A draw only if the mechanism checks show the habits in use |
+| 13 or fewer | Drop as built, unless a mechanism check failed |
+| A mechanism check failing | A template isn't being used as written. Fix the delivery, don't drop the idea |
+| Unknown tool names or text-written calls above the limit | The literal commands are being mistaken for tools (3.4). Fix the delivery before any draw |
+| httpx_3672 lost | Look at why before any draw: it is solved 7 of 7 by our bundles |
+| Time check failing | Not safe for the 12-hour limit as built |
+
+### 3.8 Build and run log
+
+| Step | Result |
+| :--- | :--- |
+| Bundles (`python3 build_bundles.py`) | P2 copied unchanged from experiment 04, still `d630add91fc9`. F1 is P2 with only `prompts/system.md` replaced: `bcbe5a701241`. `agent.yaml` is byte-identical to P2's, agent name included, because ADK puts the name into the system instruction |
+| Prompt checks | Both pass. F1 3,635 characters |
+| Scorer's compiler (`tools/compile_check.py`, adk_submission 0.2.13, google-adk 1.36.1, swegemma 0.2.11) | Both validate and compile: one LlmAgent, P2's six tools, P2's sampling |
+| Task list | `dev-set-swing-20.txt`: experiment 04's 19 plus httpx_3672 |
+| Run notebook (`python3 make_run_notebook.py f1-map-first dev-set-swing-20.txt`) | `run-f1-map-first-swing.ipynb`, pinned to bundle `bcbe5a701241` |
+| Inputs dataset (`sh kaggle/push.sh inputs`) | `bomera/g4dac-experiment-05-inputs`, private, created 2026-11-21 |
+| Check mode, CPU (`sh kaggle/push.sh check f1-map-first-swing`) | `bomera/experiment-05-arm-f1-map-first-swing` v1, 2026-11-21: **passed**. No-op patch resolved 0 of 20, reference patch 20 of 20 (httpx_3672 included); bundle `bcbe5a701241`; grading 5.2 s per task. No GPU quota |
+| GPU run, L4×4 (`sh kaggle/push.sh run f1-map-first-swing`) | Pushed 2026-11-21 07:46 UTC as v2, complete at 09:33. Kernel wall 6,330 s (vLLM start-up 343 s), about 3.5 h of quota. Records in `runs/f1-map-first-swing/` |
+
+### 3.9 Result: level on solves, half the habits taken up
+
+**Solves:** 14 of 19, the same as P2, plus httpx_3672 (15 of 20). The 14 are not the same 14:
+
+| Task | P2 | F1 | Note |
+| :--- | :--- | :--- | :--- |
+| fastapi_14459 | lost | **solved** | P2 hit the call cap |
+| fastapi_14485 | lost | **solved** | P2 hit the call cap |
+| fastapi_9425 | solved | lost | F1 hit the call cap: 9 calls of probes (calls 18 to 26), first edit at call 27, pytest named a test file that does not exist |
+| rich_3676 | solved | lost | F1 hit the call cap: 7 heredoc probes, a write_file to /tmp refused, a failed edit_file, and a second edit with no check |
+
+**Mechanism checks** (`tools/f1_checks.py`, F1 restricted to the 19):
+
+| Check | P2 | F1 | Must show | Verdict |
+| :--- | :--- | :--- | :--- | :--- |
+| First counted call is the map command | 0 | 18 of 19 | At least 16 | Pass |
+| Map with a non-empty tests section | n/a | 15 of 18 | Recorded | |
+| Tasks that look at tests | 4 | 4 | More than P2 | **Fail** |
+| Tasks that run the module's tests after an edit | 9 | 2 | More than P2 | **Fail**, worse |
+| Edits through the edit-and-check command | 0 of 44 successful edits | 0 of 26 (1 heredoc edit in the 20, unchained) | At least half | **Fail** |
+| grep then `read_file` | 74 | 61 | Fewer | Pass |
+| `python3 -c` probes | 27 | 12 | Fewer | Pass on the letter only: F1 made 48 `python3 - <<` heredoc probes (P2 0) |
+| Root-level scratch files in patches | 4 | 0 | At most 1 | Pass |
+| Text-written calls; unknown tool names | 1 in 531; none | 0 in 495; none | At most 3; none | Pass |
+| Median first successful edit | Call 13 | Call 16 | No later | **Fail** |
+| Call-cap stops | 5 | 6 | No more than P2 | **Fail** by one: fastapi_11194, fastapi_12942, fastapi_9425 (lost), rich_3676 (lost), rich_3777 (lost), rich_3782 (lost) |
+
+**Time check: fails.** Mean agent time 281 s on the 19 against P2's 234 s by the same script (`f1_checks.py`), +20%; `summarize_run.py` gives 293 s on the 20 against P2's 244 s. One 8-minute stop against P2's 0, inside the +2 allowed. Model time per call 10.6 s.
+
+**A defect F1 introduced:** 17 `write_file` calls to /tmp, all refused (Path traversal detected), against 3 in P2. The prompt says probe scripts go in /tmp and, a line earlier, that `write_file` works only inside /workspace; the model took the first and not the second. Each refusal is a lost call, in a run where six tasks hit the cap. Both lost tasks have one.
+
+Edits are counted only when they succeeded. The first version of `f1_checks.py` counted every `write_file` as an edit, the refused /tmp writes included, which gave F1 52 edits and a median first edit of call 9; fixed, and P2's column is unchanged by the fix.
+
+**Reading** (3.7's table): level at 14, and the habits are only half in use, so no draw as built. The map half was taken up as written (18 of 19, and both P2 call-cap losses it turned into solves started with it). The edit half was not: the model edited with `edit_file` (43) and `write_file` (18), and pytest ran after an edit in 2 tasks instead of 9. The first edit that succeeded came later, call 16 against 13, even though the map saved a call. By the agreed rule a failing check means fix the delivery, not drop the idea. The time check also fails, so this bundle is not safe for the 12-hour limit as built.
+
+**What the delivery fix would be** (not built, not agreed):
+- Drop the /tmp instruction for probe scripts; say probes run inline in a heredoc, and that `write_file` refuses /tmp.
+- Remove "For a one-line change, edit_file is fine", the line that let every edit bypass the chained check, or keep `edit_file` and attach the check instead: after any edit, one call with the import check and the module's tests.
+- Cap probing: at most two probe calls before the first edit.
+
+---
+
+## 4. The `run_command` habits: evidence
+
+From P2's swing run (19 tasks, 464 counted calls), with T1's swing run (P2 with temperature 1.0 and `top_k` 64) added where noted, 38 task runs and 968 calls in all. Counted with `tools/run_command_patterns.py` and `tools/call_mix.py`. Sections 4.1 to 4.5 are in F1; 4.6 is held back.
+
+### 4.1 Grep with context instead of grep then read (in F1)
+
+- **Evidence:** 74 times a grep was followed straight away by `read_file`, 16% of all calls (156 in P2 and T1 together). In 69 of the 74 the read was of the file the grep had just pointed to, and in 28 it started within 40 lines of a grep hit. Separately, 41 of 145 `read_file` calls had no clean range, so the tool returned lines 1 to 150, mostly imports. 38 times the same file was read twice in a row.
+- **The change:** print the definition with its body in the search itself: `grep -n -A 40 "def NAME" FILE | head -60`.
+- **Caution:** experiment 04's R1 (numbered reads through `run_command`) halved repeat reads without a gain, and its time per call rose 10%. This saves calls rather than changing how reads look.
+
+### 4.2 Chain the edit and its check in one command (in F1)
+
+- **Evidence:** 19 times an edit was followed by a separate check call (33 in P2 and T1). P2's prompt asks for three calls after the first edit: the edit, an import check, then the module's tests. pytest ran in only 9 of 19 tasks. None of P2's 14 heredoc edits stopped on NOT FOUND or was chained with a check.
+- **The change:** the edit-and-check command of 3.6 and appendix C.
+- **Expected effect:** on paper an edit cycle drops from five calls (edit, import, tests, repair, tests) to two. P2 skipped its own checks in about half the tasks, so the real saving is smaller; the main effect should be that the module's tests run after every edit.
+
+### 4.3 One probe script, not many one-liners (in F1)
+
+- **Evidence:** 27 `python3 -c` probes (39 `python3 -c` calls in all; the other 12 were edits made that way), 15 of the calls back to back. fastapi_9753 spent 11 calls on one-fact standard-library probes; rich_4077 made 13 reproduce calls, several of them new reproduce files.
+- **The change:** write one script in `/tmp` that answers every question, printing a labelled line for each, and run it in the same command.
+
+### 4.4 Search the whole repository for several names, not one file for one guessed name (in F1)
+
+- **Evidence:** 76 of 131 greps targeted a single file. 16 greps found nothing, and the harness reports that as an error (grep's exit code 1). Most were guessed names: "Okay, maybe it's not called `get_request_body`" (fastapi_11194). In fastapi_12942 a one-file search failed, then the same name was searched across the package.
+- **The change:** idea 1 covers the first search. Later searches: `grep -rnE "A|B|C" --include='*.py' . | head -20`. Ending in `head` also keeps a no-match from showing as an error.
+
+### 4.5 Scratch files out of the patch (in F1)
+
+- **Evidence:** 4 of 19 patches carry root-level scratch files (`reproduce_issue.py`, `verify_fix.py`, `repro.py`), although P2's prompt says to make scratch files in `/tmp`. rich_3782's patch held only `repro.py`: its one "edit" was the scratch file, so its "files_changed above zero" check passed with no source change.
+- **The change:** scratch files and probe scripts go in `/tmp`, not in `/workspace`; P2's "remove anything stray" goes.
+
+### 4.6 Copy the nearest existing test as the check (held back)
+
+- **The idea:** after the map has found the tests, copy the closest one into `tests/test_issue_check.py`, change it to the issue's case, and run it before and after the edit. It uses the project's own fixtures, and the harness strips every `test_*.py` and anything under `tests/` from the patch.
+- **Why held back:** see 3.5.
+
+---
+
+## Appendix
+
+### A. Sources
+
+- **P2's swing run:** `bomera/experiment-04-arm-p2-eight-minutes-swing` v2, downloaded 2026-11-21 with `kaggle kernels output`. 19 tasks, 14 solved; records in `experiments/experiment-04/runs/p2-eight-minutes-swing/`.
+- **T1's swing run:** `experiment-04-arm-t1-temperature-swing` v1. 11 of 19.
+- **Run C** (S3 with fix 1): `experiment-04-arm-s3-cap3072-swing` v1. 15 of 19.
+- **Disguised-30 snapshots:** `experiments/experiment-03/disguised/snapshots/`, used read-only for 3.3 and 3.6.
+- **Swing candidates:** `experiments/experiment-04/reference/swing-candidates.csv` (httpx_3672: ours 7 of 7).
+- **Leaderboard:** `kaggle competitions leaderboard gemma-4-developer-agent -d`, 2026-11-21 05:15 UTC, 6,302 teams.
+- **Forum:** topic 760126 (the 0.29, the metric patch, tie-breaks, and another team's `agent_tool` results); topic 760471 (queue times of 20 to 24 hours).
+- **Harness code:** swegemma 0.2.11, adk_submission 0.2.13, google-adk 1.36.1, from the scorer's wheelhouse.
+
+### B. Tools
+
+| Script | What it does |
+| :--- | :--- |
+| `build_bundles.py` | Checks every bundle's prompt against the prompt rules and prints the bundle hashes. Copied from experiment 04 |
+| `make_run_notebook.py` | Writes an arm's run notebook and Kaggle metadata from `templates/run-notebook.ipynb`. Copied from experiment 04, with this experiment's names and arms |
+| `kaggle/push.sh` | Pushes the inputs dataset, check-mode and GPU runs. Copied from experiment 04 |
+| `tools/compile_check.py` | Compiles a bundle with the scorer's compiler and prints the agent tree. Copied from experiment 04 |
+| `tools/summarize_run.py` | Turns a downloaded run into `runs/NAME/outcomes.csv` and `meta.json`. Copied from experiment 04 |
+| `tools/f1_checks.py` | Reads 3.7's mechanism checks, call-cap stops and solves from a downloaded run, optionally limited to a task list |
+| `tools/first_command_check.sh` | Runs idea 1's command on an unpacked snapshot, to read its output and check its size |
+| `tools/template_check.sh` | Runs F1's edit-and-check, definition-read and probe templates on a throwaway snapshot copy, case by case (3.6) |
+| `tools/call_mix.py` | Classifies every counted call in a run's traces per task: search, read, reproduce, edit, test, git; first edit; whether tests were looked at |
+| `tools/run_command_patterns.py` | Counts the wasteful patterns in section 4: errors, no-match greps, probes, reads without a range, failed edits, and adjacent pairs one command could do |
+
+### C. F1's prompt
+
+`bundles/f1-map-first/submission/prompts/system.md`, 3,635 characters, bundle `bcbe5a701241`.
+
+````text
+You fix one issue in the Python repository at /workspace. Tests written by the project's
+maintainers, which you cannot see, will check your fix. You have 28 tool calls and 8 minutes.
+get_status and submit_patch are free; check get_status around call 10 and call 20.
+
+First call, map the code. Pick three to five exact names from the issue, each a single word
+without spaces: identifiers, environment variables, parameters, distinctive message words.
+Make one run_command with the command P='NAME1|NAME2|NAME3'; echo '## files by hits'; grep -rIcE $P --include='*.py' . | grep -v ':0$' | sort -t: -k2 -nr | head -10; echo '## source'; grep -rInE $P --include='*.py' . | grep -vE '(^|/)tests?/' | cut -c1-140 | head -12; echo '## tests'; grep -rInE $P --include='test_*.py' . | cut -c1-140 | head -10
+The tests section shows how the project already calls this code; the hidden tests will look
+like these. If a section is empty or full of unrelated hits, run it once more with the class
+or module names the issue implies.
+
+Plan:
+- Calls 2-6, read. To see a function or class, use run_command with the command
+  grep -n -A 40 'def NAME' FILE | head -60, which prints it with its body. For other code,
+  use read_file with both start_line and end_line, at most 80 lines. Later searches: one
+  grep over the whole repository for several names at once, ending in | head -20.
+- By call 10 you must have edited source code. If unsure, make your best minimal fix now
+  and refine it afterwards.
+- To check how something behaves, write one script in /tmp that answers every question at
+  once, printing a labelled line for each, and run it in the same command.
+- After call 20, no new exploration. Finish.
+- Whenever you are unsure what has already been done, look at the working-tree status
+  and diff first. The diff is the true record of your edits.
+
+Edit and check in one call: run_command with the command cd /workspace && python3 - <<'EOF' && python3 -c 'import PACKAGE' && python3 -m pytest -x -q TEST_FILE 2>&1 | tail -15
+p = 'PATH'; s = open(p).read()
+old = '''OLD TEXT'''
+new = '''NEW TEXT'''
+if new in s and s.count(old) == s.count(new) * new.count(old):
+    print('ALREADY APPLIED')
+elif s.count(old) == 1:
+    open(p, 'w').write(s.replace(old, new)); print('EDIT APPLIED')
+else:
+    print('NOT FOUND'); raise SystemExit(1)
+EOF
+TEST_FILE is the module's existing test file. There is no tool named python3, grep or cd.
+- EDIT APPLIED or ALREADY APPLIED means the file is changed, whatever error follows it.
+- NOT FOUND changes nothing and stops the command. Re-read those exact lines, then retry.
+- For a one-line change, edit_file is fine; then run the import check and tests as above.
+- If a tool reports a missing argument, switch to this command for that edit.
+- Make at most one repair after the tests, then run the same command again.
+
+The fix:
+- Use exactly the names, messages, parameters and behaviour the issue states.
+- Fix every place with the same logic: sync and async variants, aliases, other
+  constructors, re-exports. Keep public signatures; give new parameters defaults.
+- Change library source only. Changes to tests and test configuration are discarded.
+- read_file, edit_file and write_file work only inside /workspace. Scratch files and
+  probe scripts go in /tmp, not in /workspace. The environment is offline; packages are
+  installed.
+
+Finish: look at the working-tree status and diff, then call submit_patch and confirm
+files_changed is above zero. Once submit_patch has succeeded, your next reply is one short
+sentence of plain text, which ends the task.
+
+Think briefly, a few sentences per step, then act.
+````
