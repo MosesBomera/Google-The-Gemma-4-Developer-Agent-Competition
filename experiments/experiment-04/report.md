@@ -420,6 +420,8 @@ Built on 2026-11-20, while S3's draw was still being scored (appendix C).
 
 **S4's submit notebook** is pushed as `experiment-04-submit-s4-room` v1 (no GPU). Its Kaggle output matches the bundle hash, so it can be submitted from any machine once S3 has scored.
 
+**Run C's submit notebook** (bundle `2cac737e13f7`) is pushed as `experiment-04-submit-s3-cap3072` v1 (no GPU), for the Sat 21 slot once S4 has scored. Its Kaggle output, like its local run, is a zip whose SHA-256 is the bundle hash.
+
 ---
 
 ## 3. The local test
@@ -658,7 +660,8 @@ There is one slot per UTC day, and an unused slot is lost. That leaves 19 slots,
 | Wed 18 | S1, the conductor (section 2.7) | BF5 was agreed on 2026-11-17, then dropped on 2026-11-18 by your decision: a public notebook's draw doesn't help win. S1's shakedown passed its mechanism checks but failed the time check as written on one task; you chose to submit it. Submitted 06:32 UTC, ref `58498230`. Scored 0.08, 5 of 58, on 2026-11-19 after about 26 h of scoring (appendix C) |
 | Thu 19 | S3, recovery (section 2.9), as tested on 2026-11-18 | Agreed 2026-11-18. Submit notebook `experiment-04-submit-s3-recover` v1 pushed the same day. Submit refused at 04:45 UTC: Kaggle allows one pending submission per team, and S1 was still scoring. Submitted 05:10 UTC once S1 had scored, ref `58542571`. Scored 0.08, 5 of 58 (appendix C) |
 | Fri 20 | S4 (section 2.10) | S3 drew 5, so S3's reading gave the team setup no more slots as built; you chose S4 for this slot anyway. Submitted 05:32 UTC, ref `58597531` (appendix C) |
-| Sat 21 onwards | One per day, until 2 December | In the order of 4.4, and repeat draws of the leader otherwise |
+| Sat 21 | Run C's bundle, S3 with fix 1 only (`2cac737e13f7`, section 2.10) | The clean leaderboard test of overflow for the team setup. Submit notebook `experiment-04-submit-s3-cap3072` v1; waits for S4 (ref `58597531`, still pending at 00:13 UTC) to score |
+| Sun 22 onwards | One per day, until 2 December | In the order of 4.4, and repeat draws of the leader otherwise |
 - **C8G can take a slot before its local runs.** It has passed a GPU shakedown, and the guard only cuts runaways.
 - **L8 takes no slot.** Its round-1 run failed the time check and lost 3 tasks to P2 (3.4).
 - **Slots no candidate needs** go to more draws of P2 or of the leading arm, so the final pick rests on pooled means.
