@@ -488,6 +488,8 @@ F4 and P2 both solved the other 11 tasks. Some other arms lost a few of them: F2
 
 **How much to trust it.** +2 over P2 on 19 tasks is inside the usual flip range: four or five tasks change between runs of nearly the same prompt. Two of the four gains are tasks only run C had solved, one is fastapi_14459, which every F arm solves, and one came from a time-cap stop. It's the best swing result so far and worth a second draw or a slot, but it doesn't yet show F4 beats P2.
 
+**Submission prepared** (2026-11-22): `make_submit_notebook.py` (copied from experiment 04; files containing backslashes are written as raw strings) builds `submit-f4-tool-output.ipynb`. Kaggle's run of it, `bomera/experiment-05-submit-f4-tool-output` v1, produced `submission.zip` with SHA-256 `4735ec80d993`, the bundle's hash. The swing run projects 9.61 h for the hidden set, band green (P2 8.91, run C 9.04). `kaggle/submit-f4-tool-output/submit_when_free.sh` checks every 10 minutes and submits as soon as run C (58651464) stops being PENDING.
+
 ---
 
 ## 4. The `run_command` habits: evidence
