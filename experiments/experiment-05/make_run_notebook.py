@@ -24,6 +24,7 @@ LABELS = {
     'p2-eight-minutes': 'P2 (8 minutes, the base; experiment 04, unchanged)',
     'f1-map-first': 'F1 (P2 with a map-first command and fewer calls per step)',
     'f3-tmp-shell': 'F3 (F1 with /tmp probe scripts written through run_command, not write_file)',
+    'f4-tool-output': 'F4 (F2 with guidance in command output: next-step line in the map, conditional submit line in the check, FIRST ACTION, no timing rules)',
     'f2-map-check': 'F2 (F1 with the delivery fixed: edit_file then a check call, inline probes, at most two before the first edit)',
 }
 

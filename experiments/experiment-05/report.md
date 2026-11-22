@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-21. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
 
-This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
+This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output, and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
 
 ---
 
@@ -367,7 +367,86 @@ The probe command has the form tested in `tools/template_check.sh` (one probe sc
 | Run notebook | `run-f3-tmp-shell-swing.ipynb`, pinned to `0212feb4e4ad` |
 | Inputs dataset | New version with F3, 2026-11-22 |
 | Check mode, CPU | `bomera/experiment-05-arm-f3-tmp-shell-swing` v1, 2026-11-22: **passed**. No-op patch 0 of 20, reference patch 20 of 20; bundle `0212feb4e4ad` confirmed on Kaggle |
-| GPU run, L4×4 | Pushed 2026-11-22 |
+| GPU run, L4×4 | Pushed 2026-11-22 04:59 UTC as v2, complete by 06:48. Kernel wall 6,143 s, about 3.4 h of quota. Records in `runs/f3-tmp-shell-swing/` |
+
+**Result: 12 of 19 (13 of 20 with httpx_3672, kept). F1's 15 didn't hold.**
+
+| Check | P2 | F1 | F3 |
+| :--- | :--- | :--- | :--- |
+| Solved, of the 19 | 14 | 14 | **12** |
+| Refused /tmp writes | 3 | 17 | **0** |
+| Probes (`python3 -c`, heredoc, and `cat > /tmp` scripts) | 27 | 60 | **79** (75 `cat > /tmp` scripts, 3 `-c`, 1 heredoc) |
+| Median first successful edit | Call 13 | 16 | **18.5** |
+| Call-cap stops | 5 | 6 | **8** |
+| Tasks that look at tests | 4 | 4 | 0 |
+| Tests after an edit | 9 | 2 | 3 |
+| Mean agent time on the 19 | 234 s | 281 s | 273 s |
+| Map first | 0 | 18 | 19 |
+
+Flips against F1: lost fastapi_14485, fastapi_9753 and requests_7427, all at the call cap; won back rich_3676. All seven of F3's losses on the 19 ran out of calls (8 call-cap stops, one of them solved).
+
+**Reading:** the fix did exactly what it was for: the refused writes went from 17 to 0, and the shell route worked (75 of 81 `cat > /tmp` calls ok, no import errors locally). But the easier probe route was used far more: 79 probes against F1's 60 and P2's 27, the first edit moved later, and more tasks ran out of calls. Across F1, F2 and F3 the pattern is the same. Every prompt that spells out a convenient way to probe gets more probing, and the extra probing costs calls before the first edit. P2, which only mentions `python3 -c` in passing, probed least.
+
+**Implication for F4:** F4 keeps a probe line (the inline heredoc). By this pattern it will probe heavily too. Dropping the probe line, or limiting it to after the first edit, is the obvious variant. Not changed; for discussion.
+
+---
+
+## 3C. F4: guidance in command output
+
+Built from section 6 of `instruction-catalog.md`. The catalog's finding is that the model follows format and place, ignores timing and judgement in the prompt, and acts on one-line messages in tool results (758063). F4 is F2 with every idea from that section. Bundle `bundles/f4-tool-output/`, hash `4735ec80d993` (earlier builds: `5500cff63939` before the nearest-test section, `9214076f32e4` before the probe line was removed); `agent.yaml`, tools and sampling byte-identical to P2's. Prompt 4,401 characters.
+
+| Catalog idea | F4's change |
+| :--- | :--- |
+| 1. Guidance in the map's output | The map ends with `echo '## next: read the top source hit with grep -n -A 40, make your edit by call 10, then run the check command with a test file listed above.'` The edit-by-call-10 timing now arrives as tool output, not as a prompt rule |
+| 2. Message E in the check's output | The check prints `CHECK_EXIT`, the test tail and `git diff --stat`. After a pass it prints "Check passed. If every change the issue asks for is in the diff, call submit_patch now; if something is missing, fix it first." (758063's message E). After a failure it prints "Check failed: fix the error above, then run this check again." |
+| 3. FIRST ACTION line | The prompt's first line: "FIRST ACTION: your very first tool call must be run_command with the map command below." |
+| 4. No timing rules | Removed: get_status around calls 10 and 20, edit by call 10, no exploration after call 20, at most two probes |
+| 5. Probes import the repo on private repos | First built as an inline heredoc probe line with `PYTHONPATH`. **Removed 2026-11-22** after F3 (3B): every prompt that spelled out a probe route got more probing (F1 60, F2 75, F3 79, against P2's 27), later first edits and more call-cap stops. Only "Write no scratch files; write_file refuses /tmp" stays, the line that took refused writes from 17 to 0 in F2. The check command keeps `PYTHONPATH` |
+| 7. Show the nearest existing test (added 2026-11-22, after the catalog's follow-up: phrases steer attention, so use them to deliver information). Hidden tests go into existing test files (129 of 129), and about half of wrong fixes guess a name, message or behaviour (124875) | A `## nearest test` map section: in the test file with most hits, the first test whose name contains a searched name, or else the area from 8 lines above the first hit after the first test; prints its path and 31 lines. The text under the map says the hidden tests will look like it, and TEST_FILE becomes that file. `exec </dev/null` first, so an empty result can't hang |
+| 6. pytest failures visible | The import check and pytest run in one subshell into `/tmp/t.log`; the exit code is captured before `tail`, so `CHECK_EXIT` is the tests' own. A broken import shows its own error, not a stale log |
+
+Kept from F2: the map's search sections, `edit_file` then the check, TEST_FILE from the map with the `-k` fallback, the heredoc editor as the fallback when `edit_file` fails twice.
+
+**Tested before the run**, on a copy of the renamed requests snapshot (fetchkit_7427):
+
+| Case | Result |
+| :--- | :--- |
+| Map | Sections as before, then the next line |
+| Check after a good edit | CHECK_EXIT=0, 207 passed, diff stat, the conditional submit line |
+| Check after an edit that breaks behaviour | CHECK_EXIT=1, the failing test, "Check failed …" |
+| Check after an edit that breaks the import | CHECK_EXIT=1, the SyntaxError, "Check failed …" |
+| First draft: message E printed after every check | **Changed**: in 758063 it followed a pass; telling the model to submit after a failure could cost tasks. Now conditional on the exit code |
+| `-k` fallback | 26 passed, but exit 1 from two collection errors in an unrelated file. The prompt says to judge by the counts |
+| Inline probe with `PYTHONPATH` | Imports the snapshot's own package from `src/` |
+| Nearest test, first draft | **Two bugs**: `head` with two files adds header lines and shifted every line number, and an empty result made `head` fail. It also picked the test before the relevant one when a name sat in a class docstring. Reworked |
+| Nearest test as shipped (exact map from the prompt) | fetchkit: `test_bypass_no_proxy_keyword`; quickserve: the response-model tests; tessel Padding: `test_expand_false`; tessel `__notes__`: a traceback theme test (right file, weak pick); no match: prints line 0, no hang |
+
+Prompt rules pass; the scorer's compiler validates and compiles it.
+
+**What the run is read on** (proposed 2026-11-22, revised for the nearest test and the removed probe line). `tools/f1_checks.py` counts all of these, F4 restricted to the 19 shared tasks:
+
+| Check | P2 | F2 | F3 | F4 must show |
+| :--- | :--- | :--- | :--- | :--- |
+| Map first | 0 | 19 | 19 | At least 16 of 19 |
+| Map shows a nearest test | n/a | n/a | n/a | Recorded |
+| Check run on the nearest test's file (new) | n/a | n/a | n/a | At least half of tasks with a nearest test |
+| Tasks that run tests after an edit | 9 | 6 | 3 | More than 9 |
+| Check passes followed by `submit_patch` within two calls | n/a | n/a | n/a | More than half of passes |
+| Probes (new: the probe line is gone) | 27 | 75 | 79 | No more than about P2's 27 (35 at most) |
+| Median first successful edit | 13 | 12.5 | 18.5 | No later than 13 |
+| Refused /tmp writes | 3 | 0 | 0 | At most 3 |
+| Call-cap stops | 5 | 7 | 8 | No more than 5 |
+| Text-written calls; unknown tool names | 1; none | 3; none | 1; none | At most 3; none |
+| Time | 234 s | 258 s | 273 s | Within 10% of P2, 257.6 s |
+
+Solves are read with 3.7's table against P2's 14.
+
+| Step | Result |
+| :--- | :--- |
+| Run notebook | `run-f4-tool-output-swing.ipynb`, pinned to `4735ec80d993` |
+| Inputs dataset | New version with F4, 2026-11-22 |
+| Check mode, CPU | v1 on the first build `5500cff63939`: **passed** (0 of 20, 20 of 20). v2 on `9214076f32e4`: **passed**. Rerun as v3 on `4735ec80d993`, 2026-11-22: **passed**. No-op patch 0 of 20, reference patch 20 of 20; bundle confirmed on Kaggle |
+| GPU run, L4×4 | Pushed 2026-11-22 on `4735ec80d993` |
 
 ---
 

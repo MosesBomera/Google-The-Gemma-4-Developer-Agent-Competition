@@ -49,7 +49,9 @@ def main() -> int:
              tests_after_edit=0, edits=0, edits_chained=0, grep_then_read=0, python_c=0,
              root_scratch_patches=0, text_tool_calls=0, unknown_tool_calls=0, model_calls=0,
              call_cap_stops=0, time_cap_stops=0, tmp_write_refused=0, heredoc_probes=0,
-             edits_checked_next=0)
+             edits_checked_next=0, check_cmd_runs=0, check_passed=0,
+             submit_after_pass=0, nearest_shown=0,
+             check_on_nearest=0)
     first_edits, agent_s, cap_tasks, unknown, probes_before = [], [], [], set(), []
     for tid, r in sorted(runs.items()):
         c['solved'] += bool(r['resolved'])
@@ -79,6 +81,24 @@ def main() -> int:
             c['tests_after_edit'] += any(re.search(r'\bpytest\b', cmd) for _, _, cmd, _ in calls[fe - 1:])
         probe = lambda n, cmd, o: n == 'run_command' and bool(re.search(r'python3? (-c|- <<)', cmd)) and not is_edit(n, cmd, o)
         probes_before.append(sum(probe(n, cmd, o) for n, a, cmd, o in calls[:(fe or len(calls) + 1) - 1]))
+        # F4: runs of the check command, how many passed, and how many passes were followed by submit_patch.
+        all_names = [tc['function_name'] for s in steps for tc in (s.get('tool_calls') or [])]
+        for s_i, s in enumerate(steps):
+            for tc in s.get('tool_calls') or []:
+                cmd = (tc.get('arguments') or {}).get('command', '') if tc['function_name'] == 'run_command' else ''
+                if 'CHECK_EXIT=' in cmd:
+                    c['check_cmd_runs'] += 1
+                    if 'Check passed.' in observation(s):
+                        c['check_passed'] += 1
+                        later = [t['function_name'] for s2 in steps[s_i + 1:s_i + 3] for t in (s2.get('tool_calls') or [])]
+                        c['submit_after_pass'] += 'submit_patch' in later[:2]
+        # F4: the map's nearest test file, and whether a later pytest run used it.
+        if calls and is_map(calls[0][2]):
+            m = re.search(r'## nearest test\\n(\S+\.py) line', calls[0][3])
+            if m:
+                c['nearest_shown'] += 1
+                f = m.group(1).lstrip('./')
+                c['check_on_nearest'] += any('pytest' in cmd and f in cmd for _, _, cmd, _ in calls[1:])
         for i, (n, a, cmd, o) in enumerate(calls):
             if n == 'write_file' and 'Path traversal' in o:
                 c['tmp_write_refused'] += 1
