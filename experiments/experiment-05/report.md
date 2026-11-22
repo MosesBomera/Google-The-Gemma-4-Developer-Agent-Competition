@@ -446,7 +446,47 @@ Solves are read with 3.7's table against P2's 14.
 | Run notebook | `run-f4-tool-output-swing.ipynb`, pinned to `4735ec80d993` |
 | Inputs dataset | New version with F4, 2026-11-22 |
 | Check mode, CPU | v1 on the first build `5500cff63939`: **passed** (0 of 20, 20 of 20). v2 on `9214076f32e4`: **passed**. Rerun as v3 on `4735ec80d993`, 2026-11-22: **passed**. No-op patch 0 of 20, reference patch 20 of 20; bundle confirmed on Kaggle |
-| GPU run, L4×4 | Pushed 2026-11-22 on `4735ec80d993` |
+| GPU run, L4×4 | Pushed 2026-11-22 on `4735ec80d993`; complete (kernel 5,780 s, vLLM startup 355 s); bundle hash confirmed in the run's meta |
+
+### 3C.1 Result
+
+**Solves: 16 of 19, 17 of 20 with httpx_3672 kept.** That's the best swing draw of any arm, against P2's 14, run C's 15, F1's 14, F2's 13 and F3's 12. `summarize_run.py` on the 20: 541 model calls, 9.3 s per call, 5 call-cap stops, 1 time-cap stop, no agent errors.
+
+| Task | P2 | Run C | F1 | F2 | F3 | F4 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| fastapi_14430 | - | Y | - | - | - | **Y** (call cap, edit at 26) |
+| fastapi_14459 | - | - | Y | Y | Y | **Y** (time cap) |
+| fastapi_14485 | - | Y | Y | Y | - | **Y** |
+| rich_3777 | - | Y | - | - | - | **Y** |
+| fastapi_9425 | Y | - | - | - | - | Y (first F arm to solve it) |
+| rich_3067 | Y | Y | Y | Y | Y | **-** (call cap, no edit before 28) |
+| rich_3676 | Y | Y | - | Y | Y | **-** (call cap) |
+| rich_3782 | - | - | - | - | - | - |
+
+F4 and P2 both solved the other 11 tasks. Some other arms lost a few of them: F2 lost fastapi_11194 and fastapi_12942, F3 lost fastapi_9753 and requests_7427, and run C lost rich_4077. Against P2: four gains and two losses, both of them call-cap stops on rich.
+
+**Mechanism checks** (`f1_checks.py` on the 19):
+
+| Check | P2 | F2 | F3 | F4 | Mark | Pass? |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Map first | 0 | 19 | 19 | 17 | ≥16 | Yes |
+| Map shows a nearest test | n/a | n/a | n/a | 16 | Recorded | — |
+| Check run on the nearest test's file | n/a | n/a | n/a | 4 of 16 | ≥8 | **No** |
+| Check command run at all | n/a | 0 | 0 | 2 tasks | — | — |
+| Tasks that run tests after an edit | 9 | 6 | 3 | 7 | >9 | **No** |
+| Check passes followed by `submit_patch` within two calls | n/a | n/a | n/a | 1 of 1 | >half | Yes, on n = 1 |
+| Probes (python3 -c plus heredoc) | 27 | 75 | 79 | 37 (24 + 13) | ≤35 | **No, narrowly** |
+| Median first successful edit | 13 | 12.5 | 18.5 | 11.5 | ≤13 | Yes |
+| Refused /tmp writes | 3 | 0 | 0 | 0 | ≤3 | Yes |
+| Call-cap stops | 5 | 7 | 8 | 4 | ≤5 | Yes |
+| Text-written calls; unknown tool names | 1; none | 3; none | 1; none | 1; none | ≤3; none | Yes |
+| Time (mean agent seconds) | 234 s | 258 s | 273 s | 253 s | ≤257.6 s | Yes |
+| Root-level scratch files in patches | 4 | 2 | 0 | 4 | — | Back to P2's level despite "Write no scratch files" |
+| Tasks that look at tests | 4 | 4 | 0 | 8 | — | Doubled |
+
+**Reading.** F4 passes on solves, time, call-cap stops and first edit. It fails the two marks that test its main mechanism: the check command ran in only 2 tasks and on the nearest test's file in 4 of 16. Message E fired once. So the check-command delivery isn't what moved the score. The changes that did show up are earlier edits (11.5, the earliest of any arm), fewer call-cap stops, probing back near P2's level, and twice as many tasks looking at tests. Those fit the nearest-test section and the removed probe line. They also fit the map's `## next` line, which says to edit by call 10. Which of these mattered can't be separated from one run.
+
+**How much to trust it.** +2 over P2 on 19 tasks is inside the usual flip range: four or five tasks change between runs of nearly the same prompt. Two of the four gains are tasks only run C had solved, one is fastapi_14459, which every F arm solves, and one came from a time-cap stop. It's the best swing result so far and worth a second draw or a slot, but it doesn't yet show F4 beats P2.
 
 ---
 
