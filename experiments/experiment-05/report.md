@@ -1,8 +1,8 @@
 # Experiment 05: Report
 
-**Last updated:** 2026-11-21. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
+**Last updated:** 2026-11-22. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
 
-This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output, and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
+This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
 
 ---
 
@@ -28,12 +28,12 @@ These come from the review of 2026-11-21. Each is to be discussed and decided be
 | # | Item | What the review found | Decision |
 | :--- | :--- | :--- | :--- |
 | A | **Reading the leaderboard** | The board shows each team's best draw. The share of teams at 0.22 or better rises from 1% (5 to 9 submissions) to 20% (40 or more). Private scores of all past submissions are already fixed, from the same scoring run. Ties go to the earlier submission (Holbrook, topic 760126) | Open: P2's 0.22 submission (ref `58224845`, 2026-11-11) as one final? |
-| B | **Why the team setup loses on the leaderboard** | `agent_tool` gives the sub-agent only the conductor's `request` string and a copy of session state (google-adk 1.36.1, `agent_tool.py` lines 218 to 259). State holds only `problem_description` and `hints` (`swegemma/harness/agent_runner.py`, lines 676 to 681). The tree and repo name are only in the first message. S3's `solve.md` has no `{hints?}`. In the first 8 calls of run C, against P2's swing run: broad `/workspace` greps 17 against 3, `ls`/`find` 10 against 1, "No such file" 7 against 2 | Open. Prediction made before the result: run C's draw (ref `58651464`) lands near 5, because fix 1 doesn't touch this. 8 or more would refute it |
+| B | **Why the team setup loses on the leaderboard** | `agent_tool` gives the sub-agent only the conductor's `request` string and a copy of session state (google-adk 1.36.1, `agent_tool.py` lines 218 to 259). State holds only `problem_description` and `hints` (`swegemma/harness/agent_runner.py`, lines 676 to 681). The tree and repo name are only in the first message. S3's `solve.md` has no `{hints?}`. In the first 8 calls of run C, against P2's swing run: broad `/workspace` greps 17 against 3, `ls`/`find` 10 against 1, "No such file" 7 against 2 | Open. Prediction made before the result: run C's draw (ref `58651464`) lands near 5, because fix 1 doesn't touch this. 8 or more would refute it. **Result, 2026-11-22: 0.08, about 5 of 58. Prediction confirmed; the team setup is closed** |
 | C | **Which local set judges the ideas** | Candidates were swing-19 (P2 14 of 19, already run), disguised-30 (dev-30 with every name changed; experiment 03's B scored the same as on the originals) and OOD-45 (44 fixes from 17 other repos, merged after Gemma 4's release, never run). **No set is known to be unseen:** nothing documents what Gemma 4 trained on. The public tasks date from 2023-07 to 2026-06 (50 of them from 2026). OOD-45's fixes post-date the release, but its repositories' older code is public | **Decided 2026-11-21: swing-19 plus httpx_3672, 20 tasks** (3.7). It reuses P2's existing run, so F1 needs one run. Whether the model has seen the public code stays an open question, not an assumption |
 | D | **Hidden-set task types missing from the public set** | The harness's own instruction 1 says to "identify all requested script paths, CLI subcommands, or Python modules". None of the 129 public patches creates a file. P2's prompt says "make your best minimal fix" by call 10 and "remove anything stray in /workspace" | Open: a zero-call prompt line for issues that ask for a new module, script or command |
 | E | **Thinking budget** | Our line uses 2,048 since experiment 02's B. The public configs averaging about 10 of 58 mostly use 4,096. Never isolated on top of P2. Weak case: experiment 01, at 4,096 and 7 minutes, drew 8 and 9 | Open |
 | F | **Levers that aren't available** | The tree's format is fixed in the harness (`build_workspace_tree_command`, called with defaults). Compaction is harness configuration (`EvalConfig.events_compaction_config`), not settable by a submission | Closed, for the record |
-| G | **The slots left** | About 11 daily slots to 2 December. The board can't separate bundles 1 to 2 tasks apart in that many draws | Open: which bundles get them, and which two are the finals |
+| G | **The slots left** | About 11 daily slots to 2 December. The board can't separate bundles 1 to 2 tasks apart in that many draws | Open: which bundles get them, and which two are the finals. **2026-11-22's slot: F4** (ref `58716483`), queued behind run C and submitted when it scored; about 10 slots left after it |
 | H | **The graph tools** | Looked at on 2026-11-21, kept out of F1 by your decision; to be gone through separately | Open |
 
 **Two corrections from the review.**
@@ -423,7 +423,7 @@ Kept from F2: the map's search sections, `edit_file` then the check, TEST_FILE f
 
 Prompt rules pass; the scorer's compiler validates and compiles it.
 
-**What the run is read on** (proposed 2026-11-22, revised for the nearest test and the removed probe line). `tools/f1_checks.py` counts all of these, F4 restricted to the 19 shared tasks:
+**What the run is read on** (proposed 2026-11-22, revised for the nearest test and the removed probe line; not formally agreed before the run finished, so 3C.1 reads it as proposed). `tools/f1_checks.py` counts all of these, F4 restricted to the 19 shared tasks:
 
 | Check | P2 | F2 | F3 | F4 must show |
 | :--- | :--- | :--- | :--- | :--- |
@@ -450,7 +450,7 @@ Solves are read with 3.7's table against P2's 14.
 
 ### 3C.1 Result
 
-**Solves: 16 of 19, 17 of 20 with httpx_3672 kept.** That's the best swing draw of any arm, against P2's 14, run C's 15, F1's 14, F2's 13 and F3's 12. `summarize_run.py` on the 20: 541 model calls, 9.3 s per call, 5 call-cap stops, 1 time-cap stop, no agent errors.
+**Solves: 16 of 19, 17 of 20 with httpx_3672 kept.** That's the best swing draw of any arm, against P2's 14, run C's 15, F1's 14, F2's 13 and F3's 12. Experiment 04's other swing runs: C8 and K36 14, R1 13, L8 and T1 11, S4 7. `summarize_run.py` on the 20: 541 model calls, 9.3 s per call, 5 call-cap stops, 1 time-cap stop, no agent errors.
 
 | Task | P2 | Run C | F1 | F2 | F3 | F4 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -488,7 +488,7 @@ F4 and P2 both solved the other 11 tasks. Some other arms lost a few of them: F2
 
 **How much to trust it.** +2 over P2 on 19 tasks is inside the usual flip range: four or five tasks change between runs of nearly the same prompt. Two of the four gains are tasks only run C had solved, one is fastapi_14459, which every F arm solves, and one came from a time-cap stop. It's the best swing result so far and worth a second draw or a slot, but it doesn't yet show F4 beats P2.
 
-**Submission prepared** (2026-11-22): `make_submit_notebook.py` (copied from experiment 04; files containing backslashes are written as raw strings) builds `submit-f4-tool-output.ipynb`. Kaggle's run of it, `bomera/experiment-05-submit-f4-tool-output` v1, produced `submission.zip` with SHA-256 `4735ec80d993`, the bundle's hash. The swing run projects 9.61 h for the hidden set, band green (P2 8.91, run C 9.04). `kaggle/submit-f4-tool-output/submit_when_free.sh` checks every 10 minutes and submits as soon as run C (58651464) stops being PENDING.
+**Submission prepared** (2026-11-22): `make_submit_notebook.py` (copied from experiment 04; files containing backslashes are written as raw strings) builds `submit-f4-tool-output.ipynb`. Kaggle's run of it, `bomera/experiment-05-submit-f4-tool-output` v1, produced `submission.zip` with SHA-256 `4735ec80d993`, the bundle's hash. The swing run projects 9.61 h for the hidden set, band green (P2 8.91, run C 9.04). `kaggle/submit-f4-tool-output/submit_when_free.sh` checks every 10 minutes and submits as soon as run C (58651464) stops being PENDING. Run C scored 0.08 (about 5 of 58); the watcher submitted F4 at 10:32 UTC on 2026-11-22, ref `58716483`, pending. A leaderboard score is the first real test: local results haven't predicted it (run C was 15 of 19 here and drew about 5 of 58).
 
 ---
 
@@ -549,7 +549,9 @@ From P2's swing run (19 tasks, 464 counted calls), with T1's swing run (P2 with 
 | :--- | :--- |
 | `build_bundles.py` | Checks every bundle's prompt against the prompt rules and prints the bundle hashes. Copied from experiment 04 |
 | `make_run_notebook.py` | Writes an arm's run notebook and Kaggle metadata from `templates/run-notebook.ipynb`. Copied from experiment 04, with this experiment's names and arms |
-| `kaggle/push.sh` | Pushes the inputs dataset, check-mode and GPU runs. Copied from experiment 04 |
+| `kaggle/push.sh` | Pushes the inputs dataset, check-mode and GPU runs, and submit notebooks. Copied from experiment 04 |
+| `make_submit_notebook.py` | Writes an arm's self-contained submit notebook (files in cells, rule checks, deterministic zip, hash check) and its Kaggle metadata. Copied from experiment 04; files with backslashes are written as raw strings |
+| `kaggle/submit-f4-tool-output/submit_when_free.sh` | Waits until run C is no longer pending, then submits F4 from its submit notebook's output |
 | `tools/compile_check.py` | Compiles a bundle with the scorer's compiler and prints the agent tree. Copied from experiment 04 |
 | `tools/summarize_run.py` | Turns a downloaded run into `runs/NAME/outcomes.csv` and `meta.json`. Copied from experiment 04 |
 | `tools/f1_checks.py` | Reads 3.7's mechanism checks, call-cap stops and solves from a downloaded run, optionally limited to a task list |

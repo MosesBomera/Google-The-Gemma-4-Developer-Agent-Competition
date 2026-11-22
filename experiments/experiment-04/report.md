@@ -818,7 +818,7 @@ Two tools are new in experiment 04:
 | S1 | 2026-11-18 06:32 UTC | `58498230` | [`experiment-04-submit-s1-conductor`](https://www.kaggle.com/code/bomera/experiment-04-submit-s1-conductor) v1 | Local and Kaggle output both `d628c5757621…` | **0.08 (5 of 58)**, seen 2026-11-19 |
 | S3 | 2026-11-19 05:10 UTC | `58542571` | [`experiment-04-submit-s3-recover`](https://www.kaggle.com/code/bomera/experiment-04-submit-s3-recover) v1 | Local and Kaggle output both `b24ecaa6baf3…` | **0.08 (5 of 58)**, seen 2026-11-20 |
 | S4 | 2026-11-20 05:32 UTC | `58597531` | [`experiment-04-submit-s4-room`](https://www.kaggle.com/code/bomera/experiment-04-submit-s4-room) v1 | Local and Kaggle output both `5e08ea55a1c9…` | Notebook Timeout, no score |
-| S3 with fix 1 (run C) | 2026-11-21 05:09 UTC | `58651464` | [`experiment-04-submit-s3-cap3072`](https://www.kaggle.com/code/bomera/experiment-04-submit-s3-cap3072) v1 | Local and Kaggle output both `2cac737e13f7…` | Pending |
+| S3 with fix 1 (run C) | 2026-11-21 05:09 UTC | `58651464` | [`experiment-04-submit-s3-cap3072`](https://www.kaggle.com/code/bomera/experiment-04-submit-s3-cap3072) v1 | Local and Kaggle output both `2cac737e13f7…` | **0.08** (about 5 of 58), scored by 2026-11-22 10:32 UTC: the team setup is closed, as predicted |
 
 **Reading for C8G's first draw, written before the result.** One draw varies by about 2 tasks, and our line sits at about 9.
 - **13 or more:** a lead worth a second draw soon. It isn't proof.
