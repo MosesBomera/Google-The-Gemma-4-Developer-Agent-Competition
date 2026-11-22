@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-21. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
 
-This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
+This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
 
 ---
 
@@ -318,7 +318,56 @@ Reading against P2's 14: the table in 3.7 applies unchanged. A pass on the check
 | Run notebook (`python3 make_run_notebook.py f2-map-check dev-set-swing-20.txt`) | `run-f2-map-check-swing.ipynb`, pinned to `8f16ec49595c` |
 | Inputs dataset | `bomera/g4dac-experiment-05-inputs`, new version with F2, 2026-11-21 |
 | Check mode, CPU | `bomera/experiment-05-arm-f2-map-check-swing` v1, 2026-11-21: **passed**. No-op patch resolved 0 of 20, reference patch 20 of 20 (httpx_3672 included); bundle `8f16ec49595c` confirmed on Kaggle. No GPU quota |
-| GPU run, L4×4 (`sh kaggle/push.sh run f2-map-check-swing`) | Pushed 2026-11-21 |
+| GPU run, L4×4 (`sh kaggle/push.sh run f2-map-check-swing`) | Pushed 2026-11-21 10:11 UTC as v2, complete at 12:00. Kernel wall 6,056 s (vLLM start-up 390 s), about 3.4 h of quota. Records in `runs/f2-map-check-swing/` |
+
+
+### 3A.5 Result: 13 of 19, and the edit and probe lines still not followed
+
+**Solves:** 13 of 19 against P2's 14 and F1's 14; httpx_3672 kept (14 of 20). F2 kept F1's two gains (fastapi_14459, fastapi_14485) and won back rich_3676, but lost fastapi_11194 and fastapi_12942, which P2 and F1 both solved, and still lost fastapi_9425. Both new losses ran out of calls **without a single successful edit**: 27 calls of grep and read_file after the map (fastapi_12942 also wrote two files with write_file), against the prompt's edit by call 10.
+
+| Check | P2 | F1 | F2 | F2 must show | Verdict |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| First counted call is the map command | 0 | 18 | 19 | At least 16 | Pass |
+| Edits followed by a check call | 8 of 44 | 2 of 26 | 5 of 33 | At least half | **Fail** |
+| Tasks that run the module's tests after an edit | 9 | 2 | 6 | More than 9 | **Fail** |
+| Refused writes to /tmp | 3 | 17 | 0 | At most 3 | Pass |
+| Probes, `python3 -c` plus heredoc | 27 | 60 | 75 | Fewer than P2 | **Fail**, worse |
+| Median first successful edit | 13 | 16 | 12.5 | No later than 13 | Pass |
+| Call-cap stops | 5 | 6 | 7 | No more than 5 | **Fail** |
+| Text-written calls; unknown tool names | 1; none | 0; none | 3; none | At most 3; none | Pass, at the limit |
+| Time (`f1_checks.py`, same 19) | 234 s | 281 s | 258 s | Within 10%, 257.6 s | **Fail** by 0.8 s; two 8-minute stops against P2's 0, inside the +2 |
+
+**What came right after a successful `edit_file`** (24 cases): another edit 9, an inline reproduce probe 8, the module's tests 3, other 4 (including `python3 reproduce_issue.py` twice). The model checks its edit with its own reproduce script, not with the project's tests, whatever the prompt asks. The probe cap was ignored too: median 2 probes before the first edit, and 64 heredoc probes in all.
+
+**Reading** (3.7's table): 13 or fewer means drop as built, unless a mechanism check failed, and several did. But this was the delivery fix, and it fixed only the one thing that was purely mechanical (the /tmp refusals). Two prompt deliveries have now failed to move the edit-then-test habit or the probing habit. The map is the one part taken up as written, in both runs.
+
+**Noise:** F1 and F2 differ from P2 by 0 and −1 on 19 tasks, with four or five tasks flipping each way between runs of nearly the same prompt. That is within run-to-run noise (local SD about 1.7 tasks), so the swing set can't tell these three bundles apart on solves.
+
+No leaderboard draw for F2.
+
+---
+
+## 3B. F3: F1 with /tmp written through run_command
+
+F1's 17 refused `write_file` calls were the wrong tool, not a wrong place: `read_file`, `edit_file` and `write_file` reject any path outside /workspace (`swegemma/tools/workspace.py`, lines 43 and 49), but `run_command` is a normal shell and /tmp is writable. In F1 and F2, 14 of 18 shell writes to /tmp came back ok. The scorer grades the diff of /workspace, so /tmp is the right place for scratch files.
+
+F3 is F1 with only two lines changed, to say how to write there. Bundle `bundles/f3-tmp-shell/`, hash `0212feb4e4ad`; everything else byte-identical to F1. Prompt 3,829 characters.
+
+| F1 | F3 |
+| :--- | :--- |
+| Write one script in /tmp ... and run it in the same command | ... run it in the same call: run_command with the command cat > /tmp/probe.py <<'EOF' && python3 /tmp/probe.py, then the script, then EOF. write_file refuses /tmp; write /tmp files only this way |
+| Scratch files and probe scripts go in /tmp, not in /workspace | ... go in /tmp, written with run_command, not in /workspace |
+
+The probe command has the form tested in `tools/template_check.sh` (one probe script case). Prompt rules pass; the scorer's compiler validates and compiles it.
+
+**The question:** does F1's 15 of 20 (14 of the 19) hold once the refusals are gone? One run can't settle solves (four or five tasks flip between runs of nearly the same prompt), so the run is read mainly on three checks: refused /tmp writes near 0 against F1's 17; mean time no worse than F1's 281 s on the 19; and no new failure (unknown tool names, text-written calls above 3). F1's other checks apply for comparison.
+
+| Step | Result |
+| :--- | :--- |
+| Run notebook | `run-f3-tmp-shell-swing.ipynb`, pinned to `0212feb4e4ad` |
+| Inputs dataset | New version with F3, 2026-11-22 |
+| Check mode, CPU | `bomera/experiment-05-arm-f3-tmp-shell-swing` v1, 2026-11-22: **passed**. No-op patch 0 of 20, reference patch 20 of 20; bundle `0212feb4e4ad` confirmed on Kaggle |
+| GPU run, L4×4 | Pushed 2026-11-22 |
 
 ---
 
