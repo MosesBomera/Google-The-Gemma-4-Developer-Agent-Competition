@@ -25,6 +25,7 @@ PLAIN = {'.yaml', '.yml', '.md'}
 # arm: the one agent that writes the patch
 ARMS = {
     'f4-tool-output': 'swe_pace_agent',
+    'f4-32-calls': 'swe_pace_agent',
 }
 # arms whose root agent hands the task to the coder through an agent_tool (S1, report.md section 2.7):
 # (root name, the coder's config, the configs of any other helpers, which must have no tools; S3, section 2.9)

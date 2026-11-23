@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-22. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
 
-This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
+This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`, scored 0.17), section 3D is F4-32, F4 with 32 tool calls (submitted 2026-11-23 as ref `58788404`), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
 
 ---
 
@@ -33,7 +33,7 @@ These come from the review of 2026-11-21. Each is to be discussed and decided be
 | D | **Hidden-set task types missing from the public set** | The harness's own instruction 1 says to "identify all requested script paths, CLI subcommands, or Python modules". None of the 129 public patches creates a file. P2's prompt says "make your best minimal fix" by call 10 and "remove anything stray in /workspace" | Open: a zero-call prompt line for issues that ask for a new module, script or command |
 | E | **Thinking budget** | Our line uses 2,048 since experiment 02's B. The public configs averaging about 10 of 58 mostly use 4,096. Never isolated on top of P2. Weak case: experiment 01, at 4,096 and 7 minutes, drew 8 and 9 | Open |
 | F | **Levers that aren't available** | The tree's format is fixed in the harness (`build_workspace_tree_command`, called with defaults). Compaction is harness configuration (`EvalConfig.events_compaction_config`), not settable by a submission | Closed, for the record |
-| G | **The slots left** | About 11 daily slots to 2 December. The board can't separate bundles 1 to 2 tasks apart in that many draws | Open: which bundles get them, and which two are the finals. **2026-11-22's slot: F4** (ref `58716483`), queued behind run C and submitted when it scored; about 10 slots left after it |
+| G | **The slots left** | About 11 daily slots to 2 December. The board can't separate bundles 1 to 2 tasks apart in that many draws | Open: which bundles get them, and which two are the finals. **2026-11-22's slot: F4** (ref `58716483`), queued behind run C and submitted when it scored; it scored 0.17 (about 10 of 58). **2026-11-23's slot: F4-32** (ref `58788404`); about 9 slots left after it |
 | H | **The graph tools** | Looked at on 2026-11-21, kept out of F1 by your decision; to be gone through separately | Open |
 
 **Two corrections from the review.**
@@ -489,6 +489,22 @@ F4 and P2 both solved the other 11 tasks. Some other arms lost a few of them: F2
 **How much to trust it.** +2 over P2 on 19 tasks is inside the usual flip range: four or five tasks change between runs of nearly the same prompt. Two of the four gains are tasks only run C had solved, one is fastapi_14459, which every F arm solves, and one came from a time-cap stop. It's the best swing result so far and worth a second draw or a slot, but it doesn't yet show F4 beats P2.
 
 **Submission prepared** (2026-11-22): `make_submit_notebook.py` (copied from experiment 04; files containing backslashes are written as raw strings) builds `submit-f4-tool-output.ipynb`. Kaggle's run of it, `bomera/experiment-05-submit-f4-tool-output` v1, produced `submission.zip` with SHA-256 `4735ec80d993`, the bundle's hash. The swing run projects 9.61 h for the hidden set, band green (P2 8.91, run C 9.04). `kaggle/submit-f4-tool-output/submit_when_free.sh` checks every 10 minutes and submits as soon as run C (58651464) stops being PENDING. Run C scored 0.08 (about 5 of 58); the watcher submitted F4 at 10:32 UTC on 2026-11-22, ref `58716483`, pending. A leaderboard score is the first real test: local results haven't predicted it (run C was 15 of 19 here and drew about 5 of 58).
+
+**Leaderboard** (seen 2026-11-23): **0.17, about 10 of 58.** That's level with P2's two draws (13 and 9, mean 11) given a leaderboard SD of about 1.8 tasks, and well above run C and S1/S3 (5). It's the first design since P2 to draw at P2's level.
+
+---
+
+## 3D. F4-32: F4 with 32 tool calls
+
+**Why.** Both of F4's swing losses against P2 (rich_3067, rich_3676) stopped at the 28-call cap, and F4 had 4 call-cap stops in all. One change, so the draw can be put down to the cap.
+
+**What changed.** Bundle `bundles/f4-32-calls/`, hash `0515f2cba740`. Against F4, exactly two lines: `eval_config.yaml` `max_tool_calls` 28 to 32, and the prompt's budget line, 28 tool calls to 32 (K36 changed both the same way). The map's edit-by-call-10 line, tools, sampling and the 8-minute cap are unchanged.
+
+**Time.** No swing run, to save about 3.2 h of quota. F4 projects 9.61 h, band green; K36's 36 calls added 7% mean agent time, so 32 should land near 9.9 h, well short of S4's 12.08 h timeout.
+
+**Expectation.** Probably level with F4. K36 tied P2 on swing and rescued 1 task; the hardest tasks run out of calls at any budget (call-cap-binds memory). Read the draw pooled with F4's as evidence for the F4 family, not as a test of the cap alone.
+
+**Submitted** 2026-11-23: `submit-f4-32-calls.ipynb`, Kaggle `bomera/experiment-05-submit-f4-32-calls` v1, `submission.zip` SHA-256 `0515f2cba740` (matches the bundle), ref `58788404`, pending.
 
 ---
 
