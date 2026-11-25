@@ -27,6 +27,7 @@ LABELS = {
     'f4-tool-output': 'F4 (F2 with guidance in command output: next-step line in the map, conditional submit line in the check, FIRST ACTION, no timing rules)',
     'f5-map-source': 'F5 (F4 with the map source section cleaned: no top-level benchmarks, examples, docs or scripts folders, at most 3 lines per file)',
     'f6-rank': 'F6 (F4 with the map source section ranked: the 4 non-test files with most hits, up to 3 lines each, no folder names)',
+    'f7-rank-code': 'F7 (F6 with import lines left out of the ranked source section)',
     'f2-map-check': 'F2 (F1 with the delivery fixed: edit_file then a check call, inline probes, at most two before the first edit)',
 }
 

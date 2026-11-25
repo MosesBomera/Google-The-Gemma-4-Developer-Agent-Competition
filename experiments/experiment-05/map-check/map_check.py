@@ -13,6 +13,10 @@ Two term sets per statement, so a result doesn't hang on one way of choosing:
 Identifier-like: a word in backticks, or one with an underscore, an inner capital (camelCase) or a dot-joined
 name. Words shorter than 3 characters and a short list of common words are dropped. Each statement is run
 twice: g1, the rewritten report with fix material removed, and g2, the original PR or issue text.
+
+near_fix: a source line in a gold file whose next 40 lines reach a gold hunk (old-side line numbers, as the
+snapshot is the unfixed code). The map's next step reads with grep -n -A 40, so that is what the model would see.
+import_lines_in_source: shown lines that are imports or a name in a multi-line import list.
 """
 
 from __future__ import annotations
@@ -96,9 +100,35 @@ def norm(path: str) -> str:
     return path[2:] if path.startswith('./') else path
 
 
-def score(secs: dict[str, list[str]], gold: list[str], gold_tests: list[str]) -> dict:
+IMPORT_CODE = re.compile(r'\s*(from\s+\S+\s+)?import\s|\s+[\w.]+(\s+as\s+\w+)?,?\s*$')
+
+
+def hunks(patch: str) -> dict[str, list[tuple[int, int]]]:
+    out, cur = {}, None
+    for line in patch.splitlines():
+        m = re.match(r'diff --git a/(\S+)', line)
+        if m:
+            cur = m.group(1)
+            out[cur] = []
+        m = re.match(r'@@ -(\d+)(?:,(\d+))? ', line)
+        if m and cur:
+            a, b = int(m.group(1)), int(m.group(2) or 1)
+            out[cur].append((a, a + max(b, 1) - 1))
+    return out
+
+
+def near_hunk(path: str, line: int, gold_hunks: dict) -> bool:
+    return any(line <= end and line + 40 >= start for start, end in gold_hunks.get(path, []))
+
+
+def score(secs: dict[str, list[str]], gold: list[str], gold_tests: list[str], gold_hunks: dict | None = None) -> dict:
+    gold_hunks = gold_hunks or {}
     src = [l for l in secs.get('source', []) if l.strip()]
     paths = [norm(l.split(':', 1)[0]) for l in src]
+    parts = [l.split(':', 2) for l in src]
+    nums = [int(x[1]) if len(x) == 3 and x[1].isdigit() else 0 for x in parts]
+    codes = [x[2] if len(x) == 3 else '' for x in parts]
+    near_idx = [i for i, (p, n) in enumerate(zip(paths, nums)) if n and near_hunk(p, n, gold_hunks)]
     first_gold = next((i + 1 for i, p in enumerate(paths) if p in gold), None)
     fbh = [norm(l.split(':', 1)[0]) for l in secs.get('files by hits', []) if l.strip()]
     near = secs.get('nearest test', [])
@@ -111,6 +141,11 @@ def score(secs: dict[str, list[str]], gold: list[str], gold_tests: list[str]) ->
         'first_gold_line': first_gold or '',
         'test_lines_in_source': sum(bool(TEST_PATH.search(p)) for p in paths),
         'junk_lines_in_source': sum(bool(JUNK_PATH.match(p)) for p in paths),
+        'gold_lines_in_source': sum(p in gold for p in paths),
+        'near_fix': int(bool(near_idx)),
+        'first_near_fix_line': near_idx[0] + 1 if near_idx else '',
+        'near_fix_lines': len(near_idx),
+        'import_lines_in_source': sum(bool(IMPORT_CODE.match(c)) for c in codes),
         'gold_in_files_by_hits': int(any(p in gold for p in fbh)),
         'tests_lines': len(tests),
         'gold_test_in_tests': int(any(norm(l.split(':', 1)[0]) in gold_tests for l in tests)),
@@ -138,6 +173,7 @@ def main() -> int:
             continue
         gold = re.findall(r'^diff --git a/(\S+)', t['patch'], re.M)
         gold_tests = re.findall(r'^diff --git a/(\S+)', t['test_patch'], re.M)
+        gold_hunks = hunks(t['patch'])
         work = Path(tempfile.mkdtemp(prefix='map_'))
         try:
             repo = unpack(ood_dir / 'snapshots' / f'{tid}.tgz', work)
@@ -153,7 +189,7 @@ def main() -> int:
                         secs = sections(r.stdout)
                         rows.append({'task': tid, 'repo': t['repo'], 'statement': stmt_name, 'terms': set_name, 'P': P,
                                      'variant': vname, 'exit': r.returncode, 'stderr_lines': len(r.stderr.splitlines()),
-                                     **score(secs, gold, gold_tests)})
+                                     **score(secs, gold, gold_tests, gold_hunks)})
                         raw[f'{tid}|{stmt_name}|{set_name}|{vname}'] = r.stdout[-6000:]
             print(tid, 'done', flush=True)
         except Exception as e:  # one broken snapshot shouldn't lose the rest
@@ -175,7 +211,7 @@ def summarize(rows: list[dict], variants: dict) -> None:
     ok = [r for r in rows if r.get('variant') in variants]
     runs = sorted({(r['task'], r['statement'], r['terms']) for r in ok})
     print(f'\n{len(runs)} task x statement x term-set runs, {len({r[0] for r in runs})} tasks')
-    cols = ['gold_in_source', 'gold_in_files_by_hits', 'src_lines', 'src_files', 'test_lines_in_source',
+    cols = ['gold_in_source', 'near_fix', 'near_fix_lines', 'gold_lines_in_source', 'import_lines_in_source', 'gold_in_files_by_hits', 'src_lines', 'src_files', 'test_lines_in_source',
             'junk_lines_in_source', 'nearest_is_gold_test', 'gold_test_in_tests', 'stderr_lines']
     for stmt in ('g1', 'g2', 'all'):
         print(f'\n== statement {stmt} (sums over runs; gold_in_source is runs where a gold file shows)')
@@ -183,6 +219,9 @@ def summarize(rows: list[dict], variants: dict) -> None:
         for v in variants:
             sel = [r for r in ok if r['variant'] == v and (stmt == 'all' or r['statement'] == stmt)]
             print(v.ljust(14) + ''.join(str(sum(int(r[c] or 0) for r in sel)).rjust(15) for c in cols))
+    print('\ntasks (of', len({r[0] for r in runs}), ') with near_fix in at least one run:')
+    for v in variants:
+        print(' ', v.ljust(12), len({r['task'] for r in ok if r['variant'] == v and int(r.get('near_fix') or 0)}))
 
 
 if __name__ == '__main__':

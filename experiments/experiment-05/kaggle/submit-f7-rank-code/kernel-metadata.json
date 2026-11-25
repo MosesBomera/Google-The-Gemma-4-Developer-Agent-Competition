@@ -1,0 +1,17 @@
+{
+  "id": "bomera/experiment-05-submit-f7-rank-code",
+  "title": "Experiment 05 - Submit f7-rank-code",
+  "code_file": "submit-f7-rank-code.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "gemma-4-developer-agent"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

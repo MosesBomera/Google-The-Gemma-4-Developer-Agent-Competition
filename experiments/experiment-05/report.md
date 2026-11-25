@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-25. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
 
-This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`, scored 0.17), section 3D is F4-32, F4 with 32 tool calls (submitted 2026-11-23 as ref `58788404`, Notebook Timeout), section 3E reviews F4's 20 traces and builds F5, F4 with the map's source section cleaned (swing 12 of 20, against F4's 17; not submitted), section 3F checks the map on OOD-45's 17 unseen projects on CPU (ranking by hits shows the file to fix first in 95 of 180 runs, F4 32; F6, F4 with that ranking, drew 15 of 20 on swing, not submitted), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
+This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`, scored 0.17), section 3D is F4-32, F4 with 32 tool calls (submitted 2026-11-23 as ref `58788404`, Notebook Timeout), section 3E reviews F4's 20 traces and builds F5, F4 with the map's source section cleaned (swing 12 of 20, against F4's 17; not submitted), section 3F checks the map on OOD-45's 17 unseen projects on CPU (ranking by hits shows the file to fix first in 95 of 180 runs, F4 32; F6, F4 with that ranking, drew 15 of 20 on swing, not submitted; F7, F6 without import lines, cuts them from 586 to 19 but lands near the fix in 42 runs against 39), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
 
 ---
 
@@ -659,6 +659,27 @@ Against F4, task by task: gained rich_3067 (also F5's one gain); lost three fast
 So the map loses nothing on these two. What it does show: **the ranked section takes each file's first three matches, which are often imports at the top of the file**, so it names the right file without pointing at the function (11194). And a repro test that passes before the fix, or that takes several calls to get running, costs a task on its own.
 
 **Reading.** OOD-45 says ranking finds the file to fix far more often (95 against 32 runs on the first line). On swing, F6 is 2 tasks below F4, within swing noise (F5 lost rich_3777 with a map identical to F4's). It doesn't pass the paired-run gate: it isn't better than F4 on the set we can measure. **Not submitted**; F4 stays the reference. Quota after the run: about 9.4 h.
+
+### 3F.2 F7: the ranked section without import lines, CPU check
+
+**Decided 2026-11-25 (you):** build F7 and run the CPU check. Why: 32% of F6's source lines on OOD-45 were imports (586 of 1,848; F4 20%), because the first three hits in a file are usually its import block. That is how fastapi_11194 showed `dependencies/utils.py` without pointing at any code in it (3F.1).
+
+**F7**, bundle `bundles/f7-rank-code/`, hash `e0a476d01af2`, prompt 4,581 characters, rules pass. F6 with one filter before each file's three lines:
+
+`grep -nE $P $f | grep -vE 'import |:  *\w+( as \w+)?,$' | head -3`
+
+**The check gained two scores** (`map_check.py`, hash `0faf906d8ef6`): `near_fix`, a shown line in a gold file whose next 40 lines reach a gold hunk (what the map's next step, `grep -n -A 40`, would show), and `import_lines_in_source`. Variants are now read from the F4, F5, F6 and F7 bundles. Run `bomera/experiment-05-map-check-ood-45` v2 (CPU), results in `map-check/results-f7/`. 180 runs, 45 tasks:
+
+| Variant | Gold file in source | Near the fix | Near-fix lines | Import lines | Tasks near the fix |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| F4 | 59 | 39 | 189 | 409 | 25 |
+| F5 | 81 | 31 | 52 | 520 | 21 |
+| F6 | 134 | 39 | 73 | 586 | 23 |
+| **F7** | **134** | **42** | **76** | **19** | **24** |
+
+**Reading.** The filter does what it was built for: import lines fall from 586 to 19, and the gold file shows in exactly the same 134 runs. But landing near the fix barely moves, 39 to 42 runs. With imports gone, the first three hits in a file are mostly docstrings, messages and signatures, still not the lines the fix changes. On the fastapi copy with `File|Form`, F7 shows `dependencies/utils.py:463` (`params.File(...)`) where F6 showed two import names, but not `_extract_form_body`, the function F4 fixed. F4 lands near the fix as often (39), by showing up to 12 lines from one file in order. **What ranking adds is the right file (134 against 59), not the right lines.**
+
+F7 passes the gate as set (more near-fix runs than F6, no file lost), by 3 runs of 180. A swing run can't resolve a gap that small; it would only be the safety check before a slot. Notebooks `run-f7-rank-code-swing.ipynb` and `submit-f7-rank-code.ipynb` prepared, not pushed.
 
 ---
 

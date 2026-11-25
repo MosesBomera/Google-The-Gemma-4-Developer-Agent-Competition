@@ -28,6 +28,7 @@ ARMS = {
     'f4-32-calls': 'swe_pace_agent',
     'f5-map-source': 'swe_pace_agent',
     'f6-rank': 'swe_pace_agent',
+    'f7-rank-code': 'swe_pace_agent',
 }
 # arms whose root agent hands the task to the coder through an agent_tool (S1, report.md section 2.7):
 # (root name, the coder's config, the configs of any other helpers, which must have no tools; S3, section 2.9)

@@ -1,0 +1,187 @@
+[{"stream_name":"stderr","time":7.435026936,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":7.435098078,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":8.52669219,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.526746081,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.52675311,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.526758131,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.291470161,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.291509724,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.291515587,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.291520047,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":10.581593677,"data":"Writing map_check.py\n"}
+,{"stream_name":"stdout","time":10.596905744,"data":"Writing variants.json\n"}
+,{"stream_name":"stdout","time":10.781228926,"data":"files match {'map_check.py': '0faf906d8ef6', 'variants.json': 'a8dbeafc68c1'}\n"}
+,{"stream_name":"stdout","time":10.798917204,"data":"OOD-45 at /kaggle/input/datasets/rodrigospalma/ood45-bugfix-split\n"}
+,{"stream_name":"stdout","time":14.155973571,"data":"iceberg_python_3995 done\n"}
+,{"stream_name":"stdout","time":14.35864265,"data":"iceberg_python_3995 done\n"}
+,{"stream_name":"stdout","time":17.238615375,"data":"iceberg_python_4005 done\n"}
+,{"stream_name":"stdout","time":17.441990124,"data":"iceberg_python_4005 done\n"}
+,{"stream_name":"stdout","time":22.113408918,"data":"apprise_1747 done\n"}
+,{"stream_name":"stdout","time":22.315981953,"data":"apprise_1747 done\n"}
+,{"stream_name":"stdout","time":32.350563967,"data":"feast_6859 done\n"}
+,{"stream_name":"stdout","time":32.553201222,"data":"feast_6859 done\n"}
+,{"stream_name":"stdout","time":41.777590105,"data":"feast_6860 done\n"}
+,{"stream_name":"stdout","time":41.982880154,"data":"feast_6860 done\n"}
+,{"stream_name":"stdout","time":51.232942748,"data":"feast_6874 done\n"}
+,{"stream_name":"stdout","time":51.435091803,"data":"feast_6874 done\n"}
+,{"stream_name":"stdout","time":52.839930621,"data":"filesystem_spec_2169 done\n"}
+,{"stream_name":"stdout","time":53.041711592,"data":"filesystem_spec_2169 done\n"}
+,{"stream_name":"stdout","time":54.439923409,"data":"filesystem_spec_2170 done\n"}
+,{"stream_name":"stdout","time":54.640934472,"data":"filesystem_spec_2170 done\n"}
+,{"stream_name":"stdout","time":55.951775104,"data":"filesystem_spec_2182 done\n"}
+,{"stream_name":"stdout","time":56.154300574,"data":"filesystem_spec_2182 done\n"}
+,{"stream_name":"stdout","time":57.48851979,"data":"filesystem_spec_2183 done\n"}
+,{"stream_name":"stdout","time":57.692956934,"data":"filesystem_spec_2183 done\n"}
+,{"stream_name":"stdout","time":58.935138694,"data":"filesystem_spec_2191 done\n"}
+,{"stream_name":"stdout","time":59.138403177,"data":"filesystem_spec_2191 done\n"}
+,{"stream_name":"stdout","time":60.490227776,"data":"filesystem_spec_2216 done\n"}
+,{"stream_name":"stdout","time":60.693395035,"data":"filesystem_spec_2216 done\n"}
+,{"stream_name":"stdout","time":62.05669245,"data":"filesystem_spec_2218 done\n"}
+,{"stream_name":"stdout","time":62.259830831,"data":"filesystem_spec_2218 done\n"}
+,{"stream_name":"stdout","time":65.212976562,"data":"plotnine_1129 done\n"}
+,{"stream_name":"stdout","time":65.41621194,"data":"plotnine_1129 done\n"}
+,{"stream_name":"stdout","time":67.251354181,"data":"pint_2434 done\n"}
+,{"stream_name":"stdout","time":67.455645231,"data":"pint_2434 done\n"}
+,{"stream_name":"stdout","time":69.202618695,"data":"pint_2437 done\n"}
+,{"stream_name":"stdout","time":69.405193021,"data":"pint_2437 done\n"}
+,{"stream_name":"stdout","time":73.26844594,"data":"kedro_5790 done\n"}
+,{"stream_name":"stdout","time":73.472940024,"data":"kedro_5790 done\n"}
+,{"stream_name":"stdout","time":77.485173599,"data":"kedro_5791 done\n"}
+,{"stream_name":"stdout","time":77.687923977,"data":"kedro_5791 done\n"}
+,{"stream_name":"stdout","time":81.653736714,"data":"kedro_5792 done\n"}
+,{"stream_name":"stdout","time":81.856359694,"data":"kedro_5792 done\n"}
+,{"stream_name":"stdout","time":86.127830641,"data":"kedro_5793 done\n"}
+,{"stream_name":"stdout","time":86.330620714,"data":"kedro_5793 done\n"}
+,{"stream_name":"stdout","time":90.838413369,"data":"kedro_viz_2786 done\n"}
+,{"stream_name":"stdout","time":91.04192137,"data":"kedro_viz_2786 done\n"}
+,{"stream_name":"stdout","time":93.310636919,"data":"pdm_3902 done\n"}
+,{"stream_name":"stdout","time":93.513360748,"data":"pdm_3902 done\n"}
+,{"stream_name":"stdout","time":99.998576694,"data":"polars_29401 done\n"}
+,{"stream_name":"stdout","time":100.201561048,"data":"polars_29401 done\n"}
+,{"stream_name":"stdout","time":104.427946291,"data":"great_tables_865 done\n"}
+,{"stream_name":"stdout","time":104.632852459,"data":"great_tables_865 done\n"}
+,{"stream_name":"stdout","time":108.511237119,"data":"great_tables_867 done\n"}
+,{"stream_name":"stdout","time":108.714511358,"data":"great_tables_867 done\n"}
+,{"stream_name":"stdout","time":112.753327927,"data":"great_tables_869 done\n"}
+,{"stream_name":"stdout","time":112.955944157,"data":"great_tables_869 done\n"}
+,{"stream_name":"stdout","time":117.018132114,"data":"great_tables_872 done\n"}
+,{"stream_name":"stdout","time":117.220755696,"data":"great_tables_872 done\n"}
+,{"stream_name":"stdout","time":120.929938855,"data":"great_tables_873 done\n"}
+,{"stream_name":"stdout","time":121.13345966,"data":"great_tables_873 done\n"}
+,{"stream_name":"stdout","time":124.960247149,"data":"great_tables_874 done\n"}
+,{"stream_name":"stdout","time":125.162765067,"data":"great_tables_874 done\n"}
+,{"stream_name":"stdout","time":129.288972138,"data":"great_tables_876 done\n"}
+,{"stream_name":"stdout","time":129.491552911,"data":"great_tables_876 done\n"}
+,{"stream_name":"stdout","time":133.546321236,"data":"great_tables_879 done\n"}
+,{"stream_name":"stdout","time":133.75017494,"data":"great_tables_879 done\n"}
+,{"stream_name":"stdout","time":137.75575186,"data":"great_tables_880 done\n"}
+,{"stream_name":"stdout","time":137.960924361,"data":"great_tables_880 done\n"}
+,{"stream_name":"stdout","time":141.822350376,"data":"great_tables_889 done\n"}
+,{"stream_name":"stdout","time":142.025335196,"data":"great_tables_889 done\n"}
+,{"stream_name":"stdout","time":145.974774418,"data":"great_tables_893 done\n"}
+,{"stream_name":"stdout","time":146.177611595,"data":"great_tables_893 done\n"}
+,{"stream_name":"stdout","time":150.208731384,"data":"great_tables_895 done\n"}
+,{"stream_name":"stdout","time":150.411626316,"data":"great_tables_895 done\n"}
+,{"stream_name":"stdout","time":157.280875508,"data":"py_shiny_2505 done\n"}
+,{"stream_name":"stdout","time":157.483532649,"data":"py_shiny_2505 done\n"}
+,{"stream_name":"stdout","time":164.540511015,"data":"py_shiny_2510 done\n"}
+,{"stream_name":"stdout","time":164.742884729,"data":"py_shiny_2510 done\n"}
+,{"stream_name":"stdout","time":166.950859075,"data":"pyjanitor_1739 done\n"}
+,{"stream_name":"stdout","time":167.153592159,"data":"pyjanitor_1739 done\n"}
+,{"stream_name":"stdout","time":169.909758427,"data":"pyjanitor_1741 done\n"}
+,{"stream_name":"stdout","time":170.117880524,"data":"pyjanitor_1741 done\n"}
+,{"stream_name":"stdout","time":170.945374105,"data":"cachetools_424 done\n"}
+,{"stream_name":"stdout","time":171.14956816,"data":"cachetools_424 done\n"}
+,{"stream_name":"stdout","time":173.086586559,"data":"tox_4094 done\n"}
+,{"stream_name":"stdout","time":173.289098111,"data":"tox_4094 done\n"}
+,{"stream_name":"stdout","time":174.956071657,"data":"tox_4097 done\n"}
+,{"stream_name":"stdout","time":175.160635857,"data":"tox_4097 done\n"}
+,{"stream_name":"stdout","time":176.986187382,"data":"tox_4109 done\n"}
+,{"stream_name":"stdout","time":177.188887628,"data":"tox_4109 done\n"}
+,{"stream_name":"stdout","time":178.903002954,"data":"urllib3_5279 done\n"}
+,{"stream_name":"stdout","time":179.105633481,"data":"urllib3_5279 done\n"}
+,{"stream_name":"stdout","time":180.501670211,"data":"nox_1188 done\n"}
+,{"stream_name":"stdout","time":180.559495831,"data":"\n"}
+,{"stream_name":"stdout","time":180.559538462,"data":"180 task x statement x term-set runs, 45 tasks\n"}
+,{"stream_name":"stdout","time":180.559546644,"data":"\n"}
+,{"stream_name":"stdout","time":180.559552904,"data":"== statement g1 (sums over runs; gold_in_source is runs where a gold file shows)\n"}
+,{"stream_name":"stdout","time":180.559558961,"data":"variant        gold_in_source       near_fix near_fix_lines gold_lines_in_ import_lines_i gold_in_files_      src_lines      src_files test_lines_in_ junk_lines_in_ nearest_is_gol gold_test_in_t   stderr_lines\n"}
+,{"stream_name":"stdout","time":180.559566424,"data":"f4                         21             11             55            167            263             63           1072            294             36            105             32             19              4\n"}
+,{"stream_name":"stdout","time":180.55957197,"data":"f5                         32              7             12             93            333             63           1007            458             19              4             32             19              4\n"}
+,{"stream_name":"stdout","time":180.559579435,"data":"f6                         62             11             20            188            369             63            994            344              0             18             32             19              4\n"}
+,{"stream_name":"stdout","time":180.559590679,"data":"f7                         62             14             23            188             11             63            959            334              0             16             32             19              4\n"}
+,{"stream_name":"stdout","time":180.559594469,"data":"f6-exclude                 21             11             55            167            260             63           1072            272             32              6             32             19              4\n"}
+,{"stream_name":"stdout","time":180.559609836,"data":"rank-exclude               62             11             20            188            366             63            985            342              0              0             32             19              4\n"}
+,{"stream_name":"stdout","time":180.559650844,"data":"\n"}
+,{"stream_name":"stdout","time":180.55965537,"data":"== statement g2 (sums over runs; gold_in_source is runs where a gold file shows)\n"}
+,{"stream_name":"stdout","time":180.559659973,"data":"variant        gold_in_source       near_fix near_fix_lines gold_lines_in_ import_lines_i gold_in_files_      src_lines      src_files test_lines_in_ junk_lines_in_ nearest_is_gol gold_test_in_t   stderr_lines\n"}
+,{"stream_name":"stdout","time":180.559667151,"data":"f4                         38             28            134            299            146             73           1010            252             10             75             43             29              6\n"}
+,{"stream_name":"stdout","time":180.559672617,"data":"f5                         49             24             40            142            187             73            865            402             10              0             43             29              6\n"}
+,{"stream_name":"stdout","time":180.559677167,"data":"f6                         72             28             53            216            217             73            854            301              0             21             43             29              6\n"}
+,{"stream_name":"stdout","time":180.559681586,"data":"f7                         72             28             53            216              8             73            834            297              0             20             43             29              6\n"}
+,{"stream_name":"stdout","time":180.559686172,"data":"f6-exclude                 39             28            134            304            148             73           1008            249              6              0             43             29              6\n"}
+,{"stream_name":"stdout","time":180.5596908,"data":"rank-exclude               72             28             53            216            217             73            843            299              0              0             43             29              6\n"}
+,{"stream_name":"stdout","time":180.559695441,"data":"\n"}
+,{"stream_name":"stdout","time":180.559705543,"data":"== statement all (sums over runs; gold_in_source is runs where a gold file shows)\n"}
+,{"stream_name":"stdout","time":180.559709211,"data":"variant        gold_in_source       near_fix near_fix_lines gold_lines_in_ import_lines_i gold_in_files_      src_lines      src_files test_lines_in_ junk_lines_in_ nearest_is_gol gold_test_in_t   stderr_lines\n"}
+,{"stream_name":"stdout","time":180.559712124,"data":"f4                         59             39            189            466            409            136           2082            546             46            180             75             48             10\n"}
+,{"stream_name":"stdout","time":180.559715111,"data":"f5                         81             31             52            235            520            136           1872            860             29              4             75             48             10\n"}
+,{"stream_name":"stdout","time":180.559718095,"data":"f6                        134             39             73            404            586            136           1848            645              0             39             75             48             10\n"}
+,{"stream_name":"stdout","time":180.559721378,"data":"f7                        134             42             76            404             19            136           1793            631              0             36             75             48             10\n"}
+,{"stream_name":"stdout","time":180.559728988,"data":"f6-exclude                 60             39            189            471            408            136           2080            521             38              6             75             48             10\n"}
+,{"stream_name":"stdout","time":180.559732085,"data":"rank-exclude              134             39             73            404            583            136           1828            641              0              0             75             48             10\n"}
+,{"stream_name":"stdout","time":180.559736255,"data":"\n"}
+,{"stream_name":"stdout","time":180.559753855,"data":"tasks (of 45 ) with near_fix in at least one run:\n"}
+,{"stream_name":"stdout","time":180.559758589,"data":"  f4           25\n"}
+,{"stream_name":"stdout","time":180.559762958,"data":"  f5           21\n"}
+,{"stream_name":"stdout","time":180.559767064,"data":"  f6           23\n"}
+,{"stream_name":"stdout","time":180.559771441,"data":"  f7           24\n"}
+,{"stream_name":"stdout","time":180.559775064,"data":"  f6-exclude   25\n"}
+,{"stream_name":"stdout","time":180.559778785,"data":"  rank-exclude 23\n"}
+,{"stream_name":"stdout","time":180.586906355,"data":"nox_1188 done\n"}
+,{"stream_name":"stdout","time":180.586946002,"data":"\n"}
+,{"stream_name":"stdout","time":180.586951723,"data":"180 task x statement x term-set runs, 45 tasks\n"}
+,{"stream_name":"stdout","time":180.586956109,"data":"\n"}
+,{"stream_name":"stdout","time":180.58695997,"data":"== statement g1 (sums over runs; gold_in_source is runs where a gold file shows)\n"}
+,{"stream_name":"stdout","time":180.586964309,"data":"variant        gold_in_source       near_fix near_fix_lines gold_lines_in_ import_lines_i gold_in_files_      src_lines      src_files test_lines_in_ junk_lines_in_ nearest_is_gol gold_test_in_t   stderr_lines\n"}
+,{"stream_name":"stdout","time":180.586968956,"data":"f4                         21             11             55            167            263             63           1072            294             36            105             32             19              4\n"}
+,{"stream_name":"stdout","time":180.586973488,"data":"f5                         32              7             12             93            333             63           1007            458             19              4             32             19              4\n"}
+,{"stream_name":"stdout","time":180.586978028,"data":"f6                         62             11             20            188            369             63            994            344              0             18             32             19              4\n"}
+,{"stream_name":"stdout","time":180.586982431,"data":"f7                         62             14             23            188             11             63            959            334              0             16             32             19              4\n"}
+,{"stream_name":"stdout","time":180.586986911,"data":"f6-exclude                 21             11             55            167            260             63           1072            272             32              6             32             19              4\n"}
+,{"stream_name":"stdout","time":180.586991489,"data":"rank-exclude               62             11             20            188            366             63            985            342              0              0             32             19              4\n"}
+,{"stream_name":"stdout","time":180.586998526,"data":"\n"}
+,{"stream_name":"stdout","time":180.58700741,"data":"== statement g2 (sums over runs; gold_in_source is runs where a gold file shows)\n"}
+,{"stream_name":"stdout","time":180.587028963,"data":"variant        gold_in_source       near_fix near_fix_lines gold_lines_in_ import_lines_i gold_in_files_      src_lines      src_files test_lines_in_ junk_lines_in_ nearest_is_gol gold_test_in_t   stderr_lines\n"}
+,{"stream_name":"stdout","time":180.587051896,"data":"f4                         38             28            134            299            146             73           1010            252             10             75             43             29              6\n"}
+,{"stream_name":"stdout","time":180.587057066,"data":"f5                         49             24             40            142            187             73            865            402             10              0             43             29              6\n"}
+,{"stream_name":"stdout","time":180.587061603,"data":"f6                         72             28             53            216            217             73            854            301              0             21             43             29              6\n"}
+,{"stream_name":"stdout","time":180.587066195,"data":"f7                         72             28             53            216              8             73            834            297              0             20             43             29              6\n"}
+,{"stream_name":"stdout","time":180.587070803,"data":"f6-exclude                 39             28            134            304            148             73           1008            249              6              0             43             29              6\n"}
+,{"stream_name":"stdout","time":180.587075233,"data":"rank-exclude               72             28             53            216            217             73            843            299              0              0             43             29              6\n"}
+,{"stream_name":"stdout","time":180.587079747,"data":"\n"}
+,{"stream_name":"stdout","time":180.587083358,"data":"== statement all (sums over runs; gold_in_source is runs where a gold file shows)\n"}
+,{"stream_name":"stdout","time":180.587087382,"data":"variant        gold_in_source       near_fix near_fix_lines gold_lines_in_ import_lines_i gold_in_files_      src_lines      src_files test_lines_in_ junk_lines_in_ nearest_is_gol gold_test_in_t   stderr_lines\n"}
+,{"stream_name":"stdout","time":180.587091917,"data":"f4                         59             39            189            466            409            136           2082            546             46            180             75             48             10\n"}
+,{"stream_name":"stdout","time":180.587096531,"data":"f5                         81             31             52            235            520            136           1872            860             29              4             75             48             10\n"}
+,{"stream_name":"stdout","time":180.587101055,"data":"f6                        134             39             73            404            586            136           1848            645              0             39             75             48             10\n"}
+,{"stream_name":"stdout","time":180.587108011,"data":"f7                        134             42             76            404             19            136           1793            631              0             36             75             48             10\n"}
+,{"stream_name":"stdout","time":180.587117318,"data":"f6-exclude                 60             39            189            471            408            136           2080            521             38              6             75             48             10\n"}
+,{"stream_name":"stdout","time":180.587137224,"data":"rank-exclude              134             39             73            404            583            136           1828            641              0              0             75             48             10\n"}
+,{"stream_name":"stdout","time":180.587142412,"data":"\n"}
+,{"stream_name":"stdout","time":180.587147012,"data":"tasks (of 45 ) with near_fix in at least one run:\n"}
+,{"stream_name":"stdout","time":180.587156491,"data":"  f4           25\n"}
+,{"stream_name":"stdout","time":180.587160397,"data":"  f5           21\n"}
+,{"stream_name":"stdout","time":180.58716419,"data":"  f6           23\n"}
+,{"stream_name":"stdout","time":180.587168017,"data":"  f7           24\n"}
+,{"stream_name":"stdout","time":180.587171872,"data":"  f6-exclude   25\n"}
+,{"stream_name":"stdout","time":180.587175826,"data":"  rank-exclude 23\n"}
+,{"stream_name":"stderr","time":183.929392866,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":183.92942933,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":184.101997865,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":184.102028693,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":184.9864531,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":185.081756892,"data":"[NbConvertApp] Writing 31743 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":188.29103695,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":188.946486851,"data":"[NbConvertApp] Writing 354437 bytes to __results__.html\n"}
+]

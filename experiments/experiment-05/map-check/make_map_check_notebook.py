@@ -50,10 +50,12 @@ def code(text: str) -> dict:
 def main() -> None:
     f4 = map_command('f4-tool-output')
     assert f4.count(F4_SOURCE) == 1
-    variants = {'f4': f4, 'f5': map_command('f5-map-source')}
+    variants = {'f4': f4, 'f5': map_command('f5-map-source'), 'f6': map_command('f6-rank'), 'f7': map_command('f7-rank-code')}
     for name, seg in NEW_SOURCE.items():
         assert not re.search(r'[{}\[\]"`]', seg), f'{name} breaks the prompt rules'
         variants[name] = f4.replace(F4_SOURCE, seg)
+    assert variants['rank'] == variants['f6'], 'F6 bundle map differs from the rank variant'
+    del variants['rank']
     vjson = json.dumps(variants, indent=1) + '\n'
     (HERE / 'variants.json').write_text(vjson)
     script = (HERE / 'map_check.py').read_text()
@@ -62,7 +64,7 @@ def main() -> None:
         md('''
 # Experiment 05: map-command check on OOD-45 (CPU)
 
-Runs five versions of the map command (F4, F5, and three candidates that change only the source section) on the
+Runs the map commands of F4, F5, F6 and F7 (from their bundles) and three candidates that change only the source section, on the
 45 OOD-45 repositories, with search terms picked from each statement by a fixed rule, and records whether the
 files the gold patch changes show up. No model and no GPU. Written by `experiments/experiment-05/map-check/make_map_check_notebook.py`;
 the two files below are copied byte for byte and checked by hash. Report section 3F.
