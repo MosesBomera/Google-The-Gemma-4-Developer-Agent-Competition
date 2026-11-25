@@ -562,11 +562,13 @@ The first part drops top-level benchmark, example, docs and script folders (top 
 
 Not tested: Linux `awk` (mawk or gawk). The expression is plain POSIX awk (assignment inside a pattern, string truth); Docker wasn't running here.
 
-**Time.** No swing run, your decision (2026-11-25): no single-agent bundle with 28 calls and 8 minutes has timed out (P2 drew twice and F4 once; F4's swing run projects 9.61 h, inside the 8.8 to 9.7 h of every scored bundle). 3D's note that F4 itself sits near the top of that range still applies. The two timeouts were S4, the team setup with fix 2's loops (62 identical calls in a row), and F4-32, with more calls. F5 adds no calls and no output beyond 12 lines. The remaining risk is a behaviour change that lengthens tasks; nothing in the change points that way.
+**Swing run** (your call, 2026-11-25, with 16 h 29 min of weekly GPU quota left; about 3.2 h expected): `run-f5-map-source-swing.ipynb` on swing-20, pinned to `8e4770966f5a`. Inputs dataset updated with F5 the same day. Check mode skipped: the bundle's files are F4's but for one prompt line, and the run checks the bundle hash itself. Pushed as `bomera/experiment-05-arm-f5-map-source-swing` v1, running. This also tests the map on Linux awk.
+
+**Time, before the run.** Skipping the swing run was considered first (2026-11-25): no single-agent bundle with 28 calls and 8 minutes has timed out (P2 drew twice and F4 once; F4's swing run projects 9.61 h, inside the 8.8 to 9.7 h of every scored bundle). 3D's note that F4 itself sits near the top of that range still applies. The two timeouts were S4, the team setup with fix 2's loops (62 identical calls in a row), and F4-32, with more calls. F5 adds no calls and no output beyond 12 lines. The remaining risk is a behaviour change that lengthens tasks; nothing in the change points that way.
 
 **Expectation.** Level with F4 on fastapi-like repositories, where the section was already clean. It can only help where folders like `examples/` fill the section, and might cost a little where few files match (fetchkit). With a leaderboard SD of about 1.8 tasks, one draw can't separate it from F4 unless the hidden repositories are polluted the way rich was.
 
-**Submission prepared** (2026-11-25): `make_submit_notebook.py` gains the arm; `submit-f5-map-source.ipynb` and `kaggle/submit-f5-map-source/kernel-metadata.json` written. Run locally (Python 3.11 with PyYAML, `/kaggle/working` redirected): submission valid, `submission.zip` SHA-256 `8e4770966f5a`, the bundle's hash. Not yet pushed to Kaggle or submitted.
+**Submission prepared** (2026-11-25): `make_submit_notebook.py` gains the arm; `submit-f5-map-source.ipynb` and `kaggle/submit-f5-map-source/kernel-metadata.json` written. Run locally (Python 3.11 with PyYAML, `/kaggle/working` redirected): submission valid, `submission.zip` SHA-256 `8e4770966f5a`, the bundle's hash. Not yet pushed to Kaggle or submitted; waiting for the swing run.
 
 ---
 
