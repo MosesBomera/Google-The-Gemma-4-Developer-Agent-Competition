@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-25. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
 
-This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`, scored 0.17), section 3D is F4-32, F4 with 32 tool calls (submitted 2026-11-23 as ref `58788404`, Notebook Timeout), section 3E reviews F4's 20 traces and builds F5, F4 with the map's source section cleaned (built 2026-11-25, not yet submitted), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
+This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`, scored 0.17), section 3D is F4-32, F4 with 32 tool calls (submitted 2026-11-23 as ref `58788404`, Notebook Timeout), section 3E reviews F4's 20 traces and builds F5, F4 with the map's source section cleaned (swing 12 of 20, against F4's 17; not submitted), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
 
 ---
 
@@ -33,7 +33,7 @@ These come from the review of 2026-11-21. Each is to be discussed and decided be
 | D | **Hidden-set task types missing from the public set** | The harness's own instruction 1 says to "identify all requested script paths, CLI subcommands, or Python modules". None of the 129 public patches creates a file. P2's prompt says "make your best minimal fix" by call 10 and "remove anything stray in /workspace" | Open: a zero-call prompt line for issues that ask for a new module, script or command |
 | E | **Thinking budget** | Our line uses 2,048 since experiment 02's B. The public configs averaging about 10 of 58 mostly use 4,096. Never isolated on top of P2. Weak case: experiment 01, at 4,096 and 7 minutes, drew 8 and 9 | Open |
 | F | **Levers that aren't available** | The tree's format is fixed in the harness (`build_workspace_tree_command`, called with defaults). Compaction is harness configuration (`EvalConfig.events_compaction_config`), not settable by a submission | Closed, for the record |
-| G | **The slots left** | About 11 daily slots to 2 December. The board can't separate bundles 1 to 2 tasks apart in that many draws | Open: which bundles get them, and which two are the finals. **2026-11-22's slot: F4** (ref `58716483`), queued behind run C and submitted when it scored; it scored 0.17 (about 10 of 58). **2026-11-23's slot: F4-32** (ref `58788404`), Notebook Timeout; about 8 slots left from 2026-11-25. **F5** (3E) built 2026-11-25 for the next slot |
+| G | **The slots left** | About 11 daily slots to 2 December. The board can't separate bundles 1 to 2 tasks apart in that many draws | Open: which bundles get them, and which two are the finals. **2026-11-22's slot: F4** (ref `58716483`), queued behind run C and submitted when it scored; it scored 0.17 (about 10 of 58). **2026-11-23's slot: F4-32** (ref `58788404`), Notebook Timeout; about 8 slots left from 2026-11-25. **F5** (3E) drew 12 of 20 on swing, against F4's 17; not submitted |
 | H | **The graph tools** | Looked at on 2026-11-21, kept out of F1 by your decision; to be gone through separately | Open |
 
 **Two corrections from the review.**
@@ -568,7 +568,29 @@ Not tested: Linux `awk` (mawk or gawk). The expression is plain POSIX awk (assig
 
 **Expectation.** Level with F4 on fastapi-like repositories, where the section was already clean. It can only help where folders like `examples/` fill the section, and might cost a little where few files match (fetchkit). With a leaderboard SD of about 1.8 tasks, one draw can't separate it from F4 unless the hidden repositories are polluted the way rich was.
 
-**Submission prepared** (2026-11-25): `make_submit_notebook.py` gains the arm; `submit-f5-map-source.ipynb` and `kaggle/submit-f5-map-source/kernel-metadata.json` written. Run locally (Python 3.11 with PyYAML, `/kaggle/working` redirected): submission valid, `submission.zip` SHA-256 `8e4770966f5a`, the bundle's hash. Not yet pushed to Kaggle or submitted; waiting for the swing run.
+**Submission prepared** (2026-11-25): `make_submit_notebook.py` gains the arm; `submit-f5-map-source.ipynb` and `kaggle/submit-f5-map-source/kernel-metadata.json` written. Run locally (Python 3.11 with PyYAML, `/kaggle/working` redirected): submission valid, `submission.zip` SHA-256 `8e4770966f5a`, the bundle's hash. Not pushed to Kaggle and not submitted: see 3E.5.
+
+### 3E.5 F5's swing result
+
+Run `bomera/experiment-05-arm-f5-map-source-swing` v1, complete 2026-11-25 (kernel 5,944 s, about 3.3 h of quota; vLLM start-up 353 s); bundle hash confirmed in the run's meta; records in `runs/f5-map-source-swing/`. **12 of 20, 11 of 19**, against F4's 17 and 16: the lowest F arm but F3 (12). `summarize_run.py`: 557 model calls, 9.28 s per call, 8 call-cap stops, 1 time-cap stop, mean agent time 273.5 s (F4 253), no agent errors.
+
+| Task | F4 | F5 | Map against F4's |
+| :--- | :---: | :---: | :--- |
+| rich_3067 | - | **Y** | Terms `URL\|tilde`; section clean (F4's was all `benchmarks/` and `examples/`) |
+| fastapi_11194 | Y | - (call cap, no edit) | Same terms; 4 files shown, F4 2 |
+| fastapi_14430 | Y | - (time cap) | Other terms; 4 files, F4 2 |
+| fastapi_14459 | Y | - (call cap, no edit) | Nearly the same terms; 4 files, F4 1 |
+| fastapi_14485 | Y | - (no edit) | Same terms and files; 5 lines, F4 10. F4 went straight to `dependencies/utils.py`; F5 wandered through `routing.py` |
+| requests_7427 | Y | - | Same terms and files; 5 lines, F4 12. Read the whole function anyway; wrong fix (a port entry no longer matches subdomains) |
+| rich_3777 | Y | - (call cap) | Identical section: run-to-run variance |
+
+The other 13 tasks have the same outcome in both runs (rich_3676 and rich_3782 still fail).
+
+**Mechanism checks** (`f1_checks.py`, 19 tasks): map first 18; junk lines in the source section 0 of 20 (F4: 3 tasks all junk); median first edit 9.5 (F4 11.5; first source edit by `trace_review.py` 12.5, F4 20); call-cap stops 7 (F4 4); check command run 4 times, all passed and all followed by `submit_patch`; root scratch files in patches 8 (F4 4).
+
+**Reading.** The folder exclusion did what it was for: no junk anywhere, and rich_3067 is solved. The per-file cap is the part that changed the map on repositories that were already clean. It shortened requests_7427 and fastapi_14485 to 5 lines and spread three other fastapi maps over more files. Five of the six losses are tasks where the map changed; the sixth (rich_3777) saw an identical section. -5 is at the edge of the usual 4-to-5 flip range, and F4's 16 was its best draw, so one run can't pin the loss on the cap. But nothing here argues for keeping the cap.
+
+**Decision proposed:** don't submit F5. Next candidate F6: F4 plus the folder exclusion only, no per-file cap, so the map is byte-for-byte F4's on fastapi, requests and httpx and changes only where junk folders exist.
 
 ---
 
