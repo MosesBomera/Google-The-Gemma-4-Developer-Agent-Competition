@@ -1,8 +1,8 @@
 # Experiment 05: Report
 
-**Last updated:** 2026-11-22. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
+**Last updated:** 2026-11-25. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
 
-This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`, scored 0.17), section 3D is F4-32, F4 with 32 tool calls (submitted 2026-11-23 as ref `58788404`, Notebook Timeout), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
+This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`, scored 0.17), section 3D is F4-32, F4 with 32 tool calls (submitted 2026-11-23 as ref `58788404`, Notebook Timeout), section 3E reviews F4's 20 traces and builds F5, F4 with the map's source section cleaned (built 2026-11-25, not yet submitted), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
 
 ---
 
@@ -33,7 +33,7 @@ These come from the review of 2026-11-21. Each is to be discussed and decided be
 | D | **Hidden-set task types missing from the public set** | The harness's own instruction 1 says to "identify all requested script paths, CLI subcommands, or Python modules". None of the 129 public patches creates a file. P2's prompt says "make your best minimal fix" by call 10 and "remove anything stray in /workspace" | Open: a zero-call prompt line for issues that ask for a new module, script or command |
 | E | **Thinking budget** | Our line uses 2,048 since experiment 02's B. The public configs averaging about 10 of 58 mostly use 4,096. Never isolated on top of P2. Weak case: experiment 01, at 4,096 and 7 minutes, drew 8 and 9 | Open |
 | F | **Levers that aren't available** | The tree's format is fixed in the harness (`build_workspace_tree_command`, called with defaults). Compaction is harness configuration (`EvalConfig.events_compaction_config`), not settable by a submission | Closed, for the record |
-| G | **The slots left** | About 11 daily slots to 2 December. The board can't separate bundles 1 to 2 tasks apart in that many draws | Open: which bundles get them, and which two are the finals. **2026-11-22's slot: F4** (ref `58716483`), queued behind run C and submitted when it scored; it scored 0.17 (about 10 of 58). **2026-11-23's slot: F4-32** (ref `58788404`), Notebook Timeout; about 8 slots left from 2026-11-25 |
+| G | **The slots left** | About 11 daily slots to 2 December. The board can't separate bundles 1 to 2 tasks apart in that many draws | Open: which bundles get them, and which two are the finals. **2026-11-22's slot: F4** (ref `58716483`), queued behind run C and submitted when it scored; it scored 0.17 (about 10 of 58). **2026-11-23's slot: F4-32** (ref `58788404`), Notebook Timeout; about 8 slots left from 2026-11-25. **F5** (3E) built 2026-11-25 for the next slot |
 | H | **The graph tools** | Looked at on 2026-11-21, kept out of F1 by your decision; to be gone through separately | Open |
 
 **Two corrections from the review.**
@@ -476,7 +476,7 @@ F4 and P2 both solved the other 11 tasks. Some other arms lost a few of them: F2
 | Tasks that run tests after an edit | 9 | 6 | 3 | 7 | >9 | **No** |
 | Check passes followed by `submit_patch` within two calls | n/a | n/a | n/a | 1 of 1 | >half | Yes, on n = 1 |
 | Probes (python3 -c plus heredoc) | 27 | 75 | 79 | 37 (24 + 13) | ≤35 | **No, narrowly** |
-| Median first successful edit | 13 | 12.5 | 18.5 | 11.5 | ≤13 | Yes |
+| Median first successful edit | 13 | 12.5 | 18.5 | 11.5 | ≤13 | Yes, but see 3E: `write_file` of scratch files counts here; the first source edit is at median 20 |
 | Refused /tmp writes | 3 | 0 | 0 | 0 | ≤3 | Yes |
 | Call-cap stops | 5 | 7 | 8 | 4 | ≤5 | Yes |
 | Text-written calls; unknown tool names | 1; none | 3; none | 1; none | 1; none | ≤3; none | Yes |
@@ -507,6 +507,66 @@ F4 and P2 both solved the other 11 tasks. Some other arms lost a few of them: F2
 **Submitted** 2026-11-23: `submit-f4-32-calls.ipynb`, Kaggle `bomera/experiment-05-submit-f4-32-calls` v1, `submission.zip` SHA-256 `0515f2cba740` (matches the bundle), ref `58788404`.
 
 **Result (seen 2026-11-25): Notebook Timeout, no score.** The time estimate above was an inference, not a measurement, and it was wrong. Every scored bundle projected 8.8 to 9.7 h (D3, with 36 calls and the toolkit, 9.69). F4 at 9.61 is near the top of that range, so 4 more calls on F4's design were enough to pass 12 h on the hidden set. Two consequences: a cap or budget change needs its own swing run before a slot, and F4 may itself be close to the limit, which matters for choosing finals.
+
+---
+
+## 3E. F4's traces, and F5: the map's source section cleaned
+
+**Why.** F4 drew 0.17 (about 10 of 58) against 17 of 20 on swing. Its 20 traces were read on 2026-11-25 for anything to fix. Counts from `tools/trace_review.py` (new) on `results/f4-tool-output-swing/results/f4-tool-output-swing-20-run/agent`.
+
+### 3E.1 The three failures
+
+| Task | What happened | A lever? |
+| :--- | :--- | :--- |
+| rich_3067 (allow `~` in URLs) | The fix is the URL regex in `rich/highlighter.py`. The model's map terms were `URL\|http`; all 12 lines of the map's source section were from `benchmarks/`. 28 calls of one-file greps and reads, then call cap with no edit | **Yes**: the map's source section (3E.3) |
+| rich_3676 (`__notes__`) | Stored the notes as one string; the hidden test asserts `stacks[0].notes == ["Hello", "World"]`. Its own repro set `__notes__` to a string, so the repro agreed with the wrong fix. Never ran the existing tests. The source section had 4 lines from `examples/` and was led by `logging.py` docstrings; `traceback.py` didn't show. The nearest test was a weak pick (a theme test, 3C) | Partly: the per-file cap in 3E.3 lets `traceback.py` show; the type error is judgement |
+| rich_3782 ("Syntax padding") | The whole issue is "Syntax padding. Fixes #3727", with no description. The hidden test wants padding with word wrap. The model fixed an unrelated `+ 1` in `__rich_measure__` | No: the issue doesn't say what to fix |
+
+### 3E.2 What the solves show
+
+- **The real first edit is late.** `f1_checks.py` counts `write_file` as an edit, so a scratch `repro.py` at call 3 counts there. Counting only `edit_file` and heredoc edits, the median first source edit on the 19 shared tasks is **20 of 28**, not 11.5. 8 of the 17 solves made their first source edit at call 20 or later (fastapi_14430, fastapi_14459 and rich_3782 at 26; rich_3777 at 25). These solves had 2 to 8 calls to spare, which fits a high swing score and a low leaderboard one: on harder hidden tasks the same habits run out of calls.
+- **Wasted calls, about 15% of the run:** 40 `read_file` calls with no start line (the tool returns lines 1 to 150, mostly imports); 24 greps that found nothing, nearly all one guessed name in one file; 8 repeated reads of the same range; 4 calls with garbled arguments that silently fell back to lines 1 to 150 (httpx_3672: the line range inside the file path; fastapi_14459: a key spelled `start_line"`). The prompt already asks for both line numbers and whole-repository greps; the model doesn't follow it (instruction-channel finding, 3C). No change here yet.
+- **Scratch files:** 13 of 20 tasks wrote scratch files into `/workspace` (19 `write_file` calls) despite "Write no scratch files". None of the failures came from this.
+
+### 3E.3 The map's source section
+
+The source section prints the first 12 non-test grep hits, in the order the files sit on disk. Its pollution on the swing run:
+
+| Repository | Tasks | Source sections with lines from benchmarks/, examples/, docs/ or scripts/ |
+| :--- | :--- | :--- |
+| rich | 8 | 12 of 12 on rich_3067, rich_3718, rich_3782; 4 of 12 on rich_3676; 1 on rich_3894 |
+| fastapi, requests, httpx | 12 | none |
+
+Two of the three failures had a fully polluted section. The harness's own tree prunes the same folders (2.1), so the model has no other view of what is library code. A hidden repository with an `examples/` or `docs/` folder of Python files will do the same.
+
+### 3E.4 F5
+
+**What changed.** Bundle `bundles/f5-map-source/`, hash `8e4770966f5a`. Against F4, one segment of the map command's source section:
+
+| | Source section filter |
+| :--- | :--- |
+| F4 | `grep -vE '(^\|/)tests?/'` |
+| F5 | `grep -vE '^(./)?(tests?\|benchmarks\|examples\|docs\|docs_src\|scripts)/\|/tests?/' \| awk -F: '(n=($1==f)*n+1) && (f=$1) && n<4'` |
+
+The first part drops top-level benchmark, example, docs and script folders (top level only, so a package's own `docs` module stays). The `awk` keeps at most 3 lines per file, so one file's docstrings can't fill the section. It is written without braces or brackets, as the prompt rules require. Everything else is byte-identical: tools, sampling, budgets (28 calls, 8 minutes), the rest of the prompt. Prompt 4,500 characters.
+
+**Tested before the build**, the exact map from the prompt in bash and zsh (macOS awk) on the renamed snapshots:
+
+| Snapshot | Result |
+| :--- | :--- |
+| tessel_3067, terms `URL\|http` | Shows `highlighter.py:101 (?P<url>(file\|https\|http…`, the line to fix. Local disk order already put library files first, so this shows the fix works, not that F4 fails locally |
+| tessel_3676, `__notes__\|traceback` | `logging.py` cut from 12 lines to 3; `console.py`, `default_styles.py` and `traceback.py` now show |
+| fetchkit_7427, `no_proxy` | 5 lines (`sessions.py` 2, `utils.py` 3, including `def should_bypass_proxies`), against F4's 12. The cost of the cap when few files match: the function's body lines no longer show here |
+| quickserve_9753, netio_3672, tessel_3777, tessel_3782, quickserve_9425 | 12 or fewer lines, no junk folders, no errors |
+| Filter on made-up paths | Drops `tests/`, `./tests/`, `benchmarks/`, `./examples/`, `src/pkg/tests/`; keeps `pkg/docs_helper.py`; 3 lines per file |
+
+Not tested: Linux `awk` (mawk or gawk). The expression is plain POSIX awk (assignment inside a pattern, string truth); Docker wasn't running here.
+
+**Time.** No swing run, your decision (2026-11-25): no single-agent bundle with 28 calls and 8 minutes has timed out (P2 drew twice and F4 once; F4's swing run projects 9.61 h, inside the 8.8 to 9.7 h of every scored bundle). 3D's note that F4 itself sits near the top of that range still applies. The two timeouts were S4, the team setup with fix 2's loops (62 identical calls in a row), and F4-32, with more calls. F5 adds no calls and no output beyond 12 lines. The remaining risk is a behaviour change that lengthens tasks; nothing in the change points that way.
+
+**Expectation.** Level with F4 on fastapi-like repositories, where the section was already clean. It can only help where folders like `examples/` fill the section, and might cost a little where few files match (fetchkit). With a leaderboard SD of about 1.8 tasks, one draw can't separate it from F4 unless the hidden repositories are polluted the way rich was.
+
+**Submission prepared** (2026-11-25): `make_submit_notebook.py` gains the arm; `submit-f5-map-source.ipynb` and `kaggle/submit-f5-map-source/kernel-metadata.json` written. Run locally (Python 3.11 with PyYAML, `/kaggle/working` redirected): submission valid, `submission.zip` SHA-256 `8e4770966f5a`, the bundle's hash. Not yet pushed to Kaggle or submitted.
 
 ---
 
