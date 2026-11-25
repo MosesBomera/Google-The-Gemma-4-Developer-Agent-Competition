@@ -33,7 +33,7 @@ These come from the review of 2026-11-21. Each is to be discussed and decided be
 | D | **Hidden-set task types missing from the public set** | The harness's own instruction 1 says to "identify all requested script paths, CLI subcommands, or Python modules". None of the 129 public patches creates a file. P2's prompt says "make your best minimal fix" by call 10 and "remove anything stray in /workspace" | Open: a zero-call prompt line for issues that ask for a new module, script or command |
 | E | **Thinking budget** | Our line uses 2,048 since experiment 02's B. The public configs averaging about 10 of 58 mostly use 4,096. Never isolated on top of P2. Weak case: experiment 01, at 4,096 and 7 minutes, drew 8 and 9 | Open |
 | F | **Levers that aren't available** | The tree's format is fixed in the harness (`build_workspace_tree_command`, called with defaults). Compaction is harness configuration (`EvalConfig.events_compaction_config`), not settable by a submission | Closed, for the record |
-| G | **The slots left** | About 11 daily slots to 2 December. The board can't separate bundles 1 to 2 tasks apart in that many draws | Open: which bundles get them, and which two are the finals. **2026-11-22's slot: F4** (ref `58716483`), queued behind run C and submitted when it scored; it scored 0.17 (about 10 of 58). **2026-11-23's slot: F4-32** (ref `58788404`), Notebook Timeout; about 8 slots left from 2026-11-25. **F5** (3E) drew 12 of 20 on swing, against F4's 17; not submitted. **F6** (3F.1) drew 15 of 20; not submitted |
+| G | **The slots left** | About 11 daily slots to 2 December. The board can't separate bundles 1 to 2 tasks apart in that many draws | Open: which bundles get them, and which two are the finals. **2026-11-22's slot: F4** (ref `58716483`), queued behind run C and submitted when it scored; it scored 0.17 (about 10 of 58). **2026-11-23's slot: F4-32** (ref `58788404`), Notebook Timeout; about 8 slots left from 2026-11-25. **F5** (3E) drew 12 of 20 on swing, against F4's 17; not submitted. **F6** (3F.1) drew 15 of 20; not submitted. **2026-11-25's slot: F7** (3F.3, ref `58881520`), projected 10.15 h, submitted by your call; about 7 slots left |
 | H | **The graph tools** | Looked at on 2026-11-21, kept out of F1 by your decision; to be gone through separately | Open |
 
 **Two corrections from the review.**
@@ -692,6 +692,8 @@ Against F4: gained rich_3067 and rich_3782 (no F arm had solved rich_3782); lost
 **fastapi_9753 ended on the 80-turn limit**, an agent error: 53 `edit_file` calls in a row with the same malformed arguments (`old_string` swallowed into `new_string`), each refused as a missing parameter, taking 457 s. The prompt's fallback (edit through run_command after a missing-argument error) wasn't taken. This is the model's tool-call defect, not the map, but it can happen on the hidden set and it costs time there too.
 
 **Not submitted**: 10.15 h is over the agreed line. Decision returned to you.
+
+**Decided 2026-11-25 (you): submit F7 anyway.** Submitted 10:30 UTC from `bomera/experiment-05-submit-f7-rank-code` v1, `submission.zip` SHA-256 `e0a476d01af2`, ref `58881520`, pending. A timeout would block the next slot while it stays pending.
 
 ---
 
