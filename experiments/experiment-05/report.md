@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-25. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
 
-This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`, scored 0.17), section 3D is F4-32, F4 with 32 tool calls (submitted 2026-11-23 as ref `58788404`, Notebook Timeout), section 3E reviews F4's 20 traces and builds F5, F4 with the map's source section cleaned (swing 12 of 20, against F4's 17; not submitted), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
+This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`, scored 0.17), section 3D is F4-32, F4 with 32 tool calls (submitted 2026-11-23 as ref `58788404`, Notebook Timeout), section 3E reviews F4's 20 traces and builds F5, F4 with the map's source section cleaned (swing 12 of 20, against F4's 17; not submitted), section 3F checks the map on OOD-45's 17 unseen projects on CPU (ranking by hits shows the file to fix first in 95 of 180 runs, F4 32), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
 
 ---
 
@@ -591,6 +591,43 @@ The other 13 tasks have the same outcome in both runs (rich_3676 and rich_3782 s
 **Reading.** The folder exclusion did what it was for: no junk anywhere, and rich_3067 is solved. The per-file cap is the part that changed the map on repositories that were already clean. It shortened requests_7427 and fastapi_14485 to 5 lines and spread three other fastapi maps over more files. Five of the six losses are tasks where the map changed; the sixth (rich_3777) saw an identical section. -5 is at the edge of the usual 4-to-5 flip range, and F4's 16 was its best draw, so one run can't pin the loss on the cap. But nothing here argues for keeping the cap.
 
 **Decision proposed:** don't submit F5. Next candidate F6: F4 plus the folder exclusion only, no per-file cap, so the map is byte-for-byte F4's on fastapi, requests and httpx and changes only where junk folders exist.
+
+---
+
+## 3F. The map on repositories we never tuned it on: OOD-45, CPU only
+
+**Why.** F4's map was shaped on fastapi, rich and requests. 3E found its source section prints the first 12 hits in the order files sit on disk, and F5's fix named folders seen on rich and fastapi. Question (yours, 2026-11-25): does the map work on any repository?
+
+**What ran.** `map-check/` (self-contained): `map_check.py` runs map variants with bash on all 45 OOD-45 repositories (17 projects; layouts such as `sdk/python/feast`, `py-polars/src/polars`, `package/kedro_viz`, tests in `pint/testsuite/` and `fsspec/tests/`). No model: search terms come from each statement by a fixed rule, identifier-shaped words only (snake_case, camelCase, dotted names, a lone name in inline backticks), in two sets: the first 4 found in the repository (first4) and the 4 in fewest files (rare4). Each on both statements, g1 (rewritten, fix material removed) and g2 (original PR or issue text): 180 runs per variant. Every variant gets the same terms. Scored against the files the gold patch changes. Kaggle `bomera/experiment-05-map-check-ood-45` v1, CPU, 161 s; output in `map-check/results/`.
+
+| Variant | Source section |
+| :--- | :--- |
+| f4 | F4's map, byte for byte |
+| f5 | F5's map, byte for byte (folder exclusion, 3 lines per file) |
+| f6-exclude | F5's folder exclusion only |
+| rank | No folder names: the 4 non-test files with most hits (the files-by-hits ranking), up to 3 lines from each |
+| rank-exclude | rank plus F5's folder exclusion |
+
+**Result** (180 runs each; the gold file is in files-by-hits in 136, the same for all, since that section doesn't change):
+
+| Variant | Gold file on the first source line | Gold file anywhere in the section | Tasks with the gold file in some run (of 45) | Tasks, g1 with first4 terms | Test lines in the section | Junk-folder lines |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| f4 | 32 | 59 | 31 | 7 | 46 | 180 |
+| f5 | 33 | 81 | 38 | 8 | 29 | 4 |
+| f6-exclude | 33 | 60 | 32 | 7 | 38 | 6 |
+| **rank** | **95** | **134** | **42** | **25** | 0 | 39 |
+| **rank-exclude** | **95** | **134** | **42** | **25** | 0 | 0 |
+
+Ranking wins in 16 of 17 projects (polars: no variant shows the gold file; tied in py-shiny and cachetools). Biggest gaps: great-tables 7 against 34 of 48, kedro 3 against 10 of 16, feast 3 against 10 of 12. With the model-like case (rewritten report, first terms found), F4 shows the gold file in 7 of 45 tasks and rank in 25.
+
+**Reading.**
+- **F4's map doesn't carry over.** On repositories it wasn't shaped on, its source section shows the file to fix in a third of runs. The cause is the order, not the folders: excluding folders alone (f6-exclude) moves 59 to 60. F5's gain (81) came from its per-file cap, which lets more files in, not from the exclusion.
+- **Ranking is the general fix.** It uses no folder names and no repository layout: the four files that match the issue's names most, a few lines each. The gold file then leads the section in 95 of 180 runs, and the map's own `## next` line says to read the top source hit.
+- **Test conventions also leak.** F4 lets 46 test lines into the source section (pint's `testsuite/`, `test_*.py` outside `tests/`). Ranking drops any `test_` file and shows none.
+- **The tests section has the same order flaw.** The gold test file appears in the 10-line tests section in 48 runs, while the nearest test picks it, by hit count, in 75. Not changed in any variant yet.
+- **Limits.** Terms come from a fixed rule, not the model; only the map is measured, not whether the agent then solves more. Ranking also gives at most 3 lines per file, the shape suspected in F5's fastapi losses (3E.5), though here the lines come from the files that match most rather than the first on disk.
+
+**Proposed next:** F6 as F4 with the rank source section (rank-exclude only adds the folder names back, for 39 junk lines in 180 runs; rank alone is the layout-free one). A swing run decides whether it holds on the public repositories, where F4's map already worked.
 
 ---
 
