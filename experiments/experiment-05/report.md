@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-25. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
 
-This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`, scored 0.17), section 3D is F4-32, F4 with 32 tool calls (submitted 2026-11-23 as ref `58788404`, Notebook Timeout), section 3E reviews F4's 20 traces and builds F5, F4 with the map's source section cleaned (swing 12 of 20, against F4's 17; not submitted), section 3F checks the map on OOD-45's 17 unseen projects on CPU (ranking by hits shows the file to fix first in 95 of 180 runs, F4 32; F6, F4 with that ranking, drew 15 of 20 on swing, not submitted; F7, F6 without import lines, cuts them from 586 to 19 but lands near the fix in 42 runs against 39), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
+This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`, scored 0.17), section 3D is F4-32, F4 with 32 tool calls (submitted 2026-11-23 as ref `58788404`, Notebook Timeout), section 3E reviews F4's 20 traces and builds F5, F4 with the map's source section cleaned (swing 12 of 20, against F4's 17; not submitted), section 3F checks the map on OOD-45's 17 unseen projects on CPU (ranking by hits shows the file to fix first in 95 of 180 runs, F4 32; F6, F4 with that ranking, drew 15 of 20 on swing, not submitted; F7, F6 without import lines, cuts them from 586 to 19 but lands near the fix in 42 runs against 39; F7's swing drew 15 of 20, projecting 10.15 h), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
 
 ---
 
@@ -680,6 +680,18 @@ So the map loses nothing on these two. What it does show: **the ranked section t
 **Reading.** The filter does what it was built for: import lines fall from 586 to 19, and the gold file shows in exactly the same 134 runs. But landing near the fix barely moves, 39 to 42 runs. With imports gone, the first three hits in a file are mostly docstrings, messages and signatures, still not the lines the fix changes. On the fastapi copy with `File|Form`, F7 shows `dependencies/utils.py:463` (`params.File(...)`) where F6 showed two import names, but not `_extract_form_body`, the function F4 fixed. F4 lands near the fix as often (39), by showing up to 12 lines from one file in order. **What ranking adds is the right file (134 against 59), not the right lines.**
 
 F7 passes the gate as set (more near-fix runs than F6, no file lost), by 3 runs of 180. A swing run can't resolve a gap that small; it would only be the safety check before a slot. Notebooks `run-f7-rank-code-swing.ipynb` and `submit-f7-rank-code.ipynb` prepared, not pushed.
+
+### 3F.3 F7 swing run: the time check before a slot
+
+**Decided 2026-11-25 (you):** today's slot goes to F6 or F7; F6's swing projected 10.74 h, above every scored bundle (8.8 to 9.7 h), so F7 got a swing run first, to be submitted only at 10 h or under. Inputs dataset updated (F7's prompt, 4,581 characters, confirmed in the listing). Submit notebook `bomera/experiment-05-submit-f7-rank-code` v1 built `submission.zip`, SHA-256 `e0a476d01af2`, matching the bundle; not submitted.
+
+**Result.** `bomera/experiment-05-arm-f7-rank-code-swing` v1 (kernel 6,113 s, about 3.4 h of quota; vLLM start-up 347 s); records in `runs/f7-rank-code-swing/`. **15 of 20, 14 of 19** (F4 17, F6 15). **Projected 10.15 h, band green**, over the 10 h line set for the slot (F4 9.61, F6 10.74). No task at the 8-minute cap (F6 3, F4 1); 4 call-cap stops; 614 model calls at 8.74 s each; mean agent time 271.5 s by the notebook's timing (F4 255.3, F6 289.3).
+
+Against F4: gained rich_3067 and rich_3782 (no F arm had solved rich_3782); lost fastapi_11194, fastapi_12942, fastapi_14430 and fastapi_9753. Against F6: gained fastapi_14459 and rich_3782, lost fastapi_14430 and fastapi_9753.
+
+**fastapi_9753 ended on the 80-turn limit**, an agent error: 53 `edit_file` calls in a row with the same malformed arguments (`old_string` swallowed into `new_string`), each refused as a missing parameter, taking 457 s. The prompt's fallback (edit through run_command after a missing-argument error) wasn't taken. This is the model's tool-call defect, not the map, but it can happen on the hidden set and it costs time there too.
+
+**Not submitted**: 10.15 h is over the agreed line. Decision returned to you.
 
 ---
 

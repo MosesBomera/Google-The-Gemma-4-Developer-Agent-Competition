@@ -1,0 +1,95 @@
+{
+ "experiment": "05",
+ "arm": "f7-rank-code",
+ "run_name": "f7-rank-code-swing-20",
+ "mode": "run",
+ "gpus": 4,
+ "gpu_name": "NVIDIA L4",
+ "python": "3.12.13",
+ "bundle_sha256": "e0a476d01af2fd864c95d985e2d65aa354cee411d1b533a13064c36dd229aed3",
+ "task_list": "dev-set-swing-20.txt",
+ "task_ids": [
+  "fastapi_11194",
+  "fastapi_12942",
+  "fastapi_14303",
+  "fastapi_14349",
+  "fastapi_14356",
+  "fastapi_14430",
+  "fastapi_14458",
+  "fastapi_14459",
+  "fastapi_14485",
+  "fastapi_9425",
+  "fastapi_9753",
+  "requests_7427",
+  "rich_3067",
+  "rich_3676",
+  "rich_3718",
+  "rich_3777",
+  "rich_3782",
+  "rich_3894",
+  "rich_4077",
+  "httpx_3672"
+ ],
+ "budgets": {
+  "timeout_seconds": 240,
+  "max_tool_calls": 28,
+  "max_time_minutes": 8,
+  "max_turns": 80
+ },
+ "compaction": {
+  "compaction_interval": 15,
+  "overlap_size": 2,
+  "token_threshold": 14336,
+  "event_retention_size": 5
+ },
+ "context_cache": {
+  "min_tokens": 2048,
+  "ttl_seconds": 1800,
+  "cache_intervals": 10
+ },
+ "verification_timeout_seconds": 300,
+ "versions": {
+  "swegemma": "0.2.11",
+  "adk-submission": "0.2.13",
+  "adk-eval-core": "0.1.0",
+  "google-adk": "1.36.1",
+  "litellm": "1.82.4"
+ },
+ "harness_wheel_sha256": {
+  "adk_eval_core-0.1.0-py3-none-any.whl": "e614e1b2fe8d886a",
+  "adk_submission-0.2.13-py3-none-any.whl": "f156f0bd84580ccb",
+  "google_adk-1.36.1-py3-none-any.whl": "1a2f6868c509e315",
+  "swegemma-0.2.11-py3-none-any.whl": "9ad876581f3acde8",
+  "vllm-0.19.1-cp38-abi3-manylinux_2_31_x86_64.whl": "73c69bafca24fbda"
+ },
+ "check": null,
+ "timing": {
+  "vllm_startup_seconds": 347.4,
+  "agent_seconds_mean": 271.5,
+  "agent_seconds_median": 238.3,
+  "agent_seconds_p95": 445.9,
+  "share_at_cap": 0.0,
+  "patch_rate": 0.9,
+  "projected_hours_120": 10.15,
+  "band": "green"
+ },
+ "summary": {
+  "call_cap": 28,
+  "time_cap_seconds": 480,
+  "kernel_wall_seconds": 6113.0,
+  "vllm_startup_seconds": 347.4,
+  "tasks": 20,
+  "resolved": 15,
+  "patches": 18,
+  "agent_seconds_mean": 282.1,
+  "call_cap_stops": 4,
+  "time_cap_stops": 0,
+  "agent_errors": 1,
+  "model_calls": 614,
+  "model_seconds_per_call": 8.74,
+  "runaway_calls": 0,
+  "names_file_before_first_edit": 0,
+  "thinking_steps": 614,
+  "state_line_steps": 0
+ }
+}
