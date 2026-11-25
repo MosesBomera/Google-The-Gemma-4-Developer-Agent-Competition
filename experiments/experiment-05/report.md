@@ -629,6 +629,18 @@ Ranking wins in 16 of 17 projects (polars: no variant shows the gold file; tied 
 
 **Proposed next:** F6 as F4 with the rank source section (rank-exclude only adds the folder names back, for 39 junk lines in 180 runs; rank alone is the layout-free one). A swing run decides whether it holds on the public repositories, where F4's map already worked.
 
+### 3F.1 F6: the ranked source section
+
+**Decided 2026-11-25 (you):** build F6 and run swing. Bundle `bundles/f6-rank/`, hash `6ad56dc925b0`. Against F4, only the source section, replaced byte for byte by the `rank` variant from `map-check/variants.json`:
+
+`grep -rIcE $P --include='*.py' . | grep -v ':0$' | grep -vE '(^|/)tests?/|(^|/)test_' | sort -t: -k2 -nr | head -4 | cut -d: -f1 | while read f; do grep -nE $P $f | head -3 | sed 's|^|'$f':|'; done | cut -c1-140 | head -12;`
+
+Tools, sampling, budgets (28 calls, 8 minutes) and the rest of the prompt are F4's. Prompt 4,540 characters; prompt rules pass.
+
+**Tested before the run**, exact map from the prompt, bash and zsh identical, on the renamed snapshots: fetchkit_7427 (`no_proxy`) leads with `utils.py` including `def should_bypass_proxies`, then `sessions.py`; quickserve_9753 leads with `dependencies/utils.py`; netio_3672 leads with `_parsers.py`; tessel_3676 leads with `traceback.py`; a term with no match prints an empty section and no error. The trade-off seen: tessel_3067 with F5's terms (`URL\|tilde`) shows `examples/` files after `style.py`, as rank names no folders (3F: 39 junk lines in 180 OOD runs).
+
+**Swing run:** `run-f6-rank-swing.ipynb`, swing-20, pinned to `6ad56dc925b0`; inputs dataset updated the same day (F6 bundle confirmed in the listing). Pushed 2026-11-25 as `bomera/experiment-05-arm-f6-rank-swing` v1, queued. Quota before it: about 13 h. Submission notebook `submit-f6-rank.ipynb` prepared, not pushed.
+
 ---
 
 ## 4. The `run_command` habits: evidence
