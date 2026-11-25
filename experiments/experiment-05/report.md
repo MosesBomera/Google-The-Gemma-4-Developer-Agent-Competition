@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-25. **Started:** 2026-11-21. **Competition ends:** 2 December 2026, 23:59 UTC.
 
-This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`, scored 0.17), section 3D is F4-32, F4 with 32 tool calls (submitted 2026-11-23 as ref `58788404`, Notebook Timeout), section 3E reviews F4's 20 traces and builds F5, F4 with the map's source section cleaned (swing 12 of 20, against F4's 17; not submitted), section 3F checks the map on OOD-45's 17 unseen projects on CPU (ranking by hits shows the file to fix first in 95 of 180 runs, F4 32), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
+This is the one report for experiment 05. Section 1 says why it exists, section 2 lists what we go through first, section 3 is the first arm, F1, section 3A is F2, F1 with its delivery fixed, section 3B is F3, F1 with /tmp written through run_command, section 3C is F4, guidance in command output (16 of 19, the best swing draw so far, submitted 2026-11-22 as ref `58716483`, scored 0.17), section 3D is F4-32, F4 with 32 tool calls (submitted 2026-11-23 as ref `58788404`, Notebook Timeout), section 3E reviews F4's 20 traces and builds F5, F4 with the map's source section cleaned (swing 12 of 20, against F4's 17; not submitted), section 3F checks the map on OOD-45's 17 unseen projects on CPU (ranking by hits shows the file to fix first in 95 of 180 runs, F4 32; F6, F4 with that ranking, drew 15 of 20 on swing, not submitted), and section 4 sets out the evidence for each of its parts and what was held back. The appendix keeps the sources and F1's full prompt.
 
 ---
 
@@ -33,7 +33,7 @@ These come from the review of 2026-11-21. Each is to be discussed and decided be
 | D | **Hidden-set task types missing from the public set** | The harness's own instruction 1 says to "identify all requested script paths, CLI subcommands, or Python modules". None of the 129 public patches creates a file. P2's prompt says "make your best minimal fix" by call 10 and "remove anything stray in /workspace" | Open: a zero-call prompt line for issues that ask for a new module, script or command |
 | E | **Thinking budget** | Our line uses 2,048 since experiment 02's B. The public configs averaging about 10 of 58 mostly use 4,096. Never isolated on top of P2. Weak case: experiment 01, at 4,096 and 7 minutes, drew 8 and 9 | Open |
 | F | **Levers that aren't available** | The tree's format is fixed in the harness (`build_workspace_tree_command`, called with defaults). Compaction is harness configuration (`EvalConfig.events_compaction_config`), not settable by a submission | Closed, for the record |
-| G | **The slots left** | About 11 daily slots to 2 December. The board can't separate bundles 1 to 2 tasks apart in that many draws | Open: which bundles get them, and which two are the finals. **2026-11-22's slot: F4** (ref `58716483`), queued behind run C and submitted when it scored; it scored 0.17 (about 10 of 58). **2026-11-23's slot: F4-32** (ref `58788404`), Notebook Timeout; about 8 slots left from 2026-11-25. **F5** (3E) drew 12 of 20 on swing, against F4's 17; not submitted |
+| G | **The slots left** | About 11 daily slots to 2 December. The board can't separate bundles 1 to 2 tasks apart in that many draws | Open: which bundles get them, and which two are the finals. **2026-11-22's slot: F4** (ref `58716483`), queued behind run C and submitted when it scored; it scored 0.17 (about 10 of 58). **2026-11-23's slot: F4-32** (ref `58788404`), Notebook Timeout; about 8 slots left from 2026-11-25. **F5** (3E) drew 12 of 20 on swing, against F4's 17; not submitted. **F6** (3F.1) drew 15 of 20; not submitted |
 | H | **The graph tools** | Looked at on 2026-11-21, kept out of F1 by your decision; to be gone through separately | Open |
 
 **Two corrections from the review.**
@@ -640,6 +640,20 @@ Tools, sampling, budgets (28 calls, 8 minutes) and the rest of the prompt are F4
 **Tested before the run**, exact map from the prompt, bash and zsh identical, on the renamed snapshots: fetchkit_7427 (`no_proxy`) leads with `utils.py` including `def should_bypass_proxies`, then `sessions.py`; quickserve_9753 leads with `dependencies/utils.py`; netio_3672 leads with `_parsers.py`; tessel_3676 leads with `traceback.py`; a term with no match prints an empty section and no error. The trade-off seen: tessel_3067 with F5's terms (`URL\|tilde`) shows `examples/` files after `style.py`, as rank names no folders (3F: 39 junk lines in 180 OOD runs).
 
 **Swing run:** `run-f6-rank-swing.ipynb`, swing-20, pinned to `6ad56dc925b0`; inputs dataset updated the same day (F6 bundle confirmed in the listing). Pushed 2026-11-25 as `bomera/experiment-05-arm-f6-rank-swing` v1, queued. Quota before it: about 13 h. Submission notebook `submit-f6-rank.ipynb` prepared, not pushed.
+
+**Result.** Run complete 2026-11-25 (kernel 6,482 s, about 3.6 h of quota; vLLM start-up 358 s); records in `runs/f6-rank-swing/`. **15 of 20, 14 of 19**, against F4's 17 and 16 and F5's 12 and 11. `summarize_run.py`: 557 model calls, 9.79 s per call, 5 call-cap stops (F4 5), 2 time-cap stops (F4 1), mean agent time 300.0 s (F4 253), no agent errors. `trace_review.py`: median first source edit at call 16 (F4 20), 31 full reads (F4 40), 17 failed greps (F4 24).
+
+Against F4, task by task: gained rich_3067 (also F5's one gain); lost three fastapi tasks that F4 solved. What the map showed on each loss, checked against the file F4's winning patch changed:
+
+| Task | File F4 fixed | F4 map | F6 map | F6 outcome |
+| :--- | :--- | :--- | :--- | :--- |
+| fastapi_11194 | `dependencies/utils.py` | absent | lines 4 to 6 | edited `routing.py`, wrong file |
+| fastapi_12942 | `_compat.py` | absent | absent | call cap, no edit |
+| fastapi_14459 | `dependencies/models.py` | all 12 lines | lines 7 to 9, after `oauth2.py` and `dependencies/utils.py`; 3 `docs_src/` lines | time cap, empty patch |
+
+So one loss (14459) is a plausible map regression: ranking by hit count pushed the right file down and let `docs_src/` in. One (11194) happened with a better map than F4's, and one (12942) with neither map showing the file. Those two read as draw variance.
+
+**Reading.** OOD-45 says ranking finds the file to fix far more often (95 against 32 runs on the first line). On swing, F6 is 2 tasks below F4, within swing noise (F5 lost rich_3777 with a map identical to F4's). It doesn't pass the paired-run gate: it isn't better than F4 on the set we can measure. **Not submitted**; F4 stays the reference. Quota after the run: about 9.4 h.
 
 ---
 
