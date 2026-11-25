@@ -1,0 +1,17 @@
+{
+  "id": "bomera/experiment-05-map-check-ood-45",
+  "title": "Experiment 05 - Map check OOD-45",
+  "code_file": "run-map-check-ood45.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "rodrigospalma/ood45-bugfix-split"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
